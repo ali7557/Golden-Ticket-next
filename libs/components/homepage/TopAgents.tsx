@@ -21,8 +21,6 @@ const TopAgents = (props: TopAgentsProps) => {
     const device = useDeviceDetect();
     const [topAgents, setTopAgents] = useState<Member[]>([]);
 
-    console.log('🟢 TopAgents RENDERED, device:', device);
-
     const {
         loading: getAgentsLoading,
         data: getAgentsData,
