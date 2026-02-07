@@ -85,6 +85,7 @@ const PropertyList: NextPage = ({ initialInput, ...props }: any) => {
 		try {
 			if (!id) return;
 			if (!user._id) throw new Error(Message.NOT_AUTHENTICATED);
+			
 			await likeTargetProperty({
 				variables: { input: id },
 			});
