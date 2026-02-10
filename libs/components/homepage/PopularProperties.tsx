@@ -36,6 +36,7 @@ const PopularProperties = (props: PopularPropertiesProps) => {
 			setPopularProperties(data?.getProperties?.list);
 		},
 	});
+	
 	/** HANDLERS **/
 
 	if (!popularProperties) return null;
