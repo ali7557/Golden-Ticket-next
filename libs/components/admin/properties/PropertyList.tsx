@@ -173,7 +173,7 @@ export const PropertyPanelList = (props: PropertyPanelListType) => {
 													</div>
 													<div style={{ marginTop: '10px' }}>{property.propertyTitle}</div>
 												</Stack>
-											)}
+											)}wq
 										</TableCell>
 										<TableCell align="center">{property.propertyPrice}</TableCell>
 										<TableCell align="center">{property.memberData?.memberNick}</TableCell>
