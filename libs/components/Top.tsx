@@ -8,11 +8,10 @@ import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import { alpha, styled } from '@mui/material/styles';
 import Menu, { MenuProps } from '@mui/material/Menu';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 import { CaretDown } from 'phosphor-react';
 import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { Logout } from '@mui/icons-material';
@@ -143,20 +142,28 @@ const Top = () => {
 		return (
 			<Stack className={'top'}>
 				<Link href={'/'}>
-					<div>{t('Home')}</div>
+					<img className={'golden-ticket-logo'} src={'/img/logo/golden-ticket-logo.png'} alt={'Golden Ticket'} />
 				</Link>
-				<Link href={'/property'}>
-					<div>{t('Properties')}</div>
-				</Link>
-				<Link href={'/agent'}>
-					<div> {t('Agents')} </div>
-				</Link>
-				<Link href={'/community?articleCategory=FREE'}>
-					<div> {t('Community')} </div>
-				</Link>
-				<Link href={'/cs'}>
-					<div> {t('CS')} </div>
-				</Link>
+				<Stack className={'mobile-router'}>
+					<Link href={'/'}>
+						<div>{t('Home')}</div>
+					</Link>
+					<Link href={'/property'}>
+						<div>{t('Scholarships')}</div>
+					</Link>
+					<Link href={'/property'}>
+						<div>{t('Countries')}</div>
+					</Link>
+					<Link href={'/agent'}>
+						<div>{t('Mentors')}</div>
+					</Link>
+					<Link href={'/community?articleCategory=FREE'}>
+						<div>{t('Student Stories')}</div>
+					</Link>
+					<Link href={'/cs'}>
+						<div>{t('Resources')}</div>
+					</Link>
+				</Stack>
 			</Stack>
 		);
 	} else {
@@ -166,7 +173,7 @@ const Top = () => {
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
 							<Link href={'/'}>
-								<img src="/img/logo/logoWhite.svg" alt="" />
+								<img className={'golden-ticket-logo'} src={'/img/logo/golden-ticket-logo.png'} alt={'Golden Ticket'} />
 							</Link>
 						</Box>
 						<Box component={'div'} className={'router-box'}>
@@ -174,24 +181,27 @@ const Top = () => {
 								<div>{t('Home')}</div>
 							</Link>
 							<Link href={'/property'}>
-								<div>{t('Properties')}</div>
+								<div>{t('Scholarships')}</div>
+							</Link>
+							<Link href={'/property'}>
+								<div>{t('Countries')}</div>
 							</Link>
 							<Link href={'/agent'}>
-								<div> {t('Agents')} </div>
+								<div>{t('Mentors')}</div>
 							</Link>
 							<Link href={'/community?articleCategory=FREE'}>
-								<div> {t('Community')} </div>
+								<div>{t('Student Stories')}</div>
 							</Link>
-							{user?._id && (
-								<Link href={'/mypage'}>
-									<div> {t('My Page')} </div>
-								</Link>
-							)}
 							<Link href={'/cs'}>
-								<div> {t('CS')} </div>
+								<div>{t('Resources')}</div>
 							</Link>
 						</Box>
 						<Box component={'div'} className={'user-box'}>
+							<Link href={'/mypage'}>
+								<Box className={'favorite-link'} aria-label={t('Favorites')}>
+									<FavoriteBorderOutlinedIcon />
+								</Box>
+							</Link>
 							{user?._id ? (
 								<>
 									<div className={'login-user'} onClick={(event: any) => setLogoutAnchor(event.currentTarget)}>
@@ -219,18 +229,17 @@ const Top = () => {
 									</Menu>
 								</>
 							) : (
-								<Link href={'/account/join'}>
-									<div className={'join-box'}>
-										<AccountCircleOutlinedIcon />
-										<span>
-											{t('Login')} / {t('Register')}
-										</span>
-									</div>
-								</Link>
+								<Stack className={'auth-links'}>
+									<Link href={'/account/join'}>
+										<span className={'login-link'}>{t('Login')}</span>
+									</Link>
+									<Link href={'/account/join'}>
+										<span className={'register-link'}>{t('Register')}</span>
+									</Link>
+								</Stack>
 							)}
 
 							<div className={'lan-box'}>
-								{user?._id && <NotificationsOutlinedIcon className={'notification-icon'} />}
 								<Button
 									disableRipple
 									className="btn-lang"

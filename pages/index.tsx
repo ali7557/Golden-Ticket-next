@@ -23,8 +23,8 @@ const Home: NextPage = () => {
 	if (device === 'mobile') {
 		return (
 			<Stack className={'home-page'}>
-				<TrendProperties />
 				<PopularProperties />
+				<TrendProperties />
 				<Advertisement />
 				<TopProperties />
 				<TopAgents />
@@ -33,8 +33,8 @@ const Home: NextPage = () => {
 	} else {
 		return (
 			<Stack className={'home-page'}>
-				<TrendProperties />
 				<PopularProperties />
+				<TrendProperties />
 				<Advertisement />
 				<TopProperties />
 				<TopAgents />

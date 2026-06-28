@@ -3,18 +3,38 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Head from 'next/head';
 import Top from '../Top';
 import Footer from '../Footer';
-import { Stack } from '@mui/material';
-import FiberContainer from '../common/FiberContainer';
+import { Box, Stack } from '@mui/material';
 import HeaderFilter from '../homepage/HeaderFilter';
 import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
+import { useTranslation } from 'next-i18next';
+import { AU, CA, DE, FR, GB, JP, KR, US } from 'country-flag-icons/react/3x2';
+
+const featuredCountries = [
+	{ Flag: KR, name: 'Korea' },
+	{ Flag: JP, name: 'Japan' },
+	{ Flag: DE, name: 'Germany' },
+	{ Flag: GB, name: 'UK' },
+	{ Flag: US, name: 'USA' },
+	{ Flag: CA, name: 'Canada' },
+	{ Flag: AU, name: 'Australia' },
+	{ Flag: FR, name: 'France' },
+];
+
+const scholarshipStats = [
+	{ value: '180+', label: 'Countries' },
+	{ value: '12,000+', label: 'Scholarships' },
+	{ value: '3,500+', label: 'Universities' },
+	{ value: '40,000+', label: 'Successful Students' },
+];
 
 const withLayoutMain = (Component: any) => {
 	return (props: any) => {
 		const device = useDeviceDetect();
 		const user = useReactiveVar(userVar);
+		const { t } = useTranslation('common');
 
 		/** LIFECYCLES **/
 		useEffect(() => {
@@ -23,6 +43,52 @@ const withLayoutMain = (Component: any) => {
 		}, []);
 
 		/** HANDLERS **/
+		const heroSection = (
+			<Stack className={'header-main golden-ticket-hero'}>
+				<Stack className={'hero-content'}>
+					<Box className={'hero-copy'}>
+						<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
+						<h1>
+							<span>{t('Find Your')}</span>
+							<strong>{t('Golden Ticket')}</strong>
+							<span>{t('To Your Future')}</span>
+						</h1>
+						<p className={'hero-subtitle'}>
+							{t('Discover fully funded government scholarships from 180+ countries and top universities.')}
+							<br />
+							{t('Your dream to study abroad starts here.')}
+						</p>
+					</Box>
+
+					<Stack className={'hero-search'}>
+						<HeaderFilter />
+					</Stack>
+
+					<Stack className={'country-row'}>
+						<span className={'country-row-label'}>{t('Explore by country')}</span>
+						<Stack className={'country-list'}>
+							{featuredCountries.map(({ Flag, name }) => (
+								<Box className={'country-chip'} key={name}>
+									<Box className={'country-flag-wrap'}>
+										<Flag className={'country-flag'} title={name} />
+									</Box>
+									<span>{name}</span>
+								</Box>
+							))}
+						</Stack>
+					</Stack>
+
+					<Stack className={'hero-stats'}>
+						{scholarshipStats.map((stat) => (
+							<Box className={'stat-card'} key={stat.label}>
+								<strong>{stat.value}</strong>
+								<span>{t(stat.label)}</span>
+							</Box>
+						))}
+					</Stack>
+				</Stack>
+			</Stack>
+		);
 
 		if (device == 'mobile') {
 			return (
@@ -35,6 +101,8 @@ const withLayoutMain = (Component: any) => {
 						<Stack id={'top'}>
 							<Top />
 						</Stack>
+
+						{heroSection}
 
 						<Stack id={'main'}>
 							<Component {...props} />
@@ -58,12 +126,7 @@ const withLayoutMain = (Component: any) => {
 							<Top />
 						</Stack>
 
-						<Stack className={'header-main'}>
-							<FiberContainer />
-							<Stack className={'container'}>
-								<HeaderFilter />
-							</Stack>
-						</Stack>
+						{heroSection}
 
 						<Stack id={'main'}>
 							<Component {...props} />

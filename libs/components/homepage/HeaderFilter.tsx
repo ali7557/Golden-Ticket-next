@@ -38,6 +38,13 @@ interface HeaderFilterProps {
 	initialInput: PropertiesInquiry;
 }
 
+const scholarshipFilterOptions = {
+	country: ['USA', 'UK', 'Canada', 'Australia'],
+	degree: ["Bachelor's", "Master's", 'PhD'],
+	field: ['Engineering', 'Business', 'Medicine', 'Arts & Humanities'],
+	funding: ['Fully Funded', 'Tuition Only', 'Partial Funding'],
+};
+
 const HeaderFilter = (props: HeaderFilterProps) => {
 	const { initialInput } = props;
 	const device = useDeviceDetect();
@@ -55,6 +62,12 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 	const [propertyType, setPropertyType] = useState<PropertyType[]>(Object.values(PropertyType));
 	const [yearCheck, setYearCheck] = useState({ start: 1970, end: thisYear });
 	const [optionCheck, setOptionCheck] = useState('all');
+	const [scholarshipUiFilters, setScholarshipUiFilters] = useState({
+		country: '',
+		degree: '',
+		field: '',
+		funding: '',
+	});
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -314,74 +327,64 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 		}
 	};
 
+	const scholarshipSearchBox = (
+		<Stack className={'scholarship-search-box'}>
+			<Box className={'scholarship-keyword-field'}>
+				<img src={'/img/icons/search_white.svg'} alt={''} />
+				<input
+					value={searchFilter?.search?.text ?? ''}
+					type={'search'}
+					placeholder={t('Search scholarships...')}
+					aria-label={t('Search scholarships...')}
+					onChange={(event) =>
+						setSearchFilter({
+							...searchFilter,
+							search: { ...searchFilter.search, text: event.target.value },
+						})
+					}
+				/>
+			</Box>
+			<Stack className={'scholarship-select-box'}>
+				{[
+					{ key: 'country', label: 'Country', placeholder: 'Any Country' },
+					{ key: 'degree', label: 'Degree', placeholder: 'Any Degree' },
+					{ key: 'field', label: 'Field of Study', placeholder: 'Any Field' },
+					{ key: 'funding', label: 'Funding', placeholder: 'Any Funding' },
+				].map((filter) => (
+					<Box className={'scholarship-filter-field'} key={filter.key}>
+						<span className={'filter-label'}>{t(filter.label)}</span>
+						<Select
+							value={scholarshipUiFilters[filter.key as keyof typeof scholarshipUiFilters]}
+							onChange={(event) =>
+								setScholarshipUiFilters({ ...scholarshipUiFilters, [filter.key]: event.target.value })
+							}
+							displayEmpty
+							IconComponent={ExpandMoreIcon}
+							inputProps={{ 'aria-label': t(filter.label) }}
+						>
+							<MenuItem value={''}>{t(filter.placeholder)}</MenuItem>
+							{scholarshipFilterOptions[filter.key as keyof typeof scholarshipFilterOptions].map((option) => (
+								<MenuItem value={option} key={option}>
+									{t(option)}
+								</MenuItem>
+							))}
+						</Select>
+					</Box>
+				))}
+			</Stack>
+			<Button className={'scholarship-search-button'} onClick={pushSearchHandler}>
+				<img src={'/img/icons/search.svg'} alt={''} />
+				<span>{t('Search')}</span>
+			</Button>
+		</Stack>
+	);
+
 	if (device === 'mobile') {
-		return <div>HEADER FILTER MOBILE</div>;
+		return scholarshipSearchBox;
 	} else {
 		return (
 			<>
-				<Stack className={'search-box'}>
-					<Stack className={'select-box'}>
-						<Box component={'div'} className={`box ${openLocation ? 'on' : ''}`} onClick={locationStateChangeHandler}>
-							<span>{searchFilter?.search?.locationList ? searchFilter?.search?.locationList[0] : t('Location')} </span>
-							<ExpandMoreIcon />
-						</Box>
-						<Box className={`box ${openType ? 'on' : ''}`} onClick={typeStateChangeHandler}>
-							<span> {searchFilter?.search?.typeList ? searchFilter?.search?.typeList[0] : t('Property type')} </span>
-							<ExpandMoreIcon />
-						</Box>
-						<Box className={`box ${openRooms ? 'on' : ''}`} onClick={roomStateChangeHandler}>
-							<span>
-								{searchFilter?.search?.roomsList ? `${searchFilter?.search?.roomsList[0]} rooms}` : t('Rooms')}
-							</span>
-							<ExpandMoreIcon />
-						</Box>
-					</Stack>
-					<Stack className={'search-box-other'}>
-						<Box className={'advanced-filter'} onClick={() => advancedFilterHandler(true)}>
-							<img src="/img/icons/tune.svg" alt="" />
-							<span>{t('Advanced')}</span>
-						</Box>
-						<Box className={'search-btn'} onClick={pushSearchHandler}>
-							<img src="/img/icons/search_white.svg" alt="" />
-						</Box>
-					</Stack>
-
-					{/*MENU */}
-					<div className={`filter-location ${openLocation ? 'on' : ''}`} ref={locationRef}>
-						{propertyLocation.map((location: string) => {
-							return (
-								<div onClick={() => propertyLocationSelectHandler(location)} key={location}>
-									<img src={`img/banner/cities/${location}.webp`} alt="" />
-									<span>{location}</span>
-								</div>
-							);
-						})}
-					</div>
-
-					<div className={`filter-type ${openType ? 'on' : ''}`} ref={typeRef}>
-						{propertyType.map((type: string) => {
-							return (
-								<div
-									style={{ backgroundImage: `url(/img/banner/types/${type.toLowerCase()}.webp)` }}
-									onClick={() => propertyTypeSelectHandler(type)}
-									key={type}
-								>
-									<span>{type}</span>
-								</div>
-							);
-						})}
-					</div>
-
-					<div className={`filter-rooms ${openRooms ? 'on' : ''}`} ref={roomsRef}>
-						{[1, 2, 3, 4, 5].map((room: number) => {
-							return (
-								<span onClick={() => propertyRoomSelectHandler(room)} key={room}>
-									{room} room{room > 1 ? 's' : ''}
-								</span>
-							);
-						})}
-					</div>
-				</Stack>
+				{scholarshipSearchBox}
 
 				{/* ADVANCED FILTER MODAL */}
 				<Modal
