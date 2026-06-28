@@ -8,13 +8,13 @@ export default function Document() {
 				<link rel="icon" type="image/png" href="/img/logo/favicon.svg" />
 
 				{/* SEO */}
-				<meta name="keyword" content={'nestar, nestar.uz, devex mern, mern nestjs fullstack'} />
+				<meta name="keyword" content={'Golden Ticket, scholarships, mentors, student stories'} />
 				<meta
 					name={'description'}
 					content={
-						'Buy and sell properties anywhere anytime in South Korea. Best Properties at Best prices on nestar.uz | ' +
-						'Покупайте и продавайте недвижимость в любой точке Южной Кореи в любое время. Лучшая недвижимость по лучшим ценам на nestar.uz | ' +
-						'대한민국 언제 어디서나 부동산을 사고팔 수 있습니다. Nestar.uz에서 최적의 가격으로 최고의 부동산을 만나보세요'
+						'Discover global scholarships, connect with mentors, and learn from student stories on Golden Ticket. | ' +
+						'Находите международные стипендии, общайтесь с наставниками и читайте истории студентов на Golden Ticket. | ' +
+						'Golden Ticket에서 전 세계 장학금을 찾고, 멘토와 연결하며, 학생들의 이야기를 만나보세요.'
 					}
 				/>
 			</Head>

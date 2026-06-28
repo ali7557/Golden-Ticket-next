@@ -28,8 +28,8 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Nestar</title>
-						<meta name={'title'} content={`Nestar`} />
+						<title>Golden Ticket</title>
+						<meta name={'title'} content={`Golden Ticket`} />
 					</Head>
 					<Stack id="mobile-wrap">
 						<Stack id={'top'}>
@@ -50,8 +50,8 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Nestar</title>
-						<meta name={'title'} content={`Nestar`} />
+						<title>Golden Ticket</title>
+						<meta name={'title'} content={`Golden Ticket`} />
 					</Head>
 					<Stack id="pc-wrap">
 						<Stack id={'top'}>

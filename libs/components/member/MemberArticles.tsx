@@ -107,7 +107,7 @@ const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
 							/>
 						</Stack>
 						<Stack className="total-result">
-							<Typography>{total} property available</Typography>
+							<Typography>{total} student stories available</Typography>
 						</Stack>
 					</Stack>
 				)}

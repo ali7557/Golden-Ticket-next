@@ -45,7 +45,7 @@ const CommunityCard = (props: CommunityCardProps) => {
     };
 
     if (device === 'mobile') {
-        return <div>COMMUNITY CARD MOBILE</div>;
+        return <div>STUDENT STORY CARD MOBILE</div>;
     } else {
         return (
             <Stack
