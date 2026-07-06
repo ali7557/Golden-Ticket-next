@@ -46,7 +46,7 @@ const withLayoutMain = (Component: any) => {
 		const heroSection = (
 			<Stack className={'header-main golden-ticket-hero'}>
 				<Stack className={'hero-content'}>
-					<Box className={'hero-copy'}>
+					<Box component="div" className={'hero-copy'}>
 						<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
 						<h1>
 							<span>{t('Find Your')}</span>
@@ -80,7 +80,7 @@ const withLayoutMain = (Component: any) => {
 
 					<Stack className={'hero-stats'}>
 						{scholarshipStats.map((stat) => (
-							<Box className={'stat-card'} key={stat.label}>
+							<Box component="div" className={'stat-card'} key={stat.label}>
 								<strong>{stat.value}</strong>
 								<span>{t(stat.label)}</span>
 							</Box>
@@ -107,6 +107,8 @@ const withLayoutMain = (Component: any) => {
 						<Stack id={'main'}>
 							<Component {...props} />
 						</Stack>
+
+						<Chat />
 
 						<Stack id={'footer'}>
 							<Footer />

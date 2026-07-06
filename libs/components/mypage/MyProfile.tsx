@@ -10,6 +10,7 @@ import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
 import { UPDATE_MEMBER } from '../../../apollo/user/mutation';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
+import { getMemberImageSrc } from '../../utils';
 
 const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const device = useDeviceDetect();
@@ -126,11 +127,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 						<Stack className="image-big-box">
 							<Stack className="image-box">
 								<img
-									src={
-										updateData?.memberImage
-											? `${REACT_APP_API_URL}/${updateData?.memberImage}`
-											: `/img/profile/defaultUser.svg`
-									}
+									src={getMemberImageSrc(updateData?.memberImage)}
 									alt=""
 								/>
 							</Stack>

@@ -24,6 +24,7 @@ import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
+import { getMemberImageSrc } from '../../libs/utils';
 import {
 	sweetConfirmAlert,
 	sweetMixinErrorAlert,
@@ -57,7 +58,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	const [searchFilter, setSearchFilter] = useState<CommentsInquiry>({
 		...initialInput,
 	});
-	const [memberImage, setMemberImage] = useState<string>('/img/community/articleImg.png');
+	const [memberImage, setMemberImage] = useState<string>(getMemberImageSrc());
 	const [anchorEl, setAnchorEl] = useState<any | null>(null);
 	const open = Boolean(anchorEl);
 	const id = open ? 'simple-popover' : undefined;
@@ -83,9 +84,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
 			setBoardArticle(data?.getBoardArticle);
-			if (data?.getBoardArticle?.memberData?.memberImage) {
-				setMemberImage(`${process.env.REACT_APP_API_URL}/${data?.getBoardArticle?.memberData?.memberImage}`);
-			}
+			setMemberImage(getMemberImageSrc(data?.getBoardArticle?.memberData?.memberImage));
 		},
 	});
 
@@ -205,11 +204,6 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 			setUpdatedCommentWordsCnt(0);
 			setUpdatedCommentId('');
 		}
-	};
-
-	const getCommentMemberImage = (imageUrl: string | undefined) => {
-		if (imageUrl) return `${process.env.REACT_APP_API_URL}/${imageUrl}`;
-		else return '/img/community/articleImg.png';
 	};
 
 	const goMemberPage = (id: any) => {
@@ -395,7 +389,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 														className="name-date"
 														onClick={() => goMemberPage(commentData?.memberData?._id as string)}
 													>
-														<img src={getCommentMemberImage(commentData?.memberData?.memberImage)} alt="" />
+													<img src={getMemberImageSrc(commentData?.memberData?.memberImage)} alt="" />
 														<Stack className="name-date-column">
 															<Typography className="name">{commentData?.memberData?.memberNick}</Typography>
 															<Typography className="date">

@@ -61,6 +61,26 @@ export const LOGIN = gql`
 	}
 `;
 
+export const GOOGLE_LOGIN = gql`
+	mutation GoogleLogin($input: GoogleLoginInput!) {
+		googleLogin(input: $input) {
+			requiresNickname
+			signupTicket
+			member {
+				accessToken
+			}
+		}
+	}
+`;
+
+export const COMPLETE_GOOGLE_SIGNUP = gql`
+	mutation CompleteGoogleSignup($input: CompleteGoogleSignupInput!) {
+		completeGoogleSignup(input: $input) {
+			accessToken
+		}
+	}
+`;
+
 export const UPDATE_MEMBER = gql`
 	mutation UpdateMember($input: MemberUpdate!) {
 		updateMember(input: $input) {
@@ -325,6 +345,21 @@ export const UNSUBSCRIBE = gql`
 			followerId
 			createdAt
 			updatedAt
+		}
+	}
+`;
+
+/**************************
+ *           AI           *
+ *************************/
+
+export const AI_CHAT = gql`
+	mutation AiChat($input: AiChatInput!) {
+		aiChat(input: $input) {
+			answer
+			suggestions
+			conversationId
+			authenticated
 		}
 	}
 `;

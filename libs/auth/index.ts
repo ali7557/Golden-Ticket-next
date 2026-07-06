@@ -3,7 +3,11 @@ import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
 import { sweetMixinErrorAlert } from '../sweetAlert';
-import { LOGIN, SIGN_UP } from '../../apollo/user/mutation';
+import { COMPLETE_GOOGLE_SIGNUP, GOOGLE_LOGIN, LOGIN, SIGN_UP } from '../../apollo/user/mutation';
+
+export type GoogleLoginResult =
+	| { requiresNickname: false }
+	| { requiresNickname: true; signupTicket: string };
 
 export function getJwtToken(): any {
 	if (typeof window !== 'undefined') {
@@ -151,6 +155,65 @@ export const updateUserInfo = (jwtToken: any) => {
 		memberWarnings: claims.memberWarnings,
 		memberBlocks: claims.memberBlocks,
 	});
+};
+
+const getAuthErrorMessage = (err: any): string =>
+	err?.graphQLErrors?.[0]?.message ?? err?.networkError?.message ?? err?.message ?? 'Google authentication failed.';
+
+const applyAuthenticatedToken = (jwtToken: string): void => {
+	if (!jwtToken) throw new Error('Google authentication did not return an access token.');
+	updateStorage({ jwtToken });
+	updateUserInfo(jwtToken);
+};
+
+export const logInWithGoogle = async (idToken: string): Promise<GoogleLoginResult> => {
+	if (!idToken) throw new Error('Google authentication did not return an ID token.');
+	const apolloClient = await initializeApollo();
+
+	try {
+		const result = await apolloClient.mutate({
+			mutation: GOOGLE_LOGIN,
+			variables: { input: { idToken } },
+			fetchPolicy: 'network-only',
+			context: { suppressGlobalErrorAlert: true },
+		});
+		const payload = result?.data?.googleLogin;
+		const accessToken = payload?.member?.accessToken;
+
+		if (accessToken) {
+			applyAuthenticatedToken(accessToken);
+			return { requiresNickname: false };
+		}
+
+		if (payload?.requiresNickname === true && payload?.signupTicket) {
+			return { requiresNickname: true, signupTicket: payload.signupTicket };
+		}
+
+		throw new Error('Google authentication returned an invalid response.');
+	} catch (err: any) {
+		throw new Error(getAuthErrorMessage(err));
+	}
+};
+
+export const completeGoogleSignUp = async (signupTicket: string, memberNick: string): Promise<void> => {
+	const trimmedNick = memberNick.trim();
+	if (!signupTicket) throw new Error('Google signup session is missing or expired.');
+	if (trimmedNick.length < 3 || trimmedNick.length > 12) {
+		throw new Error('Nickname must contain between 3 and 12 characters.');
+	}
+	const apolloClient = await initializeApollo();
+
+	try {
+		const result = await apolloClient.mutate({
+			mutation: COMPLETE_GOOGLE_SIGNUP,
+			variables: { input: { signupTicket, memberNick: trimmedNick } },
+			fetchPolicy: 'network-only',
+			context: { suppressGlobalErrorAlert: true },
+		});
+		applyAuthenticatedToken(result?.data?.completeGoogleSignup?.accessToken);
+	} catch (err: any) {
+		throw new Error(getAuthErrorMessage(err));
+	}
 };
 
 export const logOut = () => {

@@ -15,7 +15,7 @@ import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
 import { Property } from '../../libs/types/property/property';
 import moment from 'moment';
-import { formatterStr } from '../../libs/utils';
+import { formatterStr, getMemberImageSrc } from '../../libs/utils';
 import { REACT_APP_API_URL } from '../../libs/config';
 import { userVar } from '../../apollo/store';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
@@ -536,11 +536,7 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 									<Stack className={'image-info'}>
 										<img
 											className={'member-image'}
-											src={
-												property?.memberData?.memberImage
-													? `${REACT_APP_API_URL}/${property?.memberData?.memberImage}`
-													: '/img/profile/defaultUser.svg'
-											}
+											src={getMemberImageSrc(property?.memberData?.memberImage)}
 										/>
 										<Stack className={'name-phone-listings'}>
 											<Link href={`/member?memberId=${property?.memberData?._id}`}>

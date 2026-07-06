@@ -1,5 +1,20 @@
 import numeral from 'numeral';
 import { sweetMixinErrorAlert } from './sweetAlert';
+import { BACKEND_STATIC_BASE_URL } from './config';
+
+const DEFAULT_MEMBER_IMAGE = '/img/profile/defaultUser.svg';
+
+export const getMemberImageSrc = (memberImage?: string | null): string => {
+	const image = memberImage?.trim();
+
+	if (!image) return DEFAULT_MEMBER_IMAGE;
+	if (/^https?:\/\//i.test(image)) return image;
+
+	const baseUrl = BACKEND_STATIC_BASE_URL.replace(/\/+$/, '');
+	const imagePath = image.replace(/^\/+/, '');
+
+	return baseUrl ? `${baseUrl}/${imagePath}` : `/${imagePath}`;
+};
 
 export const formatterStr = (value: number | undefined): string => {
 	return numeral(value).format('0,0') != '0' ? numeral(value).format('0,0') : '';

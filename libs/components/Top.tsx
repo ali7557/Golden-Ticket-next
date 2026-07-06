@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { Logout } from '@mui/icons-material';
-import { REACT_APP_API_URL } from '../config';
+import { getMemberImageSrc } from '../utils';
 
 const Top = () => {
 	const device = useDeviceDetect();
@@ -198,19 +198,14 @@ const Top = () => {
 						</Box>
 						<Box component={'div'} className={'user-box'}>
 							<Link href={'/mypage'}>
-								<Box className={'favorite-link'} aria-label={t('Favorites')}>
+								<Box component={'div'} className={'favorite-link'} aria-label={t('Favorites')}>
 									<FavoriteBorderOutlinedIcon />
 								</Box>
 							</Link>
 							{user?._id ? (
 								<>
 									<div className={'login-user'} onClick={(event: any) => setLogoutAnchor(event.currentTarget)}>
-										<img
-											src={
-												user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-											}
-											alt=""
-										/>
+										<img src={getMemberImageSrc(user?.memberImage)} alt="" />
 									</div>
 
 									<Menu

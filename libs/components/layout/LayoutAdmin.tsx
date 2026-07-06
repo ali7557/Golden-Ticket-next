@@ -16,8 +16,8 @@ import Tooltip from '@mui/material/Tooltip';
 import { getJwtToken, logOut, updateUserInfo } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
+import { getMemberImageSrc } from '../../utils';
 const drawerWidth = 280;
 
 const withAdminLayout = (Component: ComponentType) => {
@@ -75,11 +75,7 @@ const withAdminLayout = (Component: ComponentType) => {
 						<Toolbar>
 							<Tooltip title="Open settings">
 								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-									<Avatar
-										src={
-											user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-										}
-									/>
+									<Avatar src={getMemberImageSrc(user?.memberImage)} />
 								</IconButton>
 							</Tooltip>
 							<Menu
@@ -156,9 +152,7 @@ const withAdminLayout = (Component: ComponentType) => {
 									py: '11px',
 								}}
 							>
-								<Avatar
-									src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-								/>
+								<Avatar src={getMemberImageSrc(user?.memberImage)} />
 								<Typography variant={'body2'} p={1} ml={1}>
 									{user?.memberNick} <br />
 									{user?.memberPhone}
