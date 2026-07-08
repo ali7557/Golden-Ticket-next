@@ -3,9 +3,20 @@ import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
 import { sweetMixinErrorAlert } from '../sweetAlert';
-import { COMPLETE_GOOGLE_SIGNUP, GOOGLE_LOGIN, LOGIN, SIGN_UP } from '../../apollo/user/mutation';
+import {
+	COMPLETE_GOOGLE_SIGNUP,
+	COMPLETE_TELEGRAM_SIGNUP,
+	GOOGLE_LOGIN,
+	LOGIN,
+	SIGN_UP,
+	TELEGRAM_LOGIN,
+} from '../../apollo/user/mutation';
 
 export type GoogleLoginResult =
+	| { requiresNickname: false }
+	| { requiresNickname: true; signupTicket: string };
+
+export type TelegramLoginResult =
 	| { requiresNickname: false }
 	| { requiresNickname: true; signupTicket: string };
 
@@ -157,11 +168,11 @@ export const updateUserInfo = (jwtToken: any) => {
 	});
 };
 
-const getAuthErrorMessage = (err: any): string =>
-	err?.graphQLErrors?.[0]?.message ?? err?.networkError?.message ?? err?.message ?? 'Google authentication failed.';
+const getAuthErrorMessage = (err: any, fallback = 'Google authentication failed.'): string =>
+	err?.graphQLErrors?.[0]?.message ?? err?.networkError?.message ?? err?.message ?? fallback;
 
-const applyAuthenticatedToken = (jwtToken: string): void => {
-	if (!jwtToken) throw new Error('Google authentication did not return an access token.');
+const applyAuthenticatedToken = (jwtToken: string, provider = 'Google'): void => {
+	if (!jwtToken) throw new Error(`${provider} authentication did not return an access token.`);
 	updateStorage({ jwtToken });
 	updateUserInfo(jwtToken);
 };
@@ -213,6 +224,60 @@ export const completeGoogleSignUp = async (signupTicket: string, memberNick: str
 		applyAuthenticatedToken(result?.data?.completeGoogleSignup?.accessToken);
 	} catch (err: any) {
 		throw new Error(getAuthErrorMessage(err));
+	}
+};
+
+export const logInWithTelegram = async (
+	authorizationCode: string,
+	codeVerifier: string,
+): Promise<TelegramLoginResult> => {
+	if (!authorizationCode) throw new Error('Telegram authentication did not return an authorization code.');
+	if (!codeVerifier) throw new Error('Telegram authentication session is missing or expired.');
+	const apolloClient = await initializeApollo();
+
+	try {
+		const result = await apolloClient.mutate({
+			mutation: TELEGRAM_LOGIN,
+			variables: { input: { authorizationCode, codeVerifier } },
+			fetchPolicy: 'network-only',
+			context: { suppressGlobalErrorAlert: true },
+		});
+		const payload = result?.data?.telegramLogin;
+		const accessToken = payload?.member?.accessToken;
+
+		if (accessToken) {
+			applyAuthenticatedToken(accessToken, 'Telegram');
+			return { requiresNickname: false };
+		}
+
+		if (payload?.requiresNickname === true && payload?.signupTicket) {
+			return { requiresNickname: true, signupTicket: payload.signupTicket };
+		}
+
+		throw new Error('Telegram authentication returned an invalid response.');
+	} catch (err: any) {
+		throw new Error(getAuthErrorMessage(err, 'Telegram authentication failed.'));
+	}
+};
+
+export const completeTelegramSignUp = async (signupTicket: string, memberNick: string): Promise<void> => {
+	const trimmedNick = memberNick.trim();
+	if (!signupTicket) throw new Error('Telegram signup session is missing or expired.');
+	if (trimmedNick.length < 3 || trimmedNick.length > 12) {
+		throw new Error('Nickname must contain between 3 and 12 characters.');
+	}
+	const apolloClient = await initializeApollo();
+
+	try {
+		const result = await apolloClient.mutate({
+			mutation: COMPLETE_TELEGRAM_SIGNUP,
+			variables: { input: { signupTicket, memberNick: trimmedNick } },
+			fetchPolicy: 'network-only',
+			context: { suppressGlobalErrorAlert: true },
+		});
+		applyAuthenticatedToken(result?.data?.completeTelegramSignup?.accessToken, 'Telegram');
+	} catch (err: any) {
+		throw new Error(getAuthErrorMessage(err, 'Telegram signup failed.'));
 	}
 };
 

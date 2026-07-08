@@ -18,9 +18,79 @@ export const getStaticProps = async ({ locale }: any) => ({
 
 const features = ['Find Scholarships', 'Explore Countries', 'Meet Mentors', 'Save Opportunities'];
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';
+const telegramRedirectUri = process.env.NEXT_PUBLIC_TELEGRAM_REDIRECT_URI ?? '';
+const telegramAuthorizationUrl = 'https://oauth.telegram.org/auth';
+const telegramStorageKeys = {
+	codeVerifier: 'telegram_oidc_code_verifier',
+	state: 'telegram_oidc_state',
+	referrer: 'telegram_oidc_referrer',
+};
 
 const getSafeRedirectTarget = (referrer: string | string[] | undefined): string =>
 	typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/';
+
+const base64UrlEncode = (buffer: ArrayBuffer): string =>
+	btoa(String.fromCharCode(...Array.from(new Uint8Array(buffer))))
+		.replace(/\+/g, '-')
+		.replace(/\//g, '_')
+		.replace(/=+$/g, '');
+
+const generateRandomString = (byteLength: number): string => {
+	const randomBytes = new Uint8Array(byteLength);
+	window.crypto.getRandomValues(randomBytes);
+	return base64UrlEncode(randomBytes.buffer);
+};
+
+const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
+	const encodedVerifier = new TextEncoder().encode(codeVerifier);
+	const digest = await window.crypto.subtle.digest('SHA-256', encodedVerifier);
+	return base64UrlEncode(digest);
+};
+
+interface SocialButtonsProps {
+	buttonIndex: number;
+	googleBusy: boolean;
+	googleScriptReady: boolean;
+	googleScriptFailed: boolean;
+	telegramBusy: boolean;
+	setGoogleButtonRef: (buttonIndex: number, element: HTMLDivElement | null) => void;
+	onTelegramLogin: () => void;
+}
+
+const SocialButtons = ({
+	buttonIndex,
+	googleBusy,
+	googleScriptReady,
+	googleScriptFailed,
+	telegramBusy,
+	setGoogleButtonRef,
+	onTelegramLogin,
+}: SocialButtonsProps) => (
+	<div className={'social-login-group'}>
+		<div className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
+			<div
+				className={'google-login-button'}
+				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
+				aria-label="Continue with Google"
+			/>
+			{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
+				<Button className={'social-login-button google-login-fallback'} type="button" disabled>
+					{!googleClientId || googleScriptFailed ? 'Google sign-in unavailable' : 'Loading Google sign-in...'}
+				</Button>
+			)}
+		</div>
+		<Button
+			className={'social-login-button'}
+			type="button"
+			onClick={onTelegramLogin}
+			startIcon={<TelegramIcon />}
+			disabled={telegramBusy}
+		>
+			{telegramBusy ? 'Connecting to Telegram...' : 'Continue with Telegram'}
+		</Button>
+	</div>
+);
 
 const Join: NextPage = () => {
 	const router = useRouter();
@@ -32,6 +102,7 @@ const Join: NextPage = () => {
 	const [googleBusy, setGoogleBusy] = useState(false);
 	const [googleSignupTicket, setGoogleSignupTicket] = useState('');
 	const [googleNickname, setGoogleNickname] = useState('');
+	const [telegramBusy, setTelegramBusy] = useState(false);
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const googleRequestInFlight = useRef(false);
 
@@ -42,6 +113,10 @@ const Join: NextPage = () => {
 
 	const handleInput = useCallback((name: string, value: string) => {
 		setInput((prev) => ({ ...prev, [name]: value }));
+	}, []);
+
+	const setGoogleButtonRef = useCallback((buttonIndex: number, element: HTMLDivElement | null) => {
+		googleButtonRefs.current[buttonIndex] = element;
 	}, []);
 
 	const doLogin = useCallback(async () => {
@@ -151,27 +226,43 @@ const Join: NextPage = () => {
 		}
 	};
 
-	const telegramLoginHandler = () => console.log('Telegram login coming next');
+	const telegramLoginHandler = useCallback(async () => {
+		if (telegramBusy) return;
+		if (!telegramClientId || !telegramRedirectUri) {
+			await sweetMixinErrorAlert('Telegram sign-in is not configured.');
+			return;
+		}
+		if (!window.crypto?.subtle) {
+			await sweetMixinErrorAlert('Telegram sign-in requires a secure browser context.');
+			return;
+		}
 
-	const SocialButtons = ({ buttonIndex }: { buttonIndex: number }) => (
-		<Box className={'social-login-group'}>
-			<Box className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
-				<div
-					className={'google-login-button'}
-					ref={(element) => { googleButtonRefs.current[buttonIndex] = element; }}
-					aria-label="Continue with Google"
-				/>
-				{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
-					<Button className={'social-login-button google-login-fallback'} type="button" disabled>
-						{!googleClientId || googleScriptFailed ? 'Google sign-in unavailable' : 'Loading Google sign-in...'}
-					</Button>
-				)}
-			</Box>
-			<Button className={'social-login-button'} type="button" onClick={telegramLoginHandler} startIcon={<TelegramIcon />}>
-				Continue with Telegram
-			</Button>
-		</Box>
-	);
+		setTelegramBusy(true);
+		try {
+			const codeVerifier = generateRandomString(64);
+			const state = generateRandomString(32);
+			const codeChallenge = await createCodeChallenge(codeVerifier);
+			const referrer = getSafeRedirectTarget(router.query.referrer);
+			const authorizationUrl = new URL(telegramAuthorizationUrl);
+
+			sessionStorage.setItem(telegramStorageKeys.codeVerifier, codeVerifier);
+			sessionStorage.setItem(telegramStorageKeys.state, state);
+			sessionStorage.setItem(telegramStorageKeys.referrer, referrer);
+
+			authorizationUrl.searchParams.set('response_type', 'code');
+			authorizationUrl.searchParams.set('client_id', telegramClientId);
+			authorizationUrl.searchParams.set('redirect_uri', telegramRedirectUri);
+			authorizationUrl.searchParams.set('scope', 'openid profile');
+			authorizationUrl.searchParams.set('state', state);
+			authorizationUrl.searchParams.set('code_challenge', codeChallenge);
+			authorizationUrl.searchParams.set('code_challenge_method', 'S256');
+
+			window.location.assign(authorizationUrl.toString());
+		} catch (err: any) {
+			await sweetMixinErrorAlert(err.message ?? 'Telegram sign-in could not be started.');
+			setTelegramBusy(false);
+		}
+	}, [router.query.referrer, telegramBusy]);
 
 	return (
 		<Stack className={`join-page ${device === 'mobile' ? 'is-mobile' : ''}`}>
@@ -220,7 +311,15 @@ const Join: NextPage = () => {
 						<form onSubmit={loginSubmitHandler}>
 							<h1>Welcome back</h1>
 							<p className={'auth-subtitle'}>Continue your scholarship journey.</p>
-							<SocialButtons buttonIndex={0} />
+							<SocialButtons
+								buttonIndex={0}
+								googleBusy={googleBusy}
+								googleScriptReady={googleScriptReady}
+								googleScriptFailed={googleScriptFailed}
+								telegramBusy={telegramBusy}
+								setGoogleButtonRef={setGoogleButtonRef}
+								onTelegramLogin={telegramLoginHandler}
+							/>
 							<div className={'auth-divider'}><span>OR</span></div>
 
 							<Box className={'auth-fields'}>
@@ -270,7 +369,15 @@ const Join: NextPage = () => {
 						<form onSubmit={signUpSubmitHandler}>
 							<h1>Create your account</h1>
 							<p className={'auth-subtitle'}>Start your global scholarship journey.</p>
-							<SocialButtons buttonIndex={1} />
+							<SocialButtons
+								buttonIndex={1}
+								googleBusy={googleBusy}
+								googleScriptReady={googleScriptReady}
+								googleScriptFailed={googleScriptFailed}
+								telegramBusy={telegramBusy}
+								setGoogleButtonRef={setGoogleButtonRef}
+								onTelegramLogin={telegramLoginHandler}
+							/>
 							<div className={'auth-divider'}><span>OR</span></div>
 
 							<Box className={'auth-fields signup-fields'}>

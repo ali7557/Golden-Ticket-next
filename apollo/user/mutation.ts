@@ -81,6 +81,26 @@ export const COMPLETE_GOOGLE_SIGNUP = gql`
 	}
 `;
 
+export const TELEGRAM_LOGIN = gql`
+	mutation TelegramLogin($input: TelegramLoginInput!) {
+		telegramLogin(input: $input) {
+			requiresNickname
+			signupTicket
+			member {
+				accessToken
+			}
+		}
+	}
+`;
+
+export const COMPLETE_TELEGRAM_SIGNUP = gql`
+	mutation CompleteTelegramSignup($input: CompleteTelegramSignupInput!) {
+		completeTelegramSignup(input: $input) {
+			accessToken
+		}
+	}
+`;
+
 export const UPDATE_MEMBER = gql`
 	mutation UpdateMember($input: MemberUpdate!) {
 		updateMember(input: $input) {
