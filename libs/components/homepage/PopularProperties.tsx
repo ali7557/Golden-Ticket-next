@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stack, Box } from '@mui/material';
+import { Stack, Box, IconButton } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper';
@@ -16,10 +16,11 @@ import { useTranslation } from 'next-i18next';
 
 interface PopularPropertiesProps {
 	initialInput: PropertiesInquiry;
+	embedded?: boolean;
 }
 
 const PopularProperties = (props: PopularPropertiesProps) => {
-	const { initialInput } = props;
+	const { initialInput, embedded } = props;
 	const device = useDeviceDetect();
 	const { t } = useTranslation('common');
 	const [popularProperties, setPopularProperties] = useState<Property[]>([]);
@@ -38,21 +39,23 @@ const PopularProperties = (props: PopularPropertiesProps) => {
 			setPopularProperties(data?.getProperties?.list);
 		},
 	});
-	
+
 	/** HANDLERS **/
 
 	if (!popularProperties) return null;
 
 	if (device === 'mobile') {
 		return (
-			<Stack className={'popular-properties'}>
+			<Stack className={`popular-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box className={'popular-heading'}>
-							<span>{t('Most Popular Scholarships')}</span>
-							<p>{t('Explore top fully funded opportunities around the world.')}</p>
-						</Box>
-					</Stack>
+					{!embedded && (
+						<Stack className={'info-box'}>
+							<div className={'popular-heading'}>
+								<span>{t('Most Popular Scholarships')}</span>
+								<p>{t('Explore top fully funded opportunities around the world.')}</p>
+							</div>
+						</Stack>
+					)}
 					<Stack className={'card-box'}>
 						<Swiper
 							className={'popular-property-swiper'}
@@ -60,6 +63,8 @@ const PopularProperties = (props: PopularPropertiesProps) => {
 							centeredSlides={true}
 							spaceBetween={25}
 							modules={[Autoplay]}
+							observer={true}
+							observeParents={true}
 						>
 							{popularProperties.map((property: Property) => {
 								return (
@@ -75,28 +80,32 @@ const PopularProperties = (props: PopularPropertiesProps) => {
 		);
 	} else {
 		return (
-			<Stack className={'popular-properties'}>
+			<Stack className={`popular-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<span>{t('Most Popular Scholarships')}</span>
-							<p>{t('Explore top fully funded opportunities around the world.')}</p>
-						</Box>
-						<Box component={'div'} className={'right'}>
-							<div className={'more-box'}>
-								<Link href={'/property'}>
-									<span>See All Categories</span>
-								</Link>
-								<img src="/img/icons/rightup.svg" alt="" />
-							</div>
-						</Box>
-					</Stack>
+					{!embedded && (
+						<Stack className={'info-box'}>
+							<Box component={'div'} className={'left'}>
+								<span>{t('Most Popular Scholarships')}</span>
+								<p>{t('Explore top fully funded opportunities around the world.')}</p>
+							</Box>
+							<Box component={'div'} className={'right'}>
+								<div className={'more-box'}>
+									<Link href={'/property'}>
+										<span>See All Categories</span>
+									</Link>
+									<img src="/img/icons/rightup.svg" alt="" />
+								</div>
+							</Box>
+						</Stack>
+					)}
 					<Stack className={'card-box'}>
 						<Swiper
 							className={'popular-property-swiper'}
 							slidesPerView={'auto'}
 							spaceBetween={25}
 							modules={[Autoplay, Navigation, Pagination]}
+							observer={true}
+							observeParents={true}
 							navigation={{
 								nextEl: '.swiper-popular-next',
 								prevEl: '.swiper-popular-prev',
@@ -115,9 +124,13 @@ const PopularProperties = (props: PopularPropertiesProps) => {
 						</Swiper>
 					</Stack>
 					<Stack className={'pagination-box'}>
-						<WestIcon className={'swiper-popular-prev'} />
+						<IconButton className={'swiper-popular-prev'} aria-label="Previous popular scholarships">
+							<WestIcon />
+						</IconButton>
 						<div className={'swiper-popular-pagination'}></div>
-						<EastIcon className={'swiper-popular-next'} />
+						<IconButton className={'swiper-popular-next'} aria-label="Next popular scholarships">
+							<EastIcon />
+						</IconButton>
 					</Stack>
 				</Stack>
 			</Stack>

@@ -20,6 +20,9 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const propertyImage = property?.propertyImages?.[0]
+		? `${REACT_APP_API_URL}/${property.propertyImages[0]}`
+		: '/img/event.svg';
 
 	/** HANDLERS **/
 	const pushDetailHandler = async (propertyId: string) => {
@@ -33,7 +36,7 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 				<Box
 					component={'div'}
 					className={'card-img'}
-					style={{ backgroundImage: `url(${REACT_APP_API_URL}/${property?.propertyImages[0]})` }}
+					style={{ backgroundImage: `url(${propertyImage})` }}
 					onClick={() => pushDetailHandler(property._id)}
 				>
 					<div>${property?.propertyPrice}</div>
@@ -43,20 +46,6 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 						{property?.propertyTitle}
 					</strong>
 					<p className={'desc'}>{property?.propertyAddress}</p>
-					<div className={'options'}>
-						<div>
-							<img src="/img/icons/bed.svg" alt="" />
-							<span>{property?.propertyBeds} bed</span>
-						</div>
-						<div>
-							<img src="/img/icons/room.svg" alt="" />
-							<span>{property?.propertyRooms} rooms</span>
-						</div>
-						<div>
-							<img src="/img/icons/expand.svg" alt="" />
-							<span>{property?.propertySquare} m2</span>
-						</div>
-					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
 						<p>
@@ -79,6 +68,9 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 							<Typography className="view-cnt">{property?.propertyLikes}</Typography>
 						</div>
 					</div>
+					<button type="button" className="scholarship-cta" onClick={() => pushDetailHandler(property._id)}>
+						View scholarship
+					</button>
 				</Box>
 			</Stack>
 		);
@@ -88,7 +80,7 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 				<Box
 					component={'div'}
 					className={'card-img'}
-					style={{ backgroundImage: `url(${REACT_APP_API_URL}/${property?.propertyImages[0]})` }}
+					style={{ backgroundImage: `url(${propertyImage})` }}
 					onClick={() => pushDetailHandler(property._id)}
 				>
 					<div>${property?.propertyPrice}</div>
@@ -98,20 +90,6 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 						{property?.propertyTitle}
 					</strong>
 					<p className={'desc'}>{property?.propertyAddress}</p>
-					<div className={'options'}>
-						<div>
-							<img src="/img/icons/bed.svg" alt="" />
-							<span>{property?.propertyBeds} bed</span>
-						</div>
-						<div>
-							<img src="/img/icons/room.svg" alt="" />
-							<span>{property?.propertyRooms} rooms</span>
-						</div>
-						<div>
-							<img src="/img/icons/expand.svg" alt="" />
-							<span>{property?.propertySquare} m2</span>
-						</div>
-					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
 						<p>
@@ -134,6 +112,9 @@ const TopPropertyCard = (props: TopPropertyCardProps) => {
 							<Typography className="view-cnt">{property?.propertyLikes}</Typography>
 						</div>
 					</div>
+					<button type="button" className="scholarship-cta" onClick={() => pushDetailHandler(property._id)}>
+						View scholarship
+					</button>
 				</Box>
 			</Stack>
 		);

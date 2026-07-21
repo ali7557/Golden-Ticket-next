@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Head from 'next/head';
+import Link from 'next/link';
 import Top from '../Top';
 import Footer from '../Footer';
 import { Box, Stack } from '@mui/material';
@@ -46,22 +47,49 @@ const withLayoutMain = (Component: any) => {
 		const heroSection = (
 			<Stack className={'header-main golden-ticket-hero'}>
 				<Stack className={'hero-content'}>
-					<Box component="div" className={'hero-copy'}>
-						<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
-						<h1>
-							<span>{t('Find Your')}</span>
-							<strong>{t('Golden Ticket')}</strong>
-							<span>{t('To Your Future')}</span>
-						</h1>
-						<p className={'hero-subtitle'}>
-							{t('Discover fully funded government scholarships from 180+ countries and top universities.')}
-							<br />
-							{t('Your dream to study abroad starts here.')}
-						</p>
+					<Box component="div" className={'hero-main-grid'}>
+						<Box component="div" className={'hero-copy'}>
+							<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
+							<h1>
+								<span>{t('Find Your')}</span>
+								<strong>{t('Golden Ticket')}</strong>
+								<span>{t('To Your Future')}</span>
+							</h1>
+							<p className={'hero-subtitle'}>
+								{t('Discover fully funded government scholarships from 180+ countries and top universities.')}
+								<br />
+								{t('Your dream to study abroad starts here.')}
+							</p>
+							<Box component="div" className={'hero-actions'}>
+								<Link href="/property" className="hero-cta hero-cta-primary">
+									{t('Explore scholarships')}
+								</Link>
+								<Link href="/agent" className="hero-cta hero-cta-secondary">
+									{t('Meet our mentors')}
+								</Link>
+							</Box>
+						</Box>
+
+						<Box component="div" className={'hero-visual'} aria-hidden="true">
+							<Box component="div" className={'hero-globe-card'}>
+								<span className="hero-orbit hero-orbit-one" />
+								<span className="hero-orbit hero-orbit-two" />
+								<img className="hero-globe" src="/img/hero/earth1.png" alt="" width="1536" height="1024" />
+							</Box>
+						</Box>
 					</Box>
 
 					<Stack className={'hero-search'}>
 						<HeaderFilter />
+					</Stack>
+
+					<Stack className={'hero-stats'}>
+						{scholarshipStats.map((stat) => (
+							<Box component="div" className={'stat-card'} key={stat.label}>
+								<strong>{stat.value}</strong>
+								<span>{t(stat.label)}</span>
+							</Box>
+						))}
 					</Stack>
 
 					<Stack className={'country-row'}>
@@ -76,15 +104,6 @@ const withLayoutMain = (Component: any) => {
 								</Box>
 							))}
 						</Stack>
-					</Stack>
-
-					<Stack className={'hero-stats'}>
-						{scholarshipStats.map((stat) => (
-							<Box component="div" className={'stat-card'} key={stat.label}>
-								<strong>{stat.value}</strong>
-								<span>{t(stat.label)}</span>
-							</Box>
-						))}
 					</Stack>
 				</Stack>
 			</Stack>

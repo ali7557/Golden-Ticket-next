@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stack, Box } from '@mui/material';
+import { Stack, Box, IconButton } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import WestIcon from '@mui/icons-material/West';
 import EastIcon from '@mui/icons-material/East';
@@ -17,10 +17,11 @@ import { Message } from '../../enums/common.enum';
 
 interface TrendPropertiesProps {
 	initialInput: PropertiesInquiry;
+	embedded?: boolean;
 }
 
 const TrendProperties = (props: TrendPropertiesProps) => {
-	const { initialInput } = props;
+	const { initialInput, embedded } = props;
 	const device = useDeviceDetect();
 	const [trendProperties, setTrendProperties] = useState<Property[]>([]);
 
@@ -40,7 +41,7 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 			setTrendProperties(data?.getProperties?.list);
 		},
 	});
-	
+
 	/** HANDLERS **/
 	const likePropertyHandler = async (user: T, id: string) => {
 		try {
@@ -63,11 +64,13 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 
 	if (device === 'mobile') {
 		return (
-			<Stack className={'trend-properties'}>
+			<Stack className={`trend-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<span>Trending Scholarships</span>
-					</Stack>
+					{!embedded && (
+						<Stack className={'info-box'}>
+							<span>Trending Scholarships</span>
+						</Stack>
+					)}
 					<Stack className={'card-box'}>
 						{trendProperties.length === 0 ? (
 							<Box component={'div'} className={'empty-list'}>
@@ -80,6 +83,8 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 								centeredSlides={true}
 								spaceBetween={15}
 								modules={[Autoplay]}
+								observer={true}
+								observeParents={true}
 							>
 								{trendProperties.map((property: Property) => {
 									return (
@@ -96,18 +101,24 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 		);
 	} else {
 		return (
-			<Stack className={'trend-properties'}>
+			<Stack className={`trend-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<span>Trending Scholarships</span>
-							<p>Trend is based on likes</p>
-						</Box>
+					<Stack className={`info-box${embedded ? ' embedded-controls' : ''}`}>
+						{!embedded && (
+							<Box component={'div'} className={'left'}>
+								<span>Trending Scholarships</span>
+								<p>Trend is based on likes</p>
+							</Box>
+						)}
 						<Box component={'div'} className={'right'}>
 							<div className={'pagination-box'}>
-								<WestIcon className={'swiper-trend-prev'} />
+								<IconButton className={'swiper-trend-prev'} aria-label="Previous trending scholarships">
+									<WestIcon />
+								</IconButton>
 								<div className={'swiper-trend-pagination'}></div>
-								<EastIcon className={'swiper-trend-next'} />
+								<IconButton className={'swiper-trend-next'} aria-label="Next trending scholarships">
+									<EastIcon />
+								</IconButton>
 							</div>
 						</Box>
 					</Stack>
@@ -122,6 +133,8 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 								slidesPerView={'auto'}
 								spaceBetween={15}
 								modules={[Autoplay, Navigation, Pagination]}
+								observer={true}
+								observeParents={true}
 								navigation={{
 									nextEl: '.swiper-trend-next',
 									prevEl: '.swiper-trend-prev',

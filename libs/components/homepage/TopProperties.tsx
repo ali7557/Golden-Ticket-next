@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Stack, Box } from '@mui/material';
+import { Stack, Box, IconButton } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import WestIcon from '@mui/icons-material/West';
 import EastIcon from '@mui/icons-material/East';
@@ -17,10 +17,11 @@ import { Message } from '../../enums/common.enum';
 
 interface TopPropertiesProps {
 	initialInput: PropertiesInquiry;
+	embedded?: boolean;
 }
 
 const TopProperties = (props: TopPropertiesProps) => {
-	const { initialInput } = props;
+	const { initialInput, embedded } = props;
 	const device = useDeviceDetect();
 	const [topProperties, setTopProperties] = useState<Property[]>([]);
 
@@ -60,11 +61,13 @@ const TopProperties = (props: TopPropertiesProps) => {
 
 	if (device === 'mobile') {
 		return (
-			<Stack className={'top-properties'}>
+			<Stack className={`top-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<span>Top scholarships</span>
-					</Stack>
+					{!embedded && (
+						<Stack className={'info-box'}>
+							<span>Top scholarships</span>
+						</Stack>
+					)}
 					<Stack className={'card-box'}>
 						<Swiper
 							className={'top-property-swiper'}
@@ -72,11 +75,13 @@ const TopProperties = (props: TopPropertiesProps) => {
 							centeredSlides={true}
 							spaceBetween={15}
 							modules={[Autoplay]}
+							observer={true}
+							observeParents={true}
 						>
 							{topProperties.map((property: Property) => {
 								return (
 									<SwiperSlide className={'top-property-slide'} key={property?._id}>
-										<TopPropertyCard property={property} likePropertyHandler={likePropertyHandler}/>
+										<TopPropertyCard property={property} likePropertyHandler={likePropertyHandler} />
 									</SwiperSlide>
 								);
 							})}
@@ -87,18 +92,24 @@ const TopProperties = (props: TopPropertiesProps) => {
 		);
 	} else {
 		return (
-			<Stack className={'top-properties'}>
+			<Stack className={`top-properties${embedded ? ' scholarship-panel-section' : ''}`}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<span>Top scholarships</span>
-							<p>Check out our Top Scholarships</p>
-						</Box>
+					<Stack className={`info-box${embedded ? ' embedded-controls' : ''}`}>
+						{!embedded && (
+							<Box component={'div'} className={'left'}>
+								<span>Top scholarships</span>
+								<p>Check out our Top Scholarships</p>
+							</Box>
+						)}
 						<Box component={'div'} className={'right'}>
 							<div className={'pagination-box'}>
-								<WestIcon className={'swiper-top-prev'} />
+								<IconButton className={'swiper-top-prev'} aria-label="Previous top-ranked scholarships">
+									<WestIcon />
+								</IconButton>
 								<div className={'swiper-top-pagination'}></div>
-								<EastIcon className={'swiper-top-next'} />
+								<IconButton className={'swiper-top-next'} aria-label="Next top-ranked scholarships">
+									<EastIcon />
+								</IconButton>
 							</div>
 						</Box>
 					</Stack>
@@ -108,6 +119,8 @@ const TopProperties = (props: TopPropertiesProps) => {
 							slidesPerView={'auto'}
 							spaceBetween={15}
 							modules={[Autoplay, Navigation, Pagination]}
+							observer={true}
+							observeParents={true}
 							navigation={{
 								nextEl: '.swiper-top-next',
 								prevEl: '.swiper-top-prev',

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Stack, Box } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Keyboard } from 'swiper';
 
 interface EventData {
 	eventTitle: string;
@@ -38,46 +40,57 @@ const eventsData: EventData[] = [
 ];
 
 const EventCard = ({ event }: { event: EventData }) => {
-	const device = useDeviceDetect();
-
-	if (device === 'mobile') {
-		return <div>EVENT CARD</div>;
-	} else {
-		return (
-			<Stack
-				className="event-card"
-				style={{
-					backgroundImage: `url(${event?.imageSrc})`,
-					backgroundSize: 'cover',
-					backgroundPosition: 'center',
-					backgroundRepeat: 'no-repeat',
-				}}
-			>
-				<Box component={'div'} className={'info'}>
-					<strong>{event?.city}</strong>
-					<span>{event?.eventTitle}</span>
-				</Box>
-				<Box component={'div'} className={'more'}>
-					<span>{event?.description}</span>
-				</Box>
-			</Stack>
-		);
-	}
+	return (
+		<article className="event-card">
+			<div className="event-image-wrap">
+				<img src={event.imageSrc} alt="" loading="lazy" />
+			</div>
+			<Box component={'div'} className={'event-content'}>
+				<span className="event-location">{event.city}</span>
+				<h3>{event.eventTitle}</h3>
+				<p>{event.description}</p>
+			</Box>
+		</article>
+	);
 };
 
 const Events = () => {
 	const device = useDeviceDetect();
 
 	if (device === 'mobile') {
-		return <div>EVENT CARD</div>;
-	} else {
 		return (
-			<Stack className={'events'}>
+			<Stack component="section" className={'events'} aria-labelledby="upcoming-events-title-mobile">
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span className={'white'}>Events</span>
-							<p className={'white'}>Events waiting your attention!</p>
+							<h2 id="upcoming-events-title-mobile">Upcoming Events</h2>
+							<p>Discover experiences worth adding to your calendar</p>
+						</Box>
+					</Stack>
+					<Swiper
+						className="events-swiper"
+						slidesPerView={1.08}
+						spaceBetween={16}
+						modules={[Keyboard]}
+						keyboard={{ enabled: true }}
+					>
+						{eventsData.map((event) => (
+							<SwiperSlide key={event.eventTitle}>
+								<EventCard event={event} />
+							</SwiperSlide>
+						))}
+					</Swiper>
+				</Stack>
+			</Stack>
+		);
+	} else {
+		return (
+			<Stack component="section" className={'events'} aria-labelledby="upcoming-events-title">
+				<Stack className={'container'}>
+					<Stack className={'info-box'}>
+						<Box component={'div'} className={'left'}>
+							<h2 id="upcoming-events-title">Upcoming Events</h2>
+							<p>Discover experiences worth adding to your calendar</p>
 						</Box>
 					</Stack>
 					<Stack className={'card-wrapper'}>

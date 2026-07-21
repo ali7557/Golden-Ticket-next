@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
+import React, { useState } from 'react';
 import { Stack, Box } from '@mui/material';
+import Link from 'next/link';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper';
+import { Autoplay, Keyboard, Navigation, Pagination } from 'swiper';
 import TopAgentCard from './TopAgentCard';
 import { Member } from '../../types/member/member';
 import { AgentsInquiry } from '../../types/member/member.input';
@@ -17,30 +17,36 @@ interface TopAgentsProps {
 }
 
 const TopAgents = (props: TopAgentsProps) => {
-    const { initialInput } = props;
-    const device = useDeviceDetect();
-    const [topAgents, setTopAgents] = useState<Member[]>([]);
+	const { initialInput } = props;
+	const device = useDeviceDetect();
+	const [topAgents, setTopAgents] = useState<Member[]>([]);
 
-    const {
-        loading: getAgentsLoading,
-        data: getAgentsData,
-        error: getAgentsError,
-    } = useQuery(GET_AGENTS, {
-        fetchPolicy: 'cache-and-network',
-        variables: { input: initialInput },
-        notifyOnNetworkStatusChange: true,
-        onCompleted: (data: T) => {
-            setTopAgents(data?.getAgents?.list);
-        },
-    });
+	const {
+		loading: getAgentsLoading,
+		data: getAgentsData,
+		error: getAgentsError,
+	} = useQuery(GET_AGENTS, {
+		fetchPolicy: 'cache-and-network',
+		variables: { input: initialInput },
+		notifyOnNetworkStatusChange: true,
+		onCompleted: (data: T) => {
+			setTopAgents(data?.getAgents?.list);
+		},
+	});
 	/** HANDLERS **/
 
 	if (device === 'mobile') {
 		return (
-			<Stack className={'top-agents'}>
+			<Stack component="section" className={'top-agents'} aria-labelledby="top-mentors-title-mobile">
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
-						<span>Top Mentors</span>
+						<Box component={'div'} className={'left'}>
+							<h2 id="top-mentors-title-mobile">Top Mentors</h2>
+							<p>Experienced guides for every step of your journey</p>
+						</Box>
+						<Link href="/agent" className="mentors-link">
+							View all mentors
+						</Link>
 					</Stack>
 					<Stack className={'wrapper'}>
 						<Swiper
@@ -48,12 +54,13 @@ const TopAgents = (props: TopAgentsProps) => {
 							slidesPerView={'auto'}
 							centeredSlides={true}
 							spaceBetween={29}
-							modules={[Autoplay]}
+							modules={[Autoplay, Keyboard]}
+							keyboard={{ enabled: true }}
 						>
 							{topAgents.map((agent: Member) => {
 								return (
 									<SwiperSlide className={'top-agents-slide'} key={agent?._id}>
-										<TopAgentCard agent={agent} key={agent?.memberNick} />
+										<TopAgentCard agent={agent} />
 									</SwiperSlide>
 								);
 							})}
@@ -64,22 +71,24 @@ const TopAgents = (props: TopAgentsProps) => {
 		);
 	} else {
 		return (
-			<Stack className={'top-agents'}>
+			<Stack component="section" className={'top-agents'} aria-labelledby="top-mentors-title">
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span>Top Mentors</span>
+							<h2 id="top-mentors-title">Top Mentors</h2>
 							<p>Our Top Mentors are always ready to guide you</p>
 						</Box>
-						<Box component={'div'} className={'right'}>
-							<div className={'more-box'}>
-								<span>See All Mentors</span>
-								<img src="/img/icons/rightup.svg" alt="" />
-							</div>
-						</Box>
+						<Link href="/agent" className="mentors-link">
+							View all mentors
+						</Link>
 					</Stack>
 					<Stack className={'wrapper'}>
-						<Box component={'div'} className={'switch-btn swiper-agents-prev'}>
+						<Box
+							component={'button'}
+							type="button"
+							aria-label="Previous mentors"
+							className={'switch-btn swiper-agents-prev'}
+						>
 							<ArrowBackIosNewIcon />
 						</Box>
 						<Box component={'div'} className={'card-wrapper'}>
@@ -87,7 +96,8 @@ const TopAgents = (props: TopAgentsProps) => {
 								className={'top-agents-swiper'}
 								slidesPerView={'auto'}
 								spaceBetween={29}
-								modules={[Autoplay, Navigation, Pagination]}
+								modules={[Autoplay, Keyboard, Navigation, Pagination]}
+								keyboard={{ enabled: true }}
 								navigation={{
 									nextEl: '.swiper-agents-next',
 									prevEl: '.swiper-agents-prev',
@@ -96,13 +106,18 @@ const TopAgents = (props: TopAgentsProps) => {
 								{topAgents.map((agent: Member) => {
 									return (
 										<SwiperSlide className={'top-agents-slide'} key={agent?._id}>
-											<TopAgentCard agent={agent} key={agent?.memberNick} />
+											<TopAgentCard agent={agent} />
 										</SwiperSlide>
 									);
 								})}
 							</Swiper>
 						</Box>
-						<Box component={'div'} className={'switch-btn swiper-agents-next'}>
+						<Box
+							component={'button'}
+							type="button"
+							aria-label="Next mentors"
+							className={'switch-btn swiper-agents-next'}
+						>
 							<ArrowBackIosNewIcon />
 						</Box>
 					</Stack>
@@ -113,13 +128,13 @@ const TopAgents = (props: TopAgentsProps) => {
 };
 
 TopAgents.defaultProps = {
-    initialInput: {
-        page: 1,
-        limit: 10,
-        sort: 'memberRank',
-        direction: 'DESC',
-        search: {},
-    },
+	initialInput: {
+		page: 1,
+		limit: 10,
+		sort: 'memberRank',
+		direction: 'DESC',
+		search: {},
+	},
 };
 
 export default TopAgents;

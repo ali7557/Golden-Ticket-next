@@ -1,9 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Box } from '@mui/material';
-import Moment from 'react-moment';
 import { BoardArticle } from '../../types/board-article/board-article';
+import { getMemberImageSrc } from '../../utils';
 
 interface CommunityCardProps {
 	vertical: boolean;
@@ -12,45 +10,53 @@ interface CommunityCardProps {
 }
 
 const CommunityCard = (props: CommunityCardProps) => {
-	const { vertical, article, index } = props;
-	const device = useDeviceDetect();
+	const { article } = props;
 	const articleImage = article?.articleImage
 		? `${process.env.REACT_APP_API_URL}/${article?.articleImage}`
 		: '/img/event.svg';
+	const studentName = article?.memberData?.memberFullName?.trim() || article?.memberData?.memberNick?.trim();
+	const studentImage = getMemberImageSrc(article?.memberData?.memberImage);
+	const plainTextContent = article?.articleContent
+		?.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ' ')
+		.replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, ' ')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&amp;/gi, '&')
+		.replace(/&quot;/gi, '"')
+		.replace(/&#39;|&apos;/gi, "'")
+		.replace(/&lt;/gi, '<')
+		.replace(/&gt;/gi, '>')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const quoteSource = plainTextContent || article?.articleTitle?.trim() || '';
+	const quote =
+		quoteSource.length > 180
+			? `${quoteSource
+					.slice(0, 180)
+					.replace(/\s+\S*$/, '')
+					.trim()}…`
+			: quoteSource;
 
-	if (device === 'mobile') {
-		return <div>STUDENT STORY CARD (MOBILE)</div>;
-	} else {
-		if (vertical) {
-			return (
-				<Link href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`}>
-					<Box component={'div'} className={'vertical-card'}>
-						<div className={'community-img'} style={{ backgroundImage: `url(${articleImage})` }}>
-							<div>{index + 1}</div>
-						</div>
-						<strong>{article?.articleTitle}</strong>
-						<span>Free Board</span>
-					</Box>
-				</Link>
-			);
-		} else {
-			return (
-				<>
-					<Link href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`}>
-						<Box component={'div'} className="horizontal-card">
-							<img src={articleImage} alt="" />
-							<div>
-								<strong>{article.articleTitle}</strong>
-								<span>
-									<Moment format="DD.MM.YY">{article?.createdAt}</Moment>
-								</span>
-							</div>
-						</Box>
-					</Link>
-				</>
-			);
-		}
-	}
+	return (
+		<Link
+			href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`}
+			className="story-card"
+		>
+			<div className="story-cover">
+				<img src={articleImage} alt="" loading="lazy" />
+			</div>
+			<div className="story-body">
+				{quote && <blockquote>“{quote}”</blockquote>}
+				<div className="story-student">
+					<img src={studentImage} alt="" loading="lazy" />
+					<div>
+						{studentName && <strong>{studentName}</strong>}
+						<span>{article?.articleTitle}</span>
+					</div>
+				</div>
+			</div>
+		</Link>
+	);
 };
 
 export default CommunityCard;
