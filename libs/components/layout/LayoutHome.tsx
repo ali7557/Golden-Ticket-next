@@ -12,6 +12,10 @@ import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
 import { useTranslation } from 'next-i18next';
 import { AU, CA, DE, FR, GB, JP, KR, US } from 'country-flag-icons/react/3x2';
+import PublicIcon from '@mui/icons-material/Public';
+import SchoolIcon from '@mui/icons-material/School';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import GroupsIcon from '@mui/icons-material/Groups';
 
 const featuredCountries = [
 	{ Flag: KR, name: 'Korea' },
@@ -25,10 +29,10 @@ const featuredCountries = [
 ];
 
 const scholarshipStats = [
-	{ value: '180+', label: 'Countries' },
-	{ value: '12,000+', label: 'Scholarships' },
-	{ value: '3,500+', label: 'Universities' },
-	{ value: '40,000+', label: 'Successful Students' },
+	{ value: '180+', label: 'Countries', Icon: PublicIcon },
+	{ value: '12,000+', label: 'Scholarships', Icon: SchoolIcon },
+	{ value: '3,500+', label: 'Universities', Icon: AccountBalanceIcon },
+	{ value: '40,000+', label: 'Successful Students', Icon: GroupsIcon },
 ];
 
 const withLayoutMain = (Component: any) => {
@@ -71,10 +75,8 @@ const withLayoutMain = (Component: any) => {
 						</Box>
 
 						<Box component="div" className={'hero-visual'} aria-hidden="true">
-							<Box component="div" className={'hero-globe-card'}>
-								<span className="hero-orbit hero-orbit-one" />
-								<span className="hero-orbit hero-orbit-two" />
-								<img className="hero-globe" src="/img/hero/earth1.png" alt="" width="1536" height="1024" />
+							<Box component="div" className={'hero-collage-wrap'}>
+								<img className="hero-collage" src="/img/hero/earth1.webp" alt="" width="768" height="751" />
 							</Box>
 						</Box>
 					</Box>
@@ -84,10 +86,15 @@ const withLayoutMain = (Component: any) => {
 					</Stack>
 
 					<Stack className={'hero-stats'}>
-						{scholarshipStats.map((stat) => (
-							<Box component="div" className={'stat-card'} key={stat.label}>
-								<strong>{stat.value}</strong>
-								<span>{t(stat.label)}</span>
+						{scholarshipStats.map(({ value, label, Icon }) => (
+							<Box component="div" className={'stat-card'} key={label}>
+								<span className={'stat-icon'} aria-hidden="true">
+									<Icon />
+								</span>
+								<span className={'stat-copy'}>
+									<strong>{value}</strong>
+									<span>{t(label)}</span>
+								</span>
 							</Box>
 						))}
 					</Stack>
