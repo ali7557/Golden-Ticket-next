@@ -11,7 +11,30 @@ import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
 import { useTranslation } from 'next-i18next';
-import { AU, CA, DE, FR, GB, JP, KR, US } from 'country-flag-icons/react/3x2';
+import {
+	AT,
+	AU,
+	BE,
+	CA,
+	CH,
+	CN,
+	DE,
+	ES,
+	FI,
+	FR,
+	GB,
+	IE,
+	IT,
+	JP,
+	KR,
+	MY,
+	NL,
+	NO,
+	NZ,
+	SE,
+	SG,
+	US,
+} from 'country-flag-icons/react/3x2';
 import PublicIcon from '@mui/icons-material/Public';
 import SchoolIcon from '@mui/icons-material/School';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
@@ -26,6 +49,20 @@ const featuredCountries = [
 	{ Flag: CA, name: 'Canada' },
 	{ Flag: AU, name: 'Australia' },
 	{ Flag: FR, name: 'France' },
+	{ Flag: SG, name: 'Singapore' },
+	{ Flag: CN, name: 'China' },
+	{ Flag: IT, name: 'Italy' },
+	{ Flag: ES, name: 'Spain' },
+	{ Flag: NL, name: 'Netherlands' },
+	{ Flag: SE, name: 'Sweden' },
+	{ Flag: NO, name: 'Norway' },
+	{ Flag: FI, name: 'Finland' },
+	{ Flag: CH, name: 'Switzerland' },
+	{ Flag: AT, name: 'Austria' },
+	{ Flag: BE, name: 'Belgium' },
+	{ Flag: IE, name: 'Ireland' },
+	{ Flag: NZ, name: 'New Zealand' },
+	{ Flag: MY, name: 'Malaysia' },
 ];
 
 const scholarshipStats = [
@@ -101,15 +138,26 @@ const withLayoutMain = (Component: any) => {
 
 					<Stack className={'country-row'}>
 						<span className={'country-row-label'}>{t('Explore by country')}</span>
-						<Stack className={'country-list'}>
-							{featuredCountries.map(({ Flag, name }) => (
-								<Box className={'country-chip'} key={name}>
-									<Box className={'country-flag-wrap'}>
-										<Flag className={'country-flag'} title={name} />
+						<Stack className={'country-list'} tabIndex={0} role="region" aria-label={t('Explore by country')}>
+							<Box component="div" className={'country-track'}>
+								{[false, true].map((isDuplicate) => (
+									<Box
+										component="div"
+										className={'country-group'}
+										key={isDuplicate ? 'duplicate' : 'primary'}
+										aria-hidden={isDuplicate || undefined}
+									>
+										{featuredCountries.map(({ Flag, name }) => (
+											<Box className={'country-chip'} key={name}>
+												<Box className={'country-flag-wrap'}>
+													<Flag className={'country-flag'} title={name} />
+												</Box>
+												<span>{t(name)}</span>
+											</Box>
+										))}
 									</Box>
-									<span>{name}</span>
-								</Box>
-							))}
+								))}
+							</Box>
 						</Stack>
 					</Stack>
 				</Stack>
