@@ -10,8 +10,10 @@ import IconButton from '@mui/material/IconButton';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
 import { getMemberImageSrc } from '../../utils';
+import { useTranslation } from 'next-i18next';
 
 const MyMenu = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const pathname = router.query.category ?? 'myProfile';
@@ -34,10 +36,7 @@ const MyMenu = () => {
 			<Stack width={'100%'} padding={'30px 24px'}>
 				<Stack className={'profile'}>
 					<Box component={'div'} className={'profile-img'}>
-						<img
-							src={getMemberImageSrc(user?.memberImage)}
-							alt={'member-photo'}
-						/>
+						<img src={getMemberImageSrc(user?.memberImage)} alt={'member-photo'} />
 					</Box>
 					<Stack className={'user-info'}>
 						<Typography className={'user-name'}>{user?.memberNick}</Typography>
@@ -100,7 +99,7 @@ const MyMenu = () => {
 													<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
 												)}
 												<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Scholarships
+													My Scholarships
 												</Typography>
 												<IconButton aria-label="delete" sx={{ ml: '36px' }}>
 													<PortraitIcon style={{ color: 'red' }} />
@@ -126,7 +125,7 @@ const MyMenu = () => {
 										)}
 
 										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										Saved Scholarships
+											Saved Scholarships
 										</Typography>
 									</div>
 								</Link>
@@ -328,7 +327,7 @@ const MyMenu = () => {
 								<div className={'flex-box'}>
 									<img className={'com-icon'} src={'/img/icons/logout.svg'} alt={'com-icon'} />
 									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										Logout
+										{t('Logout')}
 									</Typography>
 								</div>
 							</ListItem>

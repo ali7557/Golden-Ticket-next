@@ -3,12 +3,23 @@ import { NextPage } from 'next';
 import Script from 'next/script';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Stack } from '@mui/material';
+import {
+	Box,
+	Button,
+	Checkbox,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	FormControlLabel,
+	Stack,
+} from '@mui/material';
 import TelegramIcon from '@mui/icons-material/Telegram';
 import { useRouter } from 'next/router';
 import { completeGoogleSignUp, logIn, logInWithGoogle, signUp } from '../../libs/auth';
 import { sweetMixinErrorAlert } from '../../libs/sweetAlert';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useTranslation } from 'next-i18next';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -93,6 +104,7 @@ const SocialButtons = ({
 );
 
 const Join: NextPage = () => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const device = useDeviceDetect();
 	const [input, setInput] = useState({ nick: '', password: '', phone: '', type: 'USER' });
@@ -151,30 +163,33 @@ const Join: NextPage = () => {
 		await router.push(getSafeRedirectTarget(router.query.referrer));
 	}, [router]);
 
-	const googleCredentialHandler = useCallback(async (response: GoogleCredentialResponse) => {
-		if (googleRequestInFlight.current) return;
-		if (!response.credential) {
-			await sweetMixinErrorAlert('Google did not return a valid sign-in credential.');
-			return;
-		}
-
-		googleRequestInFlight.current = true;
-		setGoogleBusy(true);
-		try {
-			const result = await logInWithGoogle(response.credential);
-			if (result.requiresNickname) {
-				setGoogleNickname('');
-				setGoogleSignupTicket(result.signupTicket);
+	const googleCredentialHandler = useCallback(
+		async (response: GoogleCredentialResponse) => {
+			if (googleRequestInFlight.current) return;
+			if (!response.credential) {
+				await sweetMixinErrorAlert('Google did not return a valid sign-in credential.');
 				return;
 			}
-			await redirectAfterAuth();
-		} catch (err: any) {
-			await sweetMixinErrorAlert(err.message ?? 'Google authentication failed.');
-		} finally {
-			googleRequestInFlight.current = false;
-			setGoogleBusy(false);
-		}
-	}, [redirectAfterAuth]);
+
+			googleRequestInFlight.current = true;
+			setGoogleBusy(true);
+			try {
+				const result = await logInWithGoogle(response.credential);
+				if (result.requiresNickname) {
+					setGoogleNickname('');
+					setGoogleSignupTicket(result.signupTicket);
+					return;
+				}
+				await redirectAfterAuth();
+			} catch (err: any) {
+				await sweetMixinErrorAlert(err.message ?? 'Google authentication failed.');
+			} finally {
+				googleRequestInFlight.current = false;
+				setGoogleBusy(false);
+			}
+		},
+		[redirectAfterAuth],
+	);
 
 	useEffect(() => {
 		if (!googleScriptReady || !googleClientId || !window.google?.accounts?.id) return;
@@ -293,7 +308,7 @@ const Join: NextPage = () => {
 						aria-selected={loginView}
 						role="tab"
 					>
-						Sign In
+						{t('Login')}
 					</button>
 					<button
 						type="button"
@@ -302,14 +317,14 @@ const Join: NextPage = () => {
 						aria-selected={!loginView}
 						role="tab"
 					>
-						Sign Up
+						{t('Register')}
 					</button>
 				</Box>
 
 				<Box className={`auth-card ${loginView ? '' : 'is-signup'}`}>
 					<Box className={`form-panel sign-in-panel ${loginView ? 'is-active' : ''}`}>
 						<form onSubmit={loginSubmitHandler}>
-							<h1>Welcome back</h1>
+							<h1>{t('Login')}</h1>
 							<p className={'auth-subtitle'}>Continue your scholarship journey.</p>
 							<SocialButtons
 								buttonIndex={0}
@@ -320,7 +335,9 @@ const Join: NextPage = () => {
 								setGoogleButtonRef={setGoogleButtonRef}
 								onTelegramLogin={telegramLoginHandler}
 							/>
-							<div className={'auth-divider'}><span>OR</span></div>
+							<div className={'auth-divider'}>
+								<span>OR</span>
+							</div>
 
 							<Box className={'auth-fields'}>
 								<label className={'auth-field'}>
@@ -351,23 +368,21 @@ const Join: NextPage = () => {
 								<FormControlLabel control={<Checkbox defaultChecked size="small" />} label="Remember me" />
 							</Box>
 
-							<Button
-								className={'auth-submit'}
-								type="submit"
-								disabled={input.nick === '' || input.password === ''}
-							>
-								Login
+							<Button className={'auth-submit'} type="submit" disabled={input.nick === '' || input.password === ''}>
+								{t('Login')}
 							</Button>
 							<p className={'auth-switch-link'}>
 								Don&apos;t have an account?{' '}
-								<button type="button" onClick={() => viewChangeHandler(false)}>Sign up</button>
+								<button type="button" onClick={() => viewChangeHandler(false)}>
+									Sign up
+								</button>
 							</p>
 						</form>
 					</Box>
 
 					<Box className={`form-panel sign-up-panel ${!loginView ? 'is-active' : ''}`}>
 						<form onSubmit={signUpSubmitHandler}>
-							<h1>Create your account</h1>
+							<h1>{t('Register')}</h1>
 							<p className={'auth-subtitle'}>Start your global scholarship journey.</p>
 							<SocialButtons
 								buttonIndex={1}
@@ -378,7 +393,9 @@ const Join: NextPage = () => {
 								setGoogleButtonRef={setGoogleButtonRef}
 								onTelegramLogin={telegramLoginHandler}
 							/>
-							<div className={'auth-divider'}><span>OR</span></div>
+							<div className={'auth-divider'}>
+								<span>OR</span>
+							</div>
 
 							<Box className={'auth-fields signup-fields'}>
 								<label className={'auth-field'}>
@@ -445,11 +462,13 @@ const Join: NextPage = () => {
 								type="submit"
 								disabled={input.nick === '' || input.password === '' || input.phone === '' || input.type === ''}
 							>
-								Signup
+								{t('Register')}
 							</Button>
 							<p className={'auth-switch-link'}>
 								Already have an account?{' '}
-								<button type="button" onClick={() => viewChangeHandler(true)}>Login</button>
+								<button type="button" onClick={() => viewChangeHandler(true)}>
+									Login
+								</button>
 							</p>
 						</form>
 					</Box>
@@ -465,7 +484,11 @@ const Join: NextPage = () => {
 									: 'Sign in to continue building your path to a global education.'}
 							</p>
 							<Box className={'feature-badges'}>
-								{features.map((feature) => <span className={'feature-badge'} key={feature}>{feature}</span>)}
+								{features.map((feature) => (
+									<span className={'feature-badge'} key={feature}>
+										{feature}
+									</span>
+								))}
 							</Box>
 							<Button className={'overlay-switch-button'} type="button" onClick={() => viewChangeHandler(!loginView)}>
 								{loginView ? 'Create an account' : 'Sign in'}
@@ -501,7 +524,9 @@ const Join: NextPage = () => {
 						</label>
 					</DialogContent>
 					<DialogActions className={'google-nickname-actions'}>
-						<Button type="button" onClick={closeGoogleNicknameDialog} disabled={googleBusy}>Cancel</Button>
+						<Button type="button" onClick={closeGoogleNicknameDialog} disabled={googleBusy}>
+							Cancel
+						</Button>
 						<Button
 							type="submit"
 							variant="contained"

@@ -6,7 +6,7 @@ import { getJwtToken, logOut, updateUserInfo } from '../auth';
 import { Stack, Box } from '@mui/material';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
-import { alpha, styled } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import Menu, { MenuProps } from '@mui/material/Menu';
 import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 import { CaretDown } from 'phosphor-react';
@@ -14,16 +14,29 @@ import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { Logout } from '@mui/icons-material';
+import { Check, Language, Logout } from '@mui/icons-material';
 import { getMemberImageSrc } from '../utils';
+
+const languages = [
+	{ locale: 'en', label: 'English', flag: 'fi-us' },
+	{ locale: 'kr', label: 'Korean', flag: 'fi-kr' },
+	{ locale: 'uz', label: 'Uzbek', flag: 'fi-uz' },
+	{ locale: 'ru', label: 'Russian', flag: 'fi-ru' },
+	{ locale: 'tr', label: 'Turkish', flag: 'fi-tr' },
+] as const;
+
+type SupportedLocale = typeof languages[number]['locale'];
+
+const isSupportedLocale = (locale: string | null): locale is SupportedLocale =>
+	languages.some((language) => language.locale === locale);
 
 const Top = () => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
-	const { t, i18n } = useTranslation('common');
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const [anchorEl2, setAnchorEl2] = useState<null | HTMLElement>(null);
-	const [lang, setLang] = useState<string | null>('en');
+	const [lang, setLang] = useState<SupportedLocale>('en');
 	const drop = Boolean(anchorEl2);
 	const [colorChange, setColorChange] = useState(false);
 	const [anchorEl, setAnchorEl] = React.useState<any | HTMLElement>(null);
@@ -34,11 +47,12 @@ const Top = () => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (localStorage.getItem('locale') === null) {
+		const savedLocale = localStorage.getItem('locale');
+		if (!isSupportedLocale(savedLocale)) {
 			localStorage.setItem('locale', 'en');
 			setLang('en');
 		} else {
-			setLang(localStorage.getItem('locale'));
+			setLang(savedLocale);
 		}
 	}, [router]);
 
@@ -67,11 +81,11 @@ const Top = () => {
 	};
 
 	const langChoice = useCallback(
-		async (e: any) => {
-			setLang(e.target.id);
-			localStorage.setItem('locale', e.target.id);
+		async (locale: SupportedLocale) => {
+			setLang(locale);
+			localStorage.setItem('locale', locale);
 			setAnchorEl2(null);
-			await router.push(router.asPath, router.asPath, { locale: e.target.id });
+			await router.push(router.asPath, router.asPath, { locale });
 		},
 		[router],
 	);
@@ -111,28 +125,73 @@ const Top = () => {
 		/>
 	))(({ theme }) => ({
 		'& .MuiPaper-root': {
-			top: '109px',
-			borderRadius: 6,
+			border: '1px solid rgba(79, 45, 147, 0.22)',
+			borderRadius: 16,
 			marginTop: theme.spacing(1),
-			minWidth: 160,
-			color: theme.palette.mode === 'light' ? 'rgb(55, 65, 81)' : theme.palette.grey[300],
-			boxShadow:
-				'rgb(255, 255, 255) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.05) 0px 4px 6px -2px',
+			minWidth: 210,
+			overflow: 'hidden',
+			color: '#33215f',
+			background: 'linear-gradient(145deg, #ffffff 0%, #faf8ff 100%)',
+			boxShadow: '0 18px 42px rgba(43, 25, 84, 0.16), 0 5px 14px rgba(79, 45, 147, 0.1)',
 			'& .MuiMenu-list': {
-				padding: '4px 0',
+				padding: '7px',
 			},
 			'& .MuiMenuItem-root': {
-				'& .MuiSvgIcon-root': {
-					fontSize: 18,
-					color: theme.palette.text.secondary,
-					marginRight: theme.spacing(1.5),
-				},
-				'&:active': {
-					backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
-				},
+				minHeight: 44,
+				padding: '8px 10px',
+				borderRadius: 10,
+				gap: 11,
+				transition: 'color 180ms ease, background-color 180ms ease',
+				'&:hover, &:focus-visible': { color: '#4f2d93', backgroundColor: '#f1ebff' },
+				'&.Mui-selected, &.Mui-selected:hover': { color: '#4f2d93', backgroundColor: '#ece3ff' },
 			},
 		},
 	}));
+
+	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
+	const languageSelector = (
+		<div className={'lan-box'}>
+			<Button
+				disableRipple
+				className="btn-lang"
+				onClick={langClick}
+				aria-label={`${t('Language')}: ${t(currentLanguage.label)}`}
+				aria-haspopup="menu"
+				aria-expanded={drop}
+				aria-controls={drop ? 'language-menu' : undefined}
+			>
+				<Language className="language-globe" aria-hidden="true" />
+				<span className={`language-flag fi ${currentLanguage.flag}`} aria-hidden="true" />
+				<span className="language-name">{t(currentLanguage.label)}</span>
+				<CaretDown className="language-chevron" size={14} color="currentColor" weight="fill" aria-hidden="true" />
+			</Button>
+
+			<StyledMenu
+				id="language-menu"
+				anchorEl={anchorEl2}
+				open={drop}
+				onClose={langClose}
+				transitionDuration={180}
+				MenuListProps={{ 'aria-label': t('Select language') }}
+			>
+				{languages.map((language) => {
+					const selected = language.locale === lang;
+					return (
+						<MenuItem
+							key={language.locale}
+							selected={selected}
+							onClick={() => void langChoice(language.locale)}
+							aria-current={selected ? 'true' : undefined}
+						>
+							<span className={`language-flag fi ${language.flag}`} aria-hidden="true" />
+							<span className="language-item-name">{t(language.label)}</span>
+							{selected && <Check className="language-check" fontSize="small" aria-hidden="true" />}
+						</MenuItem>
+					);
+				})}
+			</StyledMenu>
+		</div>
+	);
 
 	if (typeof window !== 'undefined') {
 		window.addEventListener('scroll', changeNavbarColor);
@@ -141,9 +200,12 @@ const Top = () => {
 	if (device == 'mobile') {
 		return (
 			<Stack className={'top'}>
-				<Link href={'/'}>
-					<img className={'golden-ticket-logo'} src={'/img/logo/golden-ticket-logo.png'} alt={'Golden Ticket'} />
-				</Link>
+				<div className="mobile-top-row">
+					<Link href={'/'}>
+						<img className={'golden-ticket-logo'} src={'/img/logo/golden-ticket-logo.png'} alt={'Golden Ticket'} />
+					</Link>
+					{languageSelector}
+				</div>
 				<Stack className={'mobile-router'}>
 					<Link href={'/'}>
 						<div>{t('Home')}</div>
@@ -219,7 +281,7 @@ const Top = () => {
 									>
 										<MenuItem onClick={() => logOut()}>
 											<Logout fontSize="small" style={{ color: 'blue', marginRight: '10px' }} />
-											Logout
+											{t('Logout')}
 										</MenuItem>
 									</Menu>
 								</>
@@ -234,55 +296,7 @@ const Top = () => {
 								</Stack>
 							)}
 
-							<div className={'lan-box'}>
-								<Button
-									disableRipple
-									className="btn-lang"
-									onClick={langClick}
-									endIcon={<CaretDown size={14} color="#616161" weight="fill" />}
-								>
-									<Box component={'div'} className={'flag'}>
-										{lang !== null ? (
-											<img src={`/img/flag/lang${lang}.png`} alt={'usaFlag'} />
-										) : (
-											<img src={`/img/flag/langen.png`} alt={'usaFlag'} />
-										)}
-									</Box>
-								</Button>
-
-								<StyledMenu anchorEl={anchorEl2} open={drop} onClose={langClose} sx={{ position: 'absolute' }}>
-									<MenuItem disableRipple onClick={langChoice} id="en">
-										<img
-											className="img-flag"
-											src={'/img/en.png'}
-											onClick={langChoice}
-											id="en"
-											alt={'usaFlag'}
-										/>
-										{t('English')}
-									</MenuItem>
-									<MenuItem disableRipple onClick={langChoice} id="kr">
-										<img
-											className="img-flag"
-											src={'/img/flag/langkr.png'}
-											onClick={langChoice}
-											id="kr"
-											alt={'koreanFlag'}
-										/>
-										{t('Korean')}
-									</MenuItem>
-									<MenuItem disableRipple onClick={langChoice} id="ru">
-										<img
-											className="img-flag"
-											src={'/img/flag/langru.png'}
-											onClick={langChoice}
-											id="uz"
-											alt={'uzbekFlag'}
-										/>
-										{t('Russian')}
-									</MenuItem>
-								</StyledMenu>
-							</div>
+							{languageSelector}
 						</Box>
 					</Stack>
 				</Stack>

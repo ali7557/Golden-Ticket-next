@@ -12,6 +12,7 @@ import '../scss/mobile/main.scss';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
+import 'flag-icons/css/flag-icons.min.css';
 
 const App = ({ Component, pageProps }: AppProps) => {
 	// @ts-ignore

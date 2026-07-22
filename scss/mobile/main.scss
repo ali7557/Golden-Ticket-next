@@ -2,7 +2,7 @@
 
 #mobile-wrap {
 	.top {
-		height: 116px;
+		height: 128px;
 		padding: 17px 16px 12px;
 		display: flex;
 		flex-direction: column;
@@ -10,6 +10,30 @@
 		align-items: center;
 		box-sizing: border-box;
 		background: #020716;
+
+		.mobile-top-row {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+
+			.golden-ticket-logo {
+				width: min(184px, 48vw);
+			}
+
+			.btn-lang.MuiButton-root {
+				height: 42px;
+				padding: 0 10px;
+				gap: 7px;
+			}
+
+			.language-name {
+				max-width: 68px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+		}
 
 		.golden-ticket-logo {
 			width: 204px;
