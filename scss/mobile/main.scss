@@ -908,15 +908,6 @@
 		}
 	}
 
-	.video-frame {
-		margin: 20px 0;
-		width: 100%;
-		height: 300px;
-		background: black;
-		transform: perspective(0px);
-		box-shadow: -3px 0px 20px 14px #34343480;
-	}
-
 	.top-properties {
 		padding: 0px 10px;
 		width: 100%;
@@ -1842,21 +1833,6 @@
 		color: var(--home-purple);
 		font-size: 12px;
 		font-weight: 700;
-	}
-
-	.video-frame {
-		width: 100%;
-		height: auto;
-		aspect-ratio: 16 / 9;
-		margin: 0;
-		box-shadow: 0 14px 34px rgba(10, 7, 20, 0.14);
-
-		.advertisement-video {
-			width: 100%;
-			height: 100%;
-			display: block;
-			object-fit: cover;
-		}
 	}
 
 	.scholarship-tabs button,

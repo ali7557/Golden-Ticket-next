@@ -508,13 +508,6 @@
 				}
 			}
 		}
-		.video-frame {
-			width: 100%;
-			height: 678px;
-			background: black;
-			transform: perspective(0px);
-			box-shadow: -3px 0px 20px 14px #34343480;
-		}
 		.top-properties {
 			padding: 108px 0px 76px;
 			width: 100%;
@@ -1407,13 +1400,6 @@
 		line-height: 1.6;
 	}
 
-	.video-frame {
-		height: clamp(420px, 42vw, 600px);
-		box-shadow: 0 18px 48px rgba(10, 7, 20, 0.16);
-
-		.advertisement-video { width: 100%; height: 100%; display: block; object-fit: cover; }
-	}
-
 	.scholarship-panel-section .pagination-box button,
 	.top-agents .switch-btn {
 		min-width: 44px;
@@ -1459,4 +1445,621 @@
 	}
 
 	#pc-wrap .home-page :hover { transform: none !important; }
+}
+
+/* Study-abroad discovery and university marquee */
+#pc-wrap .home-page {
+	.discover-future {
+		position: relative;
+		padding: 112px 0 96px;
+		overflow: hidden;
+		background:
+			radial-gradient(circle at 78% 34%, rgba(169, 132, 238, 0.12), transparent 31%),
+			radial-gradient(circle at 10% 72%, rgba(221, 205, 252, 0.18), transparent 27%),
+			#fff;
+		font-family: $font;
+
+		&::before {
+			position: absolute;
+			width: 430px;
+			height: 430px;
+			top: -250px;
+			left: 28%;
+			border-radius: 50%;
+			background: rgba(238, 229, 255, 0.45);
+			filter: blur(10px);
+			content: '';
+			pointer-events: none;
+		}
+	}
+
+	.discover-future-container {
+		position: relative;
+		z-index: 1;
+		width: min(1300px, calc(100% - 64px));
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+		gap: clamp(54px, 6vw, 92px);
+		align-items: center;
+	}
+
+	.discover-copy {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	.discover-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		color: #7549bc;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.16em;
+		line-height: 1.2;
+		text-transform: uppercase;
+
+		&::before {
+			width: 25px;
+			height: 2px;
+			border-radius: 99px;
+			background: #8a5bca;
+			content: '';
+		}
+	}
+
+	.discover-copy h2,
+	.leading-universities-heading h2 {
+		margin: 18px 0 0;
+		color: #17112b;
+		font-family: $font;
+		font-size: clamp(42px, 4vw, 58px);
+		font-weight: 750;
+		letter-spacing: -0.045em;
+		line-height: 1.04;
+	}
+
+	.discover-intro {
+		max-width: 570px;
+		margin: 22px 0 0;
+		color: #6e6878;
+		font-size: 17px;
+		line-height: 1.7;
+	}
+
+	.discover-features {
+		width: 100%;
+		margin-top: 30px;
+		display: grid;
+		gap: 10px;
+	}
+
+	.discover-feature {
+		padding: 11px 12px;
+		display: grid;
+		grid-template-columns: 43px 1fr;
+		gap: 14px;
+		align-items: center;
+		border: 1px solid transparent;
+		border-radius: 17px;
+
+		.discover-feature-icon {
+			width: 43px;
+			height: 43px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			border: 1px solid rgba(119, 78, 187, 0.12);
+			border-radius: 13px;
+			background: linear-gradient(145deg, #f7f2ff, #eee6fc);
+			color: #7248b5;
+			box-shadow: 0 8px 18px rgba(85, 53, 144, 0.09);
+
+			svg { width: 21px; height: 21px; }
+		}
+
+		strong,
+		small { display: block; font-family: $font; }
+
+		strong {
+			color: #241b36;
+			font-size: 16px;
+			font-weight: 750;
+			line-height: 1.25;
+		}
+
+		small {
+			margin-top: 5px;
+			color: #7b7486;
+			font-size: 14px;
+			line-height: 1.45;
+		}
+	}
+
+	.discover-cta-wrap {
+		margin-top: 31px;
+		border-radius: 999px;
+		box-shadow: 0 11px 26px rgba(105, 65, 186, 0.22);
+	}
+
+	.discover-cta {
+		min-height: 58px;
+		padding: 0 27px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 18px;
+		border-radius: 999px;
+		background: linear-gradient(135deg, #7042bb 0%, #8a5bce 100%);
+		color: #fff;
+		font-size: 15px;
+		font-weight: 750;
+
+		span { font-size: 20px; line-height: 1; }
+
+		&:focus-visible {
+			outline: 3px solid rgba(126, 87, 194, 0.34);
+			outline-offset: 4px;
+		}
+	}
+
+	.discover-visual {
+		position: relative;
+		min-height: 650px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.discover-visual-glow {
+		position: absolute;
+		width: 78%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(168, 126, 235, 0.34) 0%, rgba(226, 211, 251, 0.15) 48%, transparent 72%);
+		filter: blur(6px);
+	}
+
+	.student-card {
+		position: relative;
+		width: min(79%, 515px);
+		height: 610px;
+		overflow: hidden;
+		border: 1px solid rgba(126, 87, 194, 0.17);
+		border-radius: 42px;
+		background: #f5efff;
+		box-shadow: 0 35px 75px rgba(44, 27, 79, 0.18), inset 0 1px 0 #fff;
+
+		img {
+			width: 100%;
+			height: 100%;
+			display: block;
+			object-fit: cover;
+			object-position: 50% 27%;
+		}
+	}
+
+	.student-card-shine {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), transparent 34%, transparent 74%, rgba(123, 78, 197, 0.08));
+		pointer-events: none;
+	}
+
+	.floating-stat {
+		position: absolute;
+		z-index: 2;
+		min-width: 154px;
+		padding: 15px 17px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		box-sizing: border-box;
+		border: 1px solid rgba(114, 72, 181, 0.15);
+		border-radius: 19px;
+		background: rgba(255, 255, 255, 0.91);
+		box-shadow: 0 18px 40px rgba(54, 35, 91, 0.13);
+		backdrop-filter: blur(14px);
+	}
+
+	.floating-stat-icon {
+		width: 40px;
+		height: 40px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		border-radius: 12px;
+		background: #f1e9ff;
+		font-size: 20px;
+	}
+
+	.floating-stat-copy {
+		strong,
+		small { display: block; font-family: $font; }
+
+		strong { color: #281c3e; font-size: 18px; font-weight: 800; line-height: 1.1; }
+		small { margin-top: 5px; color: #7a7287; font-size: 12px; font-weight: 600; }
+	}
+
+	.stat-countries { top: 60px; left: 0; }
+	.stat-scholarships { top: 155px; right: -3px; }
+	.stat-universities { bottom: 139px; left: -5px; }
+	.stat-students { right: 4px; bottom: 42px; }
+
+	.leading-universities {
+		padding: 80px 0 104px;
+		overflow: hidden;
+		background: linear-gradient(180deg, #fff 0%, #fbf9ff 100%);
+		font-family: $font;
+	}
+
+	.leading-universities-heading {
+		width: min(900px, calc(100% - 64px));
+		margin: 0 auto 45px;
+		text-align: center;
+
+		.discover-eyebrow { justify-content: center; }
+
+		h2 {
+			margin-top: 15px;
+			font-size: clamp(34px, 3.3vw, 48px);
+		}
+
+		p {
+			margin: 15px 0 0;
+			color: #746d82;
+			font-size: 16px;
+			line-height: 1.6;
+		}
+	}
+
+	.university-marquee {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+		mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+	}
+
+	.university-track {
+		width: max-content;
+		display: flex;
+		will-change: transform;
+	}
+
+	.university-group {
+		padding: 12px 9px 24px;
+		display: flex;
+		gap: 18px;
+	}
+
+	.university-logo-card {
+		width: 210px;
+		height: 104px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		box-sizing: border-box;
+		border: 1px solid rgba(91, 69, 128, 0.13);
+		border-radius: 22px;
+		background: #fff;
+		box-shadow: 0 8px 26px rgba(45, 28, 76, 0.055);
+		color: #827a8e;
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.university-logo-mark {
+		position: relative;
+		width: 38px;
+		height: 38px;
+		border: 1px solid rgba(112, 72, 190, 0.17);
+		border-radius: 12px;
+		background: linear-gradient(145deg, #f7f3ff, #ece4fa);
+
+		&::before,
+		&::after {
+			position: absolute;
+			border-radius: 99px;
+			background: rgba(112, 72, 190, 0.33);
+			content: '';
+		}
+
+		&::before { width: 17px; height: 3px; left: 10px; top: 12px; }
+		&::after { width: 12px; height: 3px; left: 10px; top: 21px; }
+	}
+}
+
+@media (max-width: 1050px) and (min-width: 769px) {
+	#pc-wrap .home-page {
+		.discover-future { padding: 88px 0 82px; }
+		.discover-future-container { gap: 38px; }
+		.discover-copy h2 { font-size: 42px; }
+		.discover-visual { min-height: 570px; }
+		.student-card { width: 77%; height: 530px; }
+		.floating-stat { min-width: 140px; padding: 13px 14px; }
+		.stat-countries { top: 50px; }
+		.stat-scholarships { top: 135px; }
+		.stat-universities { bottom: 118px; }
+		.stat-students { bottom: 35px; }
+	}
+}
+
+@media (max-width: 768px) {
+	#mobile-wrap .home-page {
+		.discover-future {
+			position: relative;
+			padding: 76px 0 68px;
+			overflow: hidden;
+			background: radial-gradient(circle at 76% 54%, rgba(169, 132, 238, 0.14), transparent 28%),
+				radial-gradient(circle at 8% 18%, rgba(221, 205, 252, 0.2), transparent 24%), #fff;
+			font-family: $font;
+		}
+
+		.discover-future-container {
+			width: calc(100% - 32px);
+			margin: 0 auto;
+			display: flex;
+			flex-direction: column;
+			gap: 50px;
+		}
+
+		.discover-copy { align-items: flex-start; }
+
+		.discover-eyebrow {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			color: #7549bc;
+			font-size: 11px;
+			font-weight: 800;
+			letter-spacing: 0.14em;
+			line-height: 1.2;
+			text-transform: uppercase;
+
+			&::before {
+				width: 21px;
+				height: 2px;
+				border-radius: 99px;
+				background: #8a5bca;
+				content: '';
+			}
+		}
+
+		.discover-copy h2,
+		.leading-universities-heading h2 {
+			margin: 15px 0 0;
+			color: #17112b;
+			font-family: $font;
+			font-size: clamp(32px, 9.5vw, 42px);
+			font-weight: 750;
+			letter-spacing: -0.04em;
+			line-height: 1.07;
+		}
+
+		.discover-intro {
+			margin: 18px 0 0;
+			color: #6e6878;
+			font-size: 15px;
+			line-height: 1.65;
+		}
+
+		.discover-features {
+			width: 100%;
+			margin-top: 25px;
+			display: grid;
+			gap: 8px;
+		}
+
+		.discover-feature {
+			padding: 10px 2px;
+			display: grid;
+			grid-template-columns: 41px 1fr;
+			gap: 12px;
+			align-items: center;
+
+			.discover-feature-icon {
+				width: 41px;
+				height: 41px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid rgba(119, 78, 187, 0.12);
+				border-radius: 13px;
+				background: linear-gradient(145deg, #f7f2ff, #eee6fc);
+				color: #7248b5;
+				box-shadow: 0 8px 18px rgba(85, 53, 144, 0.08);
+
+				svg { width: 20px; height: 20px; }
+			}
+
+			strong,
+			small { display: block; font-family: $font; }
+			strong { color: #241b36; font-size: 15px; font-weight: 750; line-height: 1.25; }
+			small { margin-top: 4px; color: #7b7486; font-size: 13px; line-height: 1.4; }
+		}
+
+		.discover-cta-wrap {
+			width: 100%;
+			margin-top: 27px;
+			border-radius: 999px;
+			box-shadow: 0 11px 26px rgba(105, 65, 186, 0.22);
+		}
+
+		.discover-cta {
+			width: 100%;
+			min-height: 55px;
+			padding: 0 24px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 16px;
+			box-sizing: border-box;
+			border-radius: 999px;
+			background: linear-gradient(135deg, #7042bb 0%, #8a5bce 100%);
+			color: #fff;
+			font-size: 15px;
+			font-weight: 750;
+
+			span { font-size: 19px; }
+		}
+
+		.discover-visual {
+			position: relative;
+			min-height: 500px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.discover-visual-glow {
+			position: absolute;
+			width: 95%;
+			aspect-ratio: 1;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(168, 126, 235, 0.3), rgba(226, 211, 251, 0.12) 50%, transparent 72%);
+		}
+
+		.student-card {
+			position: relative;
+			width: min(78%, 310px);
+			height: 440px;
+			overflow: hidden;
+			border: 1px solid rgba(126, 87, 194, 0.17);
+			border-radius: 32px;
+			background: #f5efff;
+			box-shadow: 0 27px 60px rgba(44, 27, 79, 0.18);
+
+			img {
+				width: 100%;
+				height: 100%;
+				display: block;
+				object-fit: cover;
+				object-position: 50% 28%;
+			}
+		}
+
+		.student-card-shine {
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 38%, rgba(123, 78, 197, 0.07));
+			pointer-events: none;
+		}
+
+		.floating-stat {
+			position: absolute;
+			z-index: 2;
+			min-width: 126px;
+			padding: 11px 12px;
+			display: flex;
+			align-items: center;
+			gap: 9px;
+			box-sizing: border-box;
+			border: 1px solid rgba(114, 72, 181, 0.15);
+			border-radius: 15px;
+			background: rgba(255, 255, 255, 0.93);
+			box-shadow: 0 14px 31px rgba(54, 35, 91, 0.13);
+			backdrop-filter: blur(12px);
+		}
+
+		.floating-stat-icon {
+			width: 31px;
+			height: 31px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex: 0 0 auto;
+			border-radius: 9px;
+			background: #f1e9ff;
+			font-size: 16px;
+		}
+
+		.floating-stat-copy {
+			strong,
+			small { display: block; font-family: $font; }
+			strong { color: #281c3e; font-size: 14px; font-weight: 800; line-height: 1.1; }
+			small { margin-top: 4px; color: #7a7287; font-size: 10px; font-weight: 600; }
+		}
+
+		.stat-countries { top: 23px; left: 0; }
+		.stat-scholarships { top: 107px; right: 0; }
+		.stat-universities { bottom: 90px; left: 0; }
+		.stat-students { right: 0; bottom: 12px; }
+
+		.leading-universities {
+			padding: 67px 0 76px;
+			overflow: hidden;
+			background: linear-gradient(180deg, #fff, #fbf9ff);
+			font-family: $font;
+		}
+
+		.leading-universities-heading {
+			width: calc(100% - 32px);
+			margin: 0 auto 34px;
+			text-align: center;
+
+			.discover-eyebrow { justify-content: center; }
+			h2 { margin-top: 13px; font-size: clamp(29px, 8vw, 36px); }
+			p { margin: 13px 0 0; color: #746d82; font-size: 14px; line-height: 1.55; }
+		}
+
+		.university-marquee {
+			width: 100%;
+			overflow: hidden;
+			mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+			-webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+		}
+
+		.university-track { width: max-content; display: flex; will-change: transform; }
+		.university-group { padding: 10px 6px 20px; display: flex; gap: 12px; }
+
+		.university-logo-card {
+			width: 165px;
+			height: 88px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 9px;
+			box-sizing: border-box;
+			border: 1px solid rgba(91, 69, 128, 0.13);
+			border-radius: 18px;
+			background: #fff;
+			box-shadow: 0 7px 22px rgba(45, 28, 76, 0.055);
+			color: #827a8e;
+			font-size: 12px;
+			font-weight: 700;
+		}
+
+		.university-logo-mark {
+			position: relative;
+			width: 32px;
+			height: 32px;
+			border: 1px solid rgba(112, 72, 190, 0.17);
+			border-radius: 10px;
+			background: linear-gradient(145deg, #f7f3ff, #ece4fa);
+
+			&::before,
+			&::after {
+				position: absolute;
+				border-radius: 99px;
+				background: rgba(112, 72, 190, 0.33);
+				content: '';
+			}
+
+			&::before { width: 15px; height: 3px; left: 8px; top: 10px; }
+			&::after { width: 10px; height: 3px; left: 8px; top: 18px; }
+		}
+	}
+}
+
+@media (max-width: 360px) {
+	#mobile-wrap .home-page {
+		.discover-future { padding-top: 64px; }
+		.discover-visual { min-height: 450px; }
+		.student-card { width: 76%; height: 398px; }
+		.floating-stat { min-width: 116px; padding: 9px 10px; }
+	}
 }
