@@ -1,8 +1,24 @@
 import React, { useEffect } from 'react';
 import { Box } from '@mui/material';
+import Image from 'next/image';
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 
-const placeholders = Array.from({ length: 8 }, (_, index) => `university-placeholder-${index + 1}`);
+const universities = [
+	{ name: 'Harvard University', image: '/img/univers/harvard.jpg' },
+	{ name: 'Yale University', image: '/img/univers/yale.jpg' },
+	{ name: 'Stanford University', image: '/img/univers/stanford.jpg' },
+	{ name: 'Columbia University', image: '/img/univers/columbia.jpg' },
+	{ name: 'University of Toronto', image: '/img/univers/toronto.jpg' },
+	{ name: 'University of Cambridge', image: '/img/univers/cambridge.jpg' },
+	{ name: 'University of Bristol', image: '/img/univers/bristol.jpg' },
+	{ name: 'University of Queensland', image: '/img/univers/queensland.jpg' },
+	{ name: 'Sejong University', image: '/img/univers/sejong.jpg' },
+	{ name: 'Seoul National University', image: '/img/univers/seoul.jpg' },
+	{ name: 'Yonsei University', image: '/img/univers/yonsei.jpg' },
+	{ name: 'Korea University', image: '/img/univers/korea.jpg' },
+	{ name: 'Washburn University', image: '/img/univers/washburn.jpg' },
+	{ name: 'Howard University', image: '/img/univers/howard.jpg' },
+];
 
 const LeadingUniversities = () => {
 	const controls = useAnimationControls();
@@ -45,22 +61,27 @@ const LeadingUniversities = () => {
 				>
 					{[false, true].map((isDuplicate) => (
 						<div className="university-group" aria-hidden={isDuplicate || undefined} key={String(isDuplicate)}>
-							{placeholders.map((placeholder) => (
+							{universities.map((university) => (
 								<motion.div
 									className="university-logo-card"
-									key={`${placeholder}-${isDuplicate ? 'duplicate' : 'primary'}`}
+									key={`${university.name}-${isDuplicate ? 'duplicate' : 'primary'}`}
 									whileHover={
 										shouldReduceMotion
 											? undefined
 											: {
-													y: -5,
+													y: -4,
 													borderColor: 'rgba(112, 72, 190, 0.7)',
 													boxShadow: '0 16px 34px rgba(53, 34, 93, 0.12)',
 											  }
 									}
 								>
-									<span className="university-logo-mark" aria-hidden="true" />
-									<span>University Logo</span>
+									<Image
+										className="university-logo-image"
+										src={university.image}
+										alt={university.name}
+										width={140}
+										height={60}
+									/>
 								</motion.div>
 							))}
 						</div>
