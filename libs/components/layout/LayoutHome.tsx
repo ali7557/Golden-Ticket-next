@@ -184,8 +184,8 @@ const withLayoutMain = (Component: any) => {
 
 						<Chat />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant="home" />
 						</Stack>
 					</Stack>
 				</>
@@ -210,8 +210,8 @@ const withLayoutMain = (Component: any) => {
 
 						<Chat />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant="home" />
 						</Stack>
 					</Stack>
 				</>

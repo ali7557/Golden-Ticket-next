@@ -1,107 +1,247 @@
 import React from 'react';
-import { Stack, Box } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Keyboard } from 'swiper';
+import { Box, Stack } from '@mui/material';
+import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
+import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
+import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
+import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 
-interface EventData {
-	eventTitle: string;
-	city: string;
+type EventItem = {
+	id: string;
+	title: string;
+	type: string;
+	date: string;
+	time: string;
+	location: string;
 	description: string;
-	imageSrc: string;
-}
-const eventsData: EventData[] = [
+	image: string;
+	imageAlt: string;
+	cta: string;
+	featured?: boolean;
+};
+
+const events: EventItem[] = [
 	{
-		eventTitle: 'Paradise City Theme Park',
-		city: 'Incheon',
+		id: 'scholarship-application-workshop',
+		title: 'Global Scholarship Application Workshop',
+		type: 'Online Workshop',
+		date: '12 August 2026',
+		time: '19:00 KST',
+		location: 'Online',
+		description: 'Learn how to prepare a strong scholarship application, personal statement, and document checklist.',
+		image: '/img/events/scholarship-workshop.webp',
+		imageAlt: 'International students collaborating during a scholarship application workshop',
+		cta: 'Reserve Your Seat',
+		featured: true,
+	},
+	{
+		id: 'study-in-korea-university-fair',
+		title: 'Study in Korea University Fair',
+		type: 'University Fair',
+		date: '18 August 2026',
+		time: '14:00 KST',
+		location: 'Busan, South Korea',
 		description:
-			'Experience magic and wonder in Incheon with a visit to the night-themed indoor theme park Wonderbox at Paradise City!',
-		imageSrc: '/img/events/INCHEON.webp',
+			'Meet university representatives and explore scholarships, admissions, and student-life opportunities in Korea.',
+		image: '/img/events/korea-university-fair.webp',
+		imageAlt: 'International students meeting a representative at a university fair in Korea',
+		cta: 'View Event',
 	},
 	{
-		eventTitle: 'Taebaeksan Snow Festival',
-		city: 'Seoul',
-		description: 'If you have the opportunity to travel to South Korea, do not miss the Taebaeksan Snow Festival!',
-		imageSrc: '/img/events/SEOUL.webp',
+		id: 'ask-an-international-student',
+		title: 'Ask an International Student',
+		type: 'Live Q&A',
+		date: '23 August 2026',
+		time: '20:00 KST',
+		location: 'Online',
+		description: 'Join a live conversation with international students and ask questions about studying abroad.',
+		image: '/img/events/international-student-qa.webp',
+		imageAlt: 'International students participating in a live question and answer session',
+		cta: 'Join Q&A',
 	},
 	{
-		eventTitle: 'Suseong Lake Event',
-		city: 'Daegu',
-		description: 'The Suseong Lake Festival is a culture and arts festival held alongside Suseongmot Lake!',
-		imageSrc: '/img/events/DAEGU.webp',
-	},
-	{
-		eventTitle: 'Sand Festival',
-		city: 'Busan',
-		description:
-			'Haeundae Sand Festival, the nation’s largest eco-friendly exhibition on sand, is held at Haeundae Beach!',
-		imageSrc: '/img/events/BUSAN.webp',
+		id: 'study-in-europe-funding-session',
+		title: 'Study in Europe Funding Session',
+		type: 'Scholarship Webinar',
+		date: '30 August 2026',
+		time: '18:30 KST',
+		location: 'Online',
+		description: 'Discover scholarships, tuition support, and application routes for leading European destinations.',
+		image: '/img/events/europe-funding-session.webp',
+		imageAlt: 'International students attending a university funding information session',
+		cta: 'Learn More',
 	},
 ];
 
-const EventCard = ({ event }: { event: EventData }) => {
+const sectionVariants = {
+	hidden: { opacity: 0, y: 28 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+	},
+};
+
+const gridVariants = {
+	hidden: {},
+	visible: { transition: { staggerChildren: 0.1, delayChildren: 0.12 } },
+};
+
+const cardVariants = {
+	hidden: { opacity: 0, y: 20 },
+	visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } },
+	hover: { y: -5, transition: { duration: 0.22, ease: 'easeOut' } },
+};
+
+const imageVariants = {
+	visible: { scale: 1 },
+	hover: { scale: 1.035, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const arrowVariants = {
+	visible: { x: 0 },
+	hover: { x: 4, transition: { duration: 0.2, ease: 'easeOut' } },
+};
+
+const EventMeta = ({ event }: { event: EventItem }) => {
+	const LocationIcon = event.location === 'Online' ? LanguageRoundedIcon : LocationOnRoundedIcon;
+
 	return (
-		<article className="event-card">
+		<div className="event-meta">
+			<span>
+				<CalendarMonthRoundedIcon aria-hidden="true" />
+				{event.date}
+			</span>
+			<span>
+				<AccessTimeRoundedIcon aria-hidden="true" />
+				{event.time}
+			</span>
+			<span>
+				<LocationIcon aria-hidden="true" />
+				{event.location}
+			</span>
+		</div>
+	);
+};
+
+const EventAction = ({ event, featured = false }: { event: EventItem; featured?: boolean }) => (
+	<button
+		type="button"
+		className={featured ? 'event-action event-action-primary' : 'event-action event-action-secondary'}
+		onClick={() => {
+			// TODO: Connect to event registration or detail navigation when a valid route is available.
+		}}
+		aria-label={`${event.cta}: ${event.title}`}
+	>
+		{event.cta}
+		<motion.span variants={arrowVariants} aria-hidden="true">
+			<ArrowForwardRoundedIcon />
+		</motion.span>
+	</button>
+);
+
+const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => (
+	<motion.article
+		className="event-card event-card-featured"
+		variants={cardVariants}
+		whileHover={shouldReduceMotion ? undefined : 'hover'}
+	>
+		<div className="event-image-wrap">
+			<motion.img
+				src={event.image}
+				alt={event.imageAlt}
+				width="1536"
+				height="1024"
+				loading="lazy"
+				variants={imageVariants}
+			/>
+			<div className="event-image-overlay" aria-hidden="true" />
+			<span className="featured-event-badge">
+				<EventAvailableRoundedIcon aria-hidden="true" />
+				Featured Event
+			</span>
+		</div>
+		<div className="event-content">
+			<span className="event-type">{event.type}</span>
+			<h3>{event.title}</h3>
+			<p>{event.description}</p>
+			<EventMeta event={event} />
+			<EventAction event={event} featured />
+		</div>
+	</motion.article>
+);
+
+const CompactEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => {
+	const [day, month] = event.date.split(' ');
+
+	return (
+		<motion.article
+			className="event-card event-card-compact"
+			variants={cardVariants}
+			whileHover={shouldReduceMotion ? undefined : 'hover'}
+		>
 			<div className="event-image-wrap">
-				<img src={event.imageSrc} alt="" loading="lazy" />
+				<motion.img
+					src={event.image}
+					alt={event.imageAlt}
+					width="1536"
+					height="1024"
+					loading="lazy"
+					variants={imageVariants}
+				/>
+				<div className="event-date-badge" aria-label={`${day} ${month}`}>
+					<strong>{day}</strong>
+					<span>{month.slice(0, 3)}</span>
+				</div>
 			</div>
-			<Box component={'div'} className={'event-content'}>
-				<span className="event-location">{event.city}</span>
-				<h3>{event.eventTitle}</h3>
-				<p>{event.description}</p>
-			</Box>
-		</article>
+			<div className="event-content">
+				<span className="event-type">{event.type}</span>
+				<h3>{event.title}</h3>
+				<EventMeta event={event} />
+				<EventAction event={event} />
+			</div>
+		</motion.article>
 	);
 };
 
 const Events = () => {
-	const device = useDeviceDetect();
+	const shouldReduceMotion = useReducedMotion();
+	const featuredEvent = events.find((event) => event.featured) ?? events[0];
+	const compactEvents = events.filter((event) => event.id !== featuredEvent.id);
 
-	if (device === 'mobile') {
-		return (
-			<Stack component="section" className={'events'} aria-labelledby="upcoming-events-title-mobile">
-				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<h2 id="upcoming-events-title-mobile">Upcoming Events</h2>
-							<p>Discover experiences worth adding to your calendar</p>
-						</Box>
-					</Stack>
-					<Swiper
-						className="events-swiper"
-						slidesPerView={1.08}
-						spaceBetween={16}
-						modules={[Keyboard]}
-						keyboard={{ enabled: true }}
-					>
-						{eventsData.map((event) => (
-							<SwiperSlide key={event.eventTitle}>
-								<EventCard event={event} />
-							</SwiperSlide>
-						))}
-					</Swiper>
-				</Stack>
+	return (
+		<MotionConfig reducedMotion="user">
+			<Stack component="section" className="events" aria-labelledby="upcoming-events-title">
+				<motion.div
+					className="events-container container"
+					variants={sectionVariants}
+					initial="hidden"
+					whileInView="visible"
+					viewport={{ once: true, amount: 0.15 }}
+				>
+					<Box component="div" className="events-heading">
+						<span className="section-eyebrow">Upcoming events</span>
+						<h2 id="upcoming-events-title">Learn, Connect, and Move Closer to Your Goal</h2>
+						<p>
+							Join scholarship workshops, university fairs, and live sessions designed to help you study abroad with
+							confidence.
+						</p>
+					</Box>
+
+					<motion.div className="events-layout" variants={gridVariants}>
+						<FeaturedEventCard event={featuredEvent} shouldReduceMotion={shouldReduceMotion} />
+						<div className="compact-events">
+							{compactEvents.map((event) => (
+								<CompactEventCard event={event} shouldReduceMotion={shouldReduceMotion} key={event.id} />
+							))}
+						</div>
+					</motion.div>
+				</motion.div>
 			</Stack>
-		);
-	} else {
-		return (
-			<Stack component="section" className={'events'} aria-labelledby="upcoming-events-title">
-				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<h2 id="upcoming-events-title">Upcoming Events</h2>
-							<p>Discover experiences worth adding to your calendar</p>
-						</Box>
-					</Stack>
-					<Stack className={'card-wrapper'}>
-						{eventsData.map((event: EventData) => {
-							return <EventCard event={event} key={event?.eventTitle} />;
-						})}
-					</Stack>
-				</Stack>
-			</Stack>
-		);
-	}
+		</MotionConfig>
+	);
 };
 
 export default Events;
