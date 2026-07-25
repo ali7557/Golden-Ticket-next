@@ -16,6 +16,7 @@ import PublicIcon from '@mui/icons-material/Public';
 import SchoolIcon from '@mui/icons-material/School';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import GroupsIcon from '@mui/icons-material/Groups';
+import HeroCarousel from '../homepage/HeroCarousel';
 
 const scholarshipStats = [
 	{ value: '180+', label: 'Countries', Icon: PublicIcon },
@@ -63,10 +64,8 @@ const withLayoutMain = (Component: any) => {
 							</Box>
 						</Box>
 
-						<Box component="div" className={'hero-visual'} aria-hidden="true">
-							<Box component="div" className={'hero-collage-wrap'}>
-								<img className="hero-collage" src="/img/hero/earth1.webp" alt="" width="768" height="751" />
-							</Box>
+						<Box component="div" className={'hero-visual'}>
+							<HeroCarousel />
 						</Box>
 					</Box>
 
@@ -97,6 +96,7 @@ const withLayoutMain = (Component: any) => {
 					<Head>
 						<title>Golden Ticket</title>
 						<meta name={'title'} content={`Golden Ticket`} />
+						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="mobile-wrap">
 						<Stack id={'top'}>
@@ -124,6 +124,7 @@ const withLayoutMain = (Component: any) => {
 					<Head>
 						<title>Golden Ticket</title>
 						<meta name={'title'} content={`Golden Ticket`} />
+						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="pc-wrap">
 						<Stack id={'top'}>
