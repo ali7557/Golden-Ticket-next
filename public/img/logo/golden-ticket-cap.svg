@@ -1,0 +1,18 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<linearGradient id="cap-gold" x1="12" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#E0B63A"/>
+			<stop offset="0.48" stop-color="#D4A017"/>
+			<stop offset="1" stop-color="#B8840A"/>
+		</linearGradient>
+		<linearGradient id="cap-edge" x1="16" y1="20" x2="47" y2="47" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#D4A017"/>
+			<stop offset="1" stop-color="#B8840A"/>
+		</linearGradient>
+	</defs>
+	<path d="M5.75 22.4L31.06 10.54C31.66 10.26 32.35 10.26 32.94 10.54L58.25 22.4C59.24 22.86 59.24 24.27 58.25 24.74L32.94 36.59C32.35 36.87 31.66 36.87 31.06 36.59L5.75 24.74C4.76 24.27 4.76 22.86 5.75 22.4Z" fill="url(#cap-gold)" stroke="url(#cap-edge)" stroke-width="1.25"/>
+	<path d="M16.25 30.64V41.63C16.25 43.09 17.04 44.44 18.32 45.15C27.23 50.14 36.77 50.14 45.68 45.15C46.96 44.44 47.75 43.09 47.75 41.63V30.64L33.08 37.51C32.39 37.84 31.6 37.84 30.91 37.51L16.25 30.64Z" fill="url(#cap-gold)" stroke="url(#cap-edge)" stroke-width="1.25"/>
+	<path d="M53.15 27.46V39.58" stroke="#B8840A" stroke-width="2" stroke-linecap="round"/>
+	<circle cx="53.15" cy="42.58" r="2.65" fill="#D4A017" stroke="#B8840A" stroke-width="1"/>
+	<path d="M52.95 45.08L50.85 51.34C50.61 52.06 51.15 52.8 51.91 52.8H54.39C55.15 52.8 55.69 52.06 55.45 51.34L53.35 45.08H52.95Z" fill="#D4A017"/>
+</svg>

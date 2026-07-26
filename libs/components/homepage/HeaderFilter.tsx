@@ -329,7 +329,7 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 
 	const scholarshipSearchBox = (
 		<Stack className={'scholarship-search-box'}>
-			<Box className={'scholarship-keyword-field'}>
+			<Box component="div" className={'scholarship-keyword-field'}>
 				<img src={'/img/icons/search_white.svg'} alt={''} />
 				<input
 					value={searchFilter?.search?.text ?? ''}
