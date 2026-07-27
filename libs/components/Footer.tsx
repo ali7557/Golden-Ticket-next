@@ -82,7 +82,7 @@ const LegacyFooter = () => {
 			<div className="footer-main">
 				<div className="footer-brand">
 					<Link href="/" aria-label="Golden Ticket home">
-						<img src="/img/logo/logoWhite.svg" alt="Golden Ticket" className="logo" />
+						<img src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" className="logo" />
 					</Link>
 					<p>
 						{t(
@@ -170,7 +170,7 @@ const HomeFooter = () => {
 				<motion.div className="home-footer-columns" variants={footerVariants}>
 					<motion.div className="home-footer-brand" variants={columnVariants}>
 						<Link href="/" className="home-footer-logo-link" aria-label={t('Golden Ticket home')}>
-							<img src="/img/logo/golden-ticket-logo.png" alt="Golden Ticket" className="home-footer-logo" />
+							<img src="/img/logo/golden-ticket-logo-light.svg" alt="Golden Ticket" className="home-footer-logo" />
 						</Link>
 						<p>
 							{t('Helping students discover scholarships, connect with mentors, and study abroad with confidence.')}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useState } from 'react';
 import { useRouter, withRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
@@ -16,7 +16,6 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { Check, Language, Logout } from '@mui/icons-material';
 import { getMemberImageSrc } from '../utils';
-import { useAnimate, useReducedMotion } from 'motion/react';
 
 const languages = [
 	{ locale: 'en', label: 'English', flag: 'fi-us' },
@@ -31,148 +30,20 @@ type SupportedLocale = typeof languages[number]['locale'];
 const isSupportedLocale = (locale: string | null): locale is SupportedLocale =>
 	languages.some((language) => language.locale === locale);
 
-interface AnimatedGoldenTicketLogoProps {
-	mobile?: boolean;
+interface GoldenTicketLogoProps {
+	variant: 'light' | 'dark';
 }
 
-const AnimatedGoldenTicketLogo = ({ mobile = false }: AnimatedGoldenTicketLogoProps) => {
-	const [scope, animate] = useAnimate();
-	const prefersReducedMotion = useReducedMotion();
-	const animationControlsRef = useRef<{ stop: () => void } | null>(null);
-	const isAnimatingRef = useRef(false);
-	const hasPlayedRef = useRef(false);
-
-	const playLogoAnimation = useCallback(
-		async (withEntranceDelay = false) => {
-			if (!scope.current || prefersReducedMotion || isAnimatingRef.current) return;
-
-			isAnimatingRef.current = true;
-			scope.current.classList.add('is-logo-animating');
-
-			const entranceY = mobile ? -36 : -60;
-			const sequence: any[] = mobile
-				? [
-						[
-							scope.current,
-							{ y: [entranceY, 0], opacity: [0, 1], scale: [0.97, 1] },
-							{ duration: 0.62, ease: [0.22, 1, 0.36, 1], at: 0 },
-						],
-						[
-							'.golden-ticket-logo-icon',
-							{ rotate: [-16, 0], scale: [0.8, 1] },
-							{ type: 'spring', stiffness: 175, damping: 20, mass: 0.7, at: 0.06 },
-						],
-						[
-							'.golden-ticket-logo-accent',
-							{ scale: [0, 1], rotate: [-10, 0], opacity: [0, 1] },
-							{ duration: 0.44, ease: [0.22, 1, 0.36, 1], at: 0.22 },
-						],
-						[
-							'.golden-ticket-logo-title',
-							{ x: ['-100%', '0%'], opacity: [0, 1] },
-							{ duration: 0.62, ease: [0.22, 1, 0.36, 1], at: 0.28 },
-						],
-						[
-							'.golden-ticket-logo-slogan',
-							{ y: [6, 0], opacity: [0, 1] },
-							{ duration: 0.4, ease: 'easeOut', at: 0.72 },
-						],
-				  ]
-				: [
-						[
-							scope.current,
-							{ y: [entranceY, 0], opacity: [0, 1], scale: [0.96, 1] },
-							{ duration: 0.78, ease: [0.22, 1, 0.36, 1], at: 0 },
-						],
-						[
-							'.golden-ticket-logo-icon',
-							{ rotate: [-20, 0], scale: [0.75, 1] },
-							{ type: 'spring', stiffness: 160, damping: 19, mass: 0.75, at: 0.08 },
-						],
-						[
-							'.golden-ticket-logo-accent',
-							{ scale: [0, 1], rotate: [-12, 0], opacity: [0, 1] },
-							{ duration: 0.52, ease: [0.22, 1, 0.36, 1], at: 0.28 },
-						],
-						[
-							'.golden-ticket-logo-title',
-							{ x: ['-100%', '0%'], opacity: [0, 1] },
-							{ duration: 0.76, ease: [0.22, 1, 0.36, 1], at: 0.38 },
-						],
-						[
-							'.golden-ticket-logo-slogan',
-							{ y: [6, 0], opacity: [0, 1] },
-							{ duration: 0.46, ease: 'easeOut', at: 0.9 },
-						],
-				  ];
-
-			try {
-				const controls = animate(sequence, { delay: withEntranceDelay ? 0.2 : 0 });
-				animationControlsRef.current = controls;
-				await controls;
-			} finally {
-				animationControlsRef.current = null;
-				isAnimatingRef.current = false;
-				scope.current?.classList.remove('is-logo-animating');
-			}
-		},
-		[animate, mobile, prefersReducedMotion, scope],
-	);
-
-	useEffect(() => {
-		if (prefersReducedMotion || hasPlayedRef.current) return;
-
-		const entranceTimer = window.setTimeout(() => {
-			if (hasPlayedRef.current) return;
-			hasPlayedRef.current = true;
-			void playLogoAnimation(true);
-		}, 0);
-
-		return () => window.clearTimeout(entranceTimer);
-	}, [playLogoAnimation, prefersReducedMotion]);
-
-	useEffect(
-		() => () => {
-			animationControlsRef.current?.stop();
-			animationControlsRef.current = null;
-			isAnimatingRef.current = false;
-		},
-		[],
-	);
-
+const GoldenTicketLogo = ({ variant }: GoldenTicketLogoProps) => {
 	return (
-		<Link
-			href={'/'}
-			ref={scope}
-			className={'golden-ticket-logo-link'}
-			aria-label={'Golden Ticket home'}
-			onClick={() => void playLogoAnimation(false)}
-		>
-			<span className={'golden-ticket-logo-composition'} aria-hidden="true">
-				<span className={'golden-ticket-logo-artboard'}>
-					<img
-						className={'golden-ticket-logo-layer golden-ticket-logo-icon'}
-						src={'/img/logo/golden-ticket-cap.svg'}
-						alt={''}
-					/>
-					<span className={'golden-ticket-logo-text-reveal'}>
-						<span className={'golden-ticket-logo-layer golden-ticket-logo-title'}>
-							<span className={'golden-ticket-word-golden'}>GOLDEN</span>
-							<span className={'golden-ticket-word-ticket'}>TICKET</span>
-						</span>
-						<span className={'golden-ticket-logo-layer golden-ticket-logo-slogan'}>
-							Your Gateway to Global Scholarships
-						</span>
-					</span>
-					<span className={'golden-ticket-logo-accent-position'} aria-hidden="true">
-						<span className={'golden-ticket-logo-accent'}>
-							<span className={'logo-accent-halo'} />
-							<span className={'logo-accent-orbit'} />
-							<span className={'logo-accent-highlight'} />
-						</span>
-					</span>
-				</span>
-			</span>
+		<Link href={'/'} className={'golden-ticket-logo-link'} aria-label={'Golden Ticket home'}>
+			<img
+				className={'golden-ticket-logo'}
+				src={`/img/logo/golden-ticket-logo-${variant}.svg`}
+				alt="Golden Ticket"
+				width={300}
+				height={72}
+			/>
 		</Link>
 	);
 };
@@ -297,6 +168,8 @@ const Top = () => {
 	}));
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
+	const logoVariant: GoldenTicketLogoProps['variant'] =
+		device === 'mobile' || compactNavigation || router.pathname === '/' ? 'light' : 'dark';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
 	const languageSelector = (
 		<div className={'lan-box'}>
@@ -350,7 +223,7 @@ const Top = () => {
 		return (
 			<Stack className={'top compact-top'}>
 				<div className="mobile-top-row">
-					<AnimatedGoldenTicketLogo mobile />
+					<GoldenTicketLogo variant={logoVariant} />
 					{languageSelector}
 				</div>
 				<Stack className={'mobile-router'}>
@@ -403,7 +276,7 @@ const Top = () => {
 				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''}`}>
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
-							<AnimatedGoldenTicketLogo />
+							<GoldenTicketLogo variant={logoVariant} />
 						</Box>
 						<Box component={'div'} className={'router-box'}>
 							<Link href={'/'}>

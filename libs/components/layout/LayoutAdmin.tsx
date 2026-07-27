@@ -138,7 +138,7 @@ const withAdminLayout = (Component: ComponentType) => {
 					>
 						<Toolbar sx={{ flexDirection: 'column', alignItems: 'flexStart' }}>
 							<Stack className={'logo-box'}>
-								<img src={'/img/logo/logoText.svg'} alt={'logo'} />
+								<img src={'/img/logo/golden-ticket-logo-light.svg'} alt={'Golden Ticket'} />
 							</Stack>
 
 							<Stack

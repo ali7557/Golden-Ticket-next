@@ -3598,159 +3598,15 @@
 			background: rgba(255, 255, 255, 0.88);
 			box-shadow: 0 3px 9px rgba(55, 38, 88, 0.04);
 
-			.golden-ticket-logo-composition {
-				position: relative;
-				width: 166px;
-				height: 46px;
-				display: block;
-				flex: 0 0 auto;
-			}
-
-			.golden-ticket-logo-artboard {
-				position: absolute;
-				inset: 3px 7px;
-				display: block;
-			}
-
-			.golden-ticket-logo-layer {
-				position: absolute;
-				z-index: 2;
-				display: block;
-				max-width: none;
-				pointer-events: none;
-			}
-
-			.golden-ticket-logo-icon {
-				top: 1px;
-				left: 1px;
-				width: 36px;
-				height: 36px;
-				object-fit: contain;
-				transform-origin: 50% 45%;
-			}
-
-			.golden-ticket-logo-text-reveal {
-				position: absolute;
-				top: 0;
-				right: 0;
-				bottom: 0;
-				left: 42px;
-				z-index: 2;
-				display: block;
-				overflow: hidden;
-				pointer-events: none;
-			}
-
-			.golden-ticket-logo-title {
-				top: 6px;
-				left: 0;
-				width: auto;
+			.golden-ticket-logo {
+				width: 156px;
 				height: auto;
-				display: inline-flex;
-				align-items: baseline;
-				gap: 3px;
-				font-family: $font;
-				font-size: 14px;
-				font-weight: 750;
-				line-height: 1;
-				letter-spacing: 0.15px;
-				white-space: nowrap;
-			}
-
-			.golden-ticket-word-golden {
-				color: #c99128;
-			}
-
-			.golden-ticket-word-ticket {
-				color: #17213c;
-			}
-
-			.golden-ticket-logo-slogan {
-				top: 23px;
-				left: 0;
-				width: auto;
-				height: auto;
-				color: #777d8d;
-				font-family: $font;
-				font-size: 6px;
-				font-weight: 500;
-				line-height: 1.2;
-				letter-spacing: 0;
-				white-space: nowrap;
-			}
-
-			.golden-ticket-logo-accent-position {
-				position: absolute;
-				top: 50%;
-				left: 19px;
-				z-index: 3;
-				width: 32px;
-				height: 32px;
-				transform: translate3d(-50%, -50%, 0);
-				pointer-events: none;
-			}
-
-			.golden-ticket-logo-accent {
-				position: absolute;
-				inset: 0;
 				display: block;
-				border-radius: 50%;
-				transform-origin: center;
-				pointer-events: none;
-
-				> span {
-					position: absolute;
-					display: block;
-					border-radius: inherit;
-					pointer-events: none;
-					transform-origin: center;
-					transition: opacity 250ms ease, filter 250ms ease;
-				}
 			}
 
-			&.is-logo-animating {
-				will-change: transform, opacity;
-
-				.golden-ticket-logo-icon,
-				.golden-ticket-logo-title,
-				.golden-ticket-logo-slogan,
-				.golden-ticket-logo-accent {
-					will-change: transform, opacity;
-				}
-			}
-
-			.logo-accent-halo {
-				inset: 0;
-				opacity: 0.03;
-				background: radial-gradient(
-					circle,
-					rgba(229, 181, 68, 0.58) 0%,
-					rgba(229, 181, 68, 0.14) 36%,
-					rgba(245, 197, 66, 0) 70%
-				);
-			}
-
-			.logo-accent-orbit {
-				inset: 4px;
-				opacity: 0.045;
-				border: 1px solid rgba(201, 145, 40, 0.4);
-				border-right-color: rgba(201, 145, 40, 0.11);
-				animation: mobile-golden-ticket-logo-orbit 14s cubic-bezier(0.66, -0.25, 0.27, 1.25) infinite alternate;
-			}
-
-			.logo-accent-highlight {
-				display: none;
-			}
-
-			&:hover,
 			&:focus-visible {
-				.logo-accent-halo {
-					opacity: 0.05;
-				}
-
-				.logo-accent-orbit {
-					opacity: 0.075;
-				}
+				outline: 3px solid rgba(124, 92, 255, 0.24);
+				outline-offset: 3px;
 			}
 		}
 
@@ -3763,46 +3619,97 @@
 			}
 
 			a {
-				min-height: 28px;
+				position: relative;
+				min-height: 34px;
 				display: inline-flex;
 				align-items: center;
+				justify-content: center;
 				color: #4a4e61;
 				font-weight: 650;
+				text-decoration: none;
 				white-space: nowrap;
+				transform: translate3d(0, 0, 0) scale(1);
+				transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 
-				&:hover,
-				&:focus-visible {
-					color: #6941bd;
+				&::after {
+					position: absolute;
+					bottom: 0;
+					left: 50%;
+					width: 15px;
+					height: 2px;
+					border-radius: 999px;
+					background: linear-gradient(90deg, #7c5cff, #c084fc);
+					content: '';
+					opacity: 0;
+					transform: translateX(-50%) scaleX(0.4);
+					transition:
+						opacity 220ms ease,
+						transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 				}
 
 				&:focus-visible {
-					outline: 2px solid rgba(109, 69, 199, 0.3);
+					outline: 2px solid rgba(124, 92, 255, 0.32);
 					outline-offset: 2px;
-					border-radius: 4px;
+					border-radius: 11px;
 				}
 
 				div {
-					padding: 7px 11px;
-					border-radius: 999px;
-					transition: color 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+					min-height: 30px;
+					padding: 0 10px;
+					display: inline-flex;
+					align-items: center;
+					box-sizing: border-box;
+					border: 1px solid transparent;
+					border-radius: 10px;
+					background: transparent;
+					transition:
+						color 230ms ease,
+						background-color 230ms ease,
+						border-color 230ms ease,
+						box-shadow 250ms ease;
 
 					&.is-active {
-						background: linear-gradient(135deg, #7650cf, #633bb9);
-						color: #ffffff;
-						box-shadow: 0 7px 17px rgba(101, 61, 185, 0.2);
+						border-color: rgba(124, 92, 255, 0.2);
+						background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 242, 255, 0.94));
+						color: #6540c8;
+						font-weight: 700;
+						box-shadow:
+							0 3px 10px rgba(79, 57, 190, 0.065),
+							inset 0 1px 0 rgba(255, 255, 255, 0.9);
 					}
 				}
 
-				&:hover div,
 				&:focus-visible div {
-					color: #6941bd;
-					background: rgba(239, 233, 252, 0.7);
+					color: #6540c8;
 				}
 
-				&:hover div.is-active,
-				&:focus-visible div.is-active {
-					color: #ffffff;
-					background: linear-gradient(135deg, #7650cf, #633bb9);
+				&:has(div.is-active) {
+					transform: translate3d(0, -1px, 0) scale(1.01);
+
+					&::after {
+						opacity: 1;
+						transform: translateX(-50%) scaleX(1);
+					}
+				}
+			}
+
+			@media (hover: hover) and (pointer: fine) {
+				a:hover {
+					color: #6540c8;
+					transform: translate3d(0, -1px, 0) scale(1.01);
+
+					div {
+						border-color: rgba(124, 92, 255, 0.14);
+						background: rgba(124, 92, 255, 0.07);
+						box-shadow:
+							0 3px 9px rgba(79, 57, 190, 0.055),
+							inset 0 1px 0 rgba(255, 255, 255, 0.6);
+					}
+				}
+
+				a:has(div.is-active):hover div {
+					border-color: rgba(124, 92, 255, 0.22);
+					background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 242, 255, 0.95));
 				}
 			}
 		}
@@ -4491,15 +4398,6 @@
 	}
 }
 
-@keyframes mobile-golden-ticket-logo-orbit {
-	from {
-		transform: rotate(-4deg) scale(0.99);
-	}
-	to {
-		transform: rotate(5deg) scale(1.01);
-	}
-}
-
 @media (hover: hover) {
 	#mobile-wrap .header-main.golden-ticket-hero {
 		.hero-cta-primary:hover {
@@ -4587,11 +4485,16 @@
 		}
 	}
 
-	#mobile-wrap .golden-ticket-logo-link {
-		.logo-accent-halo,
-		.logo-accent-orbit {
-			animation: none !important;
+	#mobile-wrap .top .mobile-router {
+		a,
+		a::after,
+		div {
+			transition: none !important;
+		}
+
+		a:has(div.is-active) {
 			transform: none !important;
 		}
 	}
+
 }

@@ -296,7 +296,7 @@ const Join: NextPage = () => {
 			/>
 			<Stack className={'auth-shell'}>
 				<Box className={'mobile-auth-brand'}>
-					<img src="/img/logo/golden-ticket-logo.png" alt="Golden Ticket" />
+					<img src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
 					<span>Find. Apply. Achieve.</span>
 				</Box>
 
@@ -475,7 +475,7 @@ const Join: NextPage = () => {
 
 					<Box className={'auth-overlay'}>
 						<Box className={'overlay-content'}>
-							<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo.png" alt="Golden Ticket" />
+							<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
 							<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
 							<h2>{loginView ? 'Your next opportunity starts here.' : 'Welcome back, dreamer.'}</h2>
 							<p>

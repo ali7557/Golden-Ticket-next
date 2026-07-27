@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="72" viewBox="0 0 300 72" fill="none" role="img" aria-labelledby="gt-logo-dark-title gt-logo-dark-desc">
+  <title id="gt-logo-dark-title">Golden Ticket</title>
+  <desc id="gt-logo-dark-desc">A luminous purple geometric ticket with a sparkle cutout beside the Golden Ticket wordmark for dark surfaces.</desc>
+  <defs>
+    <linearGradient id="gt-logo-dark-symbol-gradient" x1="8" y1="10" x2="65" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9F7AEA"/>
+      <stop offset=".55" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="gt-logo-dark-word-gradient" x1="164" y1="20" x2="286" y2="55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4B5FD"/>
+      <stop offset=".52" stop-color="#C084FC"/>
+      <stop offset="1" stop-color="#E7E0FF"/>
+    </linearGradient>
+    <mask id="gt-logo-dark-ticket-mask" maskUnits="userSpaceOnUse" x="4" y="5" width="67" height="62">
+      <rect x="10" y="13" width="54" height="46" rx="12" fill="#fff"/>
+      <circle cx="10" cy="36" r="4.25" fill="#000"/>
+      <circle cx="64" cy="36" r="4.25" fill="#000"/>
+      <path d="M39.5 25.5c.72 4.14 2.86 6.28 7 7-4.14.72-6.28 2.86-7 7-.72-4.14-2.86-6.28-7-7 4.14-.72 6.28-2.86 7-7Z" fill="#000"/>
+    </mask>
+  </defs>
+  <g transform="rotate(-7 37 36)">
+    <rect x="10" y="13" width="54" height="46" rx="12" fill="url(#gt-logo-dark-symbol-gradient)" mask="url(#gt-logo-dark-ticket-mask)"/>
+    <path d="M25 17.5v37" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 4"/>
+  </g>
+  <text x="79" y="45.5" font-family="'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="29" letter-spacing="-.9">
+    <tspan fill="#FFFFFF" font-weight="700">Golden</tspan>
+    <tspan dx="5" fill="url(#gt-logo-dark-word-gradient)" font-weight="800">Ticket</tspan>
+  </text>
+</svg>

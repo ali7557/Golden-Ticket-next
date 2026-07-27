@@ -24,10 +24,11 @@
 						flex-direction: row;
 						gap: 11px;
 						img {
-							width: 80px;
-							height: 80px;
-							border-radius: 50%;
-							object-fit: cover;
+							width: 118px;
+							height: 36px;
+							border-radius: 0;
+							object-fit: contain;
+							object-position: left center;
 						}
 						.community-name {
 							.name {
