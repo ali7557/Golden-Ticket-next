@@ -461,37 +461,19 @@ body::-webkit-scrollbar {
 	.header-main.golden-ticket-hero {
 		position: relative;
 		height: auto;
-		min-height: 1260px;
 		overflow: hidden;
-		align-items: center;
-		background-color: #020716;
-		background-image: linear-gradient(
-			90deg,
-			rgba(1, 5, 18, 0.96) 0%,
-			rgba(2, 8, 29, 0.76) 35%,
-			rgba(2, 8, 29, 0.12) 66%,
-			rgba(2, 7, 22, 0.42) 100%
-		);
-		background-position: center;
-		background-size: cover;
-		background-repeat: no-repeat;
 
 		&::before {
 			position: absolute;
-			inset: 0;
 			content: '';
-			background: linear-gradient(180deg, rgba(1, 5, 17, 0.2), transparent 52%, #020716 100%);
 			pointer-events: none;
 		}
 
 		.hero-content {
 			position: relative;
 			z-index: 1;
-			width: min(1400px, calc(100% - 40px));
 			margin: 0 auto;
-			padding: 158px 0 98px;
 			align-items: flex-start;
-			box-sizing: border-box;
 		}
 
 		.hero-copy {
@@ -508,40 +490,24 @@ body::-webkit-scrollbar {
 		}
 
 		h1 {
-			max-width: 670px;
-			margin: 20px 0 0;
 			display: flex;
 			flex-direction: column;
-			color: #ffffff;
 			font-family: $font;
-			font-size: 68px;
 			font-weight: 700;
-			line-height: 1.08;
-			letter-spacing: -2px;
 			text-align: left;
-			text-shadow: 0 8px 36px rgba(0, 0, 0, 0.78);
 
 			strong {
-				color: #f7cf68;
 				font-weight: 700;
 			}
 		}
 
 		.hero-subtitle {
-			max-width: 650px;
-			margin: 22px 0 0;
-			color: rgba(239, 243, 255, 0.84);
-			font-size: 18px;
 			font-weight: 400;
-			line-height: 1.78;
 			text-align: left;
 		}
 
 		.hero-search {
-			width: 100%;
-			max-width: 1340px;
 			flex-shrink: 0;
-			margin-top: 76px;
 			align-self: center;
 		}
 
@@ -2971,11 +2937,11 @@ body::-webkit-scrollbar {
 		.hero-main-grid {
 			position: relative;
 			width: 100%;
-			min-height: 616px;
+			min-height: 568px;
 			display: grid;
-			grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+			grid-template-columns: minmax(500px, 48%) minmax(0, 1fr);
 			align-items: center;
-			gap: clamp(40px, 3.8vw, 56px);
+			gap: clamp(56px, 4.5vw, 72px);
 
 			&::before,
 			&::after {
@@ -3014,12 +2980,13 @@ body::-webkit-scrollbar {
 			> * {
 				position: relative;
 				z-index: 1;
+				min-width: 0;
 			}
 		}
 
 		.hero-copy {
 			width: 100%;
-			max-width: 520px;
+			max-width: 580px;
 
 			.hero-eyebrow {
 				color: #7650c8;
@@ -3030,7 +2997,7 @@ body::-webkit-scrollbar {
 		}
 
 		h1 {
-			max-width: 520px;
+			max-width: 580px;
 			margin-top: 18px;
 			color: #11162b;
 			font-size: clamp(50px, 4.25vw, 68px);
@@ -3044,7 +3011,7 @@ body::-webkit-scrollbar {
 		}
 
 		.hero-subtitle {
-			max-width: 500px;
+			max-width: 520px;
 			margin-top: 22px;
 			color: #62697d;
 			font-size: 17px;
@@ -3107,7 +3074,8 @@ body::-webkit-scrollbar {
 		.hero-visual {
 			width: 100%;
 			min-width: 0;
-			padding: 24px 0 0 48px;
+			padding: 4px 0 0;
+			overflow: hidden;
 			display: flex;
 			justify-content: center;
 			box-sizing: border-box;
@@ -3116,8 +3084,9 @@ body::-webkit-scrollbar {
 
 		.hero-carousel {
 			position: relative;
-			width: min(100%, 800px);
-			height: 616px;
+			width: 100%;
+			max-width: none;
+			height: 568px;
 			flex: 0 0 auto;
 			touch-action: pan-y;
 			user-select: none;
@@ -3132,31 +3101,49 @@ body::-webkit-scrollbar {
 		.hero-carousel-stage {
 			position: absolute;
 			inset: 0 0 auto;
-			height: 544px;
-			overflow: visible;
+			height: 500px;
+			overflow: clip;
 			border-radius: 28px;
 			contain: layout;
 
-			&::before {
+			&::before,
+			&::after {
 				position: absolute;
-				inset: 8% 8% 2%;
-				border-radius: 50%;
-				background: radial-gradient(ellipse at center, rgba(139, 112, 196, 0.15), transparent 72%);
 				content: '';
 				pointer-events: none;
+			}
+
+			&::before {
+				inset: 5% 15% 0;
+				border-radius: 50%;
+				background: radial-gradient(ellipse at center, rgba(139, 99, 210, 0.2), rgba(185, 155, 230, 0.08) 46%, transparent 72%);
+				filter: blur(12px);
+			}
+
+			&::after {
+				z-index: 0;
+				top: 14px;
+				left: 50%;
+				width: 410px;
+				height: 486px;
+				border: 1px solid rgba(151, 116, 205, 0.14);
+				border-radius: 28px;
+				background: linear-gradient(145deg, rgba(248, 244, 255, 0.78), rgba(230, 218, 248, 0.42));
+				box-shadow: 0 20px 42px rgba(57, 38, 91, 0.07);
+				transform: translateX(-50%) rotate(1.35deg) scale(0.985);
 			}
 		}
 
 		.hero-carousel-slide {
 			position: absolute;
-			top: 44px;
+			top: 55px;
 			left: 50%;
-			width: 376px;
-			height: 456px;
+			width: 290px;
+			height: 390px;
 			overflow: hidden;
 			border-radius: 22px;
 			background: var(--hero-slide-bg, #eee8fa);
-			box-shadow: 0 8px 22px rgba(27, 20, 43, 0.07);
+			box-shadow: none;
 			opacity: 0;
 			transform: translate3d(-50%, 0, 0);
 			transform-origin: center;
@@ -3173,6 +3160,33 @@ body::-webkit-scrollbar {
 			pointer-events: none;
 			backface-visibility: hidden;
 
+			&::before,
+			&::after {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				content: '';
+				pointer-events: none;
+			}
+
+			&::before {
+				inset: 1px 22px auto;
+				height: 1px;
+				background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92), transparent);
+				opacity: 0;
+			}
+
+			&::after {
+				top: auto;
+				height: 36%;
+				background: linear-gradient(180deg, transparent 0%, rgba(29, 20, 48, 0.08) 54%, rgba(22, 15, 38, 0.28) 100%);
+				opacity: 0;
+				transform: translateY(8px);
+				transition:
+					opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+					transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+			}
+
 			img {
 				display: block;
 				width: 100%;
@@ -3181,6 +3195,7 @@ body::-webkit-scrollbar {
 				object-position: var(--hero-slide-position, center);
 				transform: translate3d(0, 0, 0) scale(var(--hero-slide-scale, 1));
 				transform-origin: center;
+				transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 				pointer-events: none;
 			}
 		}
@@ -3188,61 +3203,84 @@ body::-webkit-scrollbar {
 		.hero-carousel-slide-active {
 			z-index: 3;
 			top: 0;
-			width: 456px;
-			height: 544px;
+			width: 410px;
+			height: 500px;
 			opacity: 1;
-			border-radius: 26px;
+			border: 1px solid rgba(244, 237, 255, 0.8);
+			border-radius: 28px;
 			filter: none;
 			transform: translate3d(-50%, 0, 0);
-			box-shadow: 0 24px 56px rgba(38, 27, 62, 0.16), 0 8px 20px rgba(38, 27, 62, 0.08);
+			box-shadow:
+				0 30px 70px rgba(43, 28, 72, 0.18),
+				0 10px 24px rgba(53, 34, 88, 0.1),
+				0 2px 8px rgba(42, 27, 69, 0.07),
+				inset 0 1px 0 rgba(255, 255, 255, 0.88);
+			pointer-events: auto;
+
+			&::before,
+			&::after {
+				opacity: 1;
+			}
+
+			&::after {
+				transform: translateY(0);
+			}
 		}
 
 		.hero-carousel-slide-previous {
 			z-index: 2;
 			opacity: 0.5;
-			filter: brightness(0.88) saturate(0.76);
-			transform: translate3d(calc(-50% - 448px), 0, 0);
+			filter: brightness(0.92) saturate(0.72) blur(0.35px);
+			transform: translate3d(calc(-50% - clamp(300px, 20vw, 360px)), 0, 0) scale(0.9) rotate(1.4deg);
 		}
 
 		.hero-carousel-slide-next {
 			z-index: 2;
 			opacity: 0.5;
-			filter: brightness(0.88) saturate(0.76);
-			transform: translate3d(calc(-50% + 448px), 0, 0);
+			filter: brightness(0.92) saturate(0.72) blur(0.35px);
+			transform: translate3d(calc(-50% + clamp(300px, 20vw, 360px)), 0, 0) scale(0.9) rotate(-1.4deg);
 		}
 
 		.hero-carousel-slide-far-previous {
 			z-index: 1;
 			opacity: 0;
-			transform: translate3d(calc(-50% - 680px), 0, 0);
+			transform: translate3d(calc(-50% - clamp(520px, 34vw, 620px)), 0, 0);
 		}
 
 		.hero-carousel-slide-far-next {
 			z-index: 1;
 			opacity: 0;
-			transform: translate3d(calc(-50% + 680px), 0, 0);
+			transform: translate3d(calc(-50% + clamp(520px, 34vw, 620px)), 0, 0);
 		}
 
 		.hero-carousel-stat {
 			position: absolute;
 			z-index: 5;
 			min-width: 126px;
-			padding: 10px 14px;
+			padding: 11px 15px;
 			display: flex;
 			flex-direction: column;
-			gap: 1px;
-			border: 1px solid rgba(255, 255, 255, 0.72);
-			border-radius: 15px;
-			background: rgba(255, 255, 255, 0.76);
-			box-shadow: 0 12px 28px rgba(48, 34, 83, 0.12);
-			backdrop-filter: blur(12px);
+			gap: 3px;
+			border: 1px solid rgba(157, 121, 211, 0.24);
+			border-radius: 18px;
+			background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(250, 247, 255, 0.88));
+			box-shadow:
+				0 14px 30px rgba(48, 34, 83, 0.11),
+				0 4px 10px rgba(66, 45, 104, 0.06),
+				inset 0 1px 0 rgba(255, 255, 255, 0.96);
+			backdrop-filter: blur(10px);
 			pointer-events: none;
-			animation: hero-carousel-stat-float 5.8s ease-in-out infinite alternate;
+			animation: none;
+			transition:
+				transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+				border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+				box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
 
 			strong {
 				color: #332052;
-				font-size: 18px;
+				font-size: 19px;
 				line-height: 1.1;
+				transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 			}
 
 			span {
@@ -3253,22 +3291,22 @@ body::-webkit-scrollbar {
 		}
 
 		.hero-carousel-stat-scholarships {
-			left: 0;
-			bottom: 88px;
+			top: 418px;
+			left: calc(50% + 70px);
+			bottom: auto;
 		}
 
 		.hero-carousel-stat-countries {
-			right: 0;
-			bottom: 144px;
-			animation-delay: -2.4s;
+			display: none;
 		}
 
 		.hero-carousel-footer {
 			position: absolute;
 			z-index: 6;
+			top: 520px;
 			left: 0;
 			right: 0;
-			bottom: 0;
+			bottom: auto;
 			height: 48px;
 			display: flex;
 			align-items: center;
@@ -3279,15 +3317,18 @@ body::-webkit-scrollbar {
 			position: static;
 			left: 50%;
 			min-height: 38px;
-			padding: 5px 7px;
+			padding: 6px 8px;
 			display: flex;
 			align-items: center;
-			gap: 8px;
-			border: 1px solid rgba(255, 255, 255, 0.68);
+			gap: 10px;
+			border: 1px solid rgba(137, 101, 194, 0.18);
 			border-radius: 999px;
-			background: rgba(255, 255, 255, 0.78);
-			box-shadow: 0 8px 22px rgba(48, 34, 83, 0.12);
-			backdrop-filter: blur(12px);
+			background: rgba(255, 255, 255, 0.92);
+			box-shadow:
+				0 12px 28px rgba(48, 34, 83, 0.11),
+				0 3px 9px rgba(48, 34, 83, 0.05),
+				inset 0 1px 0 rgba(255, 255, 255, 0.96);
+			backdrop-filter: blur(10px);
 			transform: none;
 		}
 
@@ -3314,10 +3355,15 @@ body::-webkit-scrollbar {
 			border-radius: 50%;
 			color: #49356f;
 			font-size: 17px;
-			transition: background-color 180ms ease, color 180ms ease;
+			transition:
+				transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+				background-color 180ms ease,
+				color 180ms ease,
+				box-shadow 180ms ease;
 
 			span {
 				font-size: 0;
+				transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 			}
 
 			span::before {
@@ -3328,13 +3374,15 @@ body::-webkit-scrollbar {
 			&:hover {
 				background: #eee8fa;
 				color: #5d36b5;
+				box-shadow: 0 5px 12px rgba(72, 45, 119, 0.1);
+				transform: translateY(-2px);
 			}
 		}
 
 		.hero-carousel-pagination {
 			display: flex;
 			align-items: center;
-			gap: 5px;
+			gap: 7px;
 		}
 
 		.hero-carousel-dot {
@@ -3342,11 +3390,15 @@ body::-webkit-scrollbar {
 			height: 7px;
 			border-radius: 999px;
 			background: #c7badf;
-			transition: width 220ms ease, background-color 220ms ease;
+			transition:
+				width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+				background-color 260ms ease,
+				box-shadow 260ms ease;
 
 			&.is-active {
-				width: 20px;
+				width: 22px;
 				background: #6d45c7;
+				box-shadow: 0 3px 8px rgba(109, 69, 199, 0.24);
 			}
 		}
 
@@ -3371,7 +3423,7 @@ body::-webkit-scrollbar {
 			width: 100%;
 			max-width: none;
 			z-index: 2;
-			margin-top: 48px;
+			margin-top: 32px;
 		}
 
 		.hero-carousel-arrow[aria-label='Previous student'] span::before {
@@ -3382,6 +3434,43 @@ body::-webkit-scrollbar {
 			content: '\2192';
 		}
 
+		@media (hover: hover) and (pointer: fine) {
+			.hero-carousel-slide-active:hover {
+				border-color: rgba(255, 255, 255, 0.96);
+				transform: translate3d(-50%, -10px, 0) scale(1.015);
+				box-shadow:
+					0 40px 86px rgba(43, 28, 72, 0.23),
+					0 14px 30px rgba(53, 34, 88, 0.13),
+					0 3px 10px rgba(42, 27, 69, 0.08),
+					inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+				img {
+					transform: translate3d(0, 0, 0) scale(var(--hero-slide-hover-scale, 1.04));
+				}
+			}
+
+			.hero-carousel:has(.hero-carousel-slide-active:hover) .hero-carousel-stat-scholarships {
+				border-color: rgba(157, 121, 211, 0.38);
+				box-shadow:
+					0 19px 38px rgba(48, 34, 83, 0.15),
+					0 6px 14px rgba(66, 45, 104, 0.08),
+					inset 0 1px 0 rgba(255, 255, 255, 1);
+				transform: translateY(-5px) scale(1.03);
+
+				strong {
+					transform: translateX(3px);
+				}
+			}
+
+			.hero-carousel-arrow[aria-label='Previous student']:hover span {
+				transform: translateX(-3px);
+			}
+
+			.hero-carousel-arrow[aria-label='Next student']:hover span {
+				transform: translateX(3px);
+			}
+		}
+
 		.scholarship-search-box {
 			min-height: 96px;
 			padding: 16px;
@@ -3389,7 +3478,7 @@ body::-webkit-scrollbar {
 			border: 1px solid rgba(111, 78, 190, 0.12);
 			border-radius: 24px;
 			background: #ffffff;
-			box-shadow: 0 26px 70px rgba(46, 31, 81, 0.1), 0 8px 24px rgba(46, 31, 81, 0.05);
+			box-shadow: 0 18px 48px rgba(46, 31, 81, 0.08), 0 6px 18px rgba(46, 31, 81, 0.04);
 			backdrop-filter: none;
 
 			.scholarship-keyword-field,
@@ -3933,10 +4022,6 @@ body::-webkit-scrollbar {
 			margin-top: 48px;
 		}
 
-		.hero-carousel-slide-active {
-			transform: translate3d(0, 0, 0) scale(1.06);
-		}
-
 		.scholarship-search-box {
 			flex-wrap: wrap;
 
@@ -3987,6 +4072,30 @@ body::-webkit-scrollbar {
 
 		.hero-carousel-slide {
 			transition-duration: 0.01ms !important;
+		}
+
+		.hero-carousel-slide img,
+		.hero-carousel-slide::after,
+		.hero-carousel-stat,
+		.hero-carousel-stat strong,
+		.hero-carousel-arrow,
+		.hero-carousel-arrow span,
+		.hero-carousel-dot {
+			transition: none !important;
+		}
+
+		.hero-carousel-slide-active:hover {
+			transform: translate3d(-50%, 0, 0) !important;
+		}
+
+		.hero-carousel-slide-active:hover img {
+			transform: translate3d(0, 0, 0) scale(var(--hero-slide-scale, 1)) !important;
+		}
+
+		.hero-carousel:has(.hero-carousel-slide-active:hover) .hero-carousel-stat-scholarships,
+		.hero-carousel-arrow:hover,
+		.hero-carousel-arrow:hover span {
+			transform: none !important;
 		}
 
 		.hero-cta:hover,

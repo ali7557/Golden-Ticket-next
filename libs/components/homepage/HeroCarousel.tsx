@@ -180,6 +180,7 @@ const HeroCarousel = ({
 					const slidePresentation = {
 						'--hero-slide-bg': slide.background,
 						'--hero-slide-scale': slide.presentation?.scale ?? 1,
+						'--hero-slide-hover-scale': (slide.presentation?.scale ?? 1) * 1.04,
 						'--hero-slide-position': slide.presentation?.objectPosition ?? 'center',
 					} as CSSProperties;
 

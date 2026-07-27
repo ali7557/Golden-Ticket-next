@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Box, Stack } from '@mui/material';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
@@ -31,8 +32,8 @@ const events: EventItem[] = [
 		time: '19:00 KST',
 		location: 'Online',
 		description: 'Learn how to prepare a strong scholarship application, personal statement, and document checklist.',
-		image: '/img/events/scholarship-workshop.webp',
-		imageAlt: 'International students collaborating during a scholarship application workshop',
+		image: '/img/hero/photo7.jpg',
+		imageAlt: 'A diverse group of university students walking together on campus',
 		cta: 'Reserve Your Seat',
 		featured: true,
 	},
@@ -45,8 +46,8 @@ const events: EventItem[] = [
 		location: 'Busan, South Korea',
 		description:
 			'Meet university representatives and explore scholarships, admissions, and student-life opportunities in Korea.',
-		image: '/img/events/korea-university-fair.webp',
-		imageAlt: 'International students meeting a representative at a university fair in Korea',
+		image: '/img/events/university-fair-editorial.webp',
+		imageAlt: 'Two university students reviewing study materials together',
 		cta: 'View Event',
 	},
 	{
@@ -57,8 +58,8 @@ const events: EventItem[] = [
 		time: '20:00 KST',
 		location: 'Online',
 		description: 'Join a live conversation with international students and ask questions about studying abroad.',
-		image: '/img/events/international-student-qa.webp',
-		imageAlt: 'International students participating in a live question and answer session',
+		image: '/img/events/student-qa-editorial.webp',
+		imageAlt: 'University students raising their hands during a question and answer session',
 		cta: 'Join Q&A',
 	},
 	{
@@ -69,8 +70,8 @@ const events: EventItem[] = [
 		time: '18:30 KST',
 		location: 'Online',
 		description: 'Discover scholarships, tuition support, and application routes for leading European destinations.',
-		image: '/img/events/europe-funding-session.webp',
-		imageAlt: 'International students attending a university funding information session',
+		image: '/img/events/scholarship-webinar-editorial.webp',
+		imageAlt: 'A student taking notes while attending an online webinar',
 		cta: 'Learn More',
 	},
 ];
@@ -105,6 +106,34 @@ const arrowVariants = {
 	hover: { x: 4, transition: { duration: 0.2, ease: 'easeOut' } },
 };
 
+const compactTransition = { duration: 0.36, ease: [0.22, 1, 0.36, 1] };
+
+const compactCardVariants = {
+	hidden: { opacity: 0, y: 20 },
+	visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } },
+	hover: { y: -10, transition: compactTransition },
+};
+
+const compactImageVariants = {
+	visible: { scale: 1 },
+	hover: { scale: 1.05, transition: compactTransition },
+};
+
+const compactOverlayVariants = {
+	visible: { opacity: 0.72 },
+	hover: { opacity: 1, transition: compactTransition },
+};
+
+const compactBadgeVariants = {
+	visible: { scale: 1 },
+	hover: { scale: 1.035, transition: compactTransition },
+};
+
+const compactArrowVariants = {
+	visible: { x: 0 },
+	hover: { x: 5, transition: compactTransition },
+};
+
 const EventMeta = ({ event }: { event: EventItem }) => {
 	const LocationIcon = event.location === 'Online' ? LanguageRoundedIcon : LocationOnRoundedIcon;
 
@@ -136,7 +165,7 @@ const EventAction = ({ event, featured = false }: { event: EventItem; featured?:
 		aria-label={`${event.cta}: ${event.title}`}
 	>
 		{event.cta}
-		<motion.span variants={arrowVariants} aria-hidden="true">
+		<motion.span variants={featured ? arrowVariants : compactArrowVariants} aria-hidden="true">
 			<ArrowForwardRoundedIcon />
 		</motion.span>
 	</button>
@@ -149,14 +178,14 @@ const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; sh
 		whileHover={shouldReduceMotion ? undefined : 'hover'}
 	>
 		<div className="event-image-wrap">
-			<motion.img
-				src={event.image}
-				alt={event.imageAlt}
-				width="1536"
-				height="1024"
-				loading="lazy"
-				variants={imageVariants}
-			/>
+			<motion.div className="event-featured-image" variants={imageVariants}>
+				<Image
+					src={event.image}
+					alt={event.imageAlt}
+					fill
+					sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1100px) 50vw, 820px"
+				/>
+			</motion.div>
 			<div className="event-image-overlay" aria-hidden="true" />
 			<span className="featured-event-badge">
 				<EventAvailableRoundedIcon aria-hidden="true" />
@@ -164,43 +193,63 @@ const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; sh
 			</span>
 		</div>
 		<div className="event-content">
-			<span className="event-type">{event.type}</span>
-			<h3>{event.title}</h3>
-			<p>{event.description}</p>
-			<EventMeta event={event} />
-			<EventAction event={event} featured />
+			<div className="event-copy">
+				<span className="event-type">{event.type}</span>
+				<h3>{event.title}</h3>
+				<p>{event.description}</p>
+			</div>
+			<div className="event-footer">
+				<EventMeta event={event} />
+				<EventAction event={event} featured />
+			</div>
 		</div>
 	</motion.article>
 );
 
 const CompactEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => {
 	const [day, month] = event.date.split(' ');
+	const presentation =
+		event.id === 'study-in-korea-university-fair'
+			? 'fair'
+			: event.id === 'ask-an-international-student'
+			? 'qa'
+			: 'webinar';
 
 	return (
 		<motion.article
-			className="event-card event-card-compact"
-			variants={cardVariants}
+			className={`event-card event-card-compact event-card-compact-${presentation}`}
+			variants={compactCardVariants}
 			whileHover={shouldReduceMotion ? undefined : 'hover'}
 		>
 			<div className="event-image-wrap">
-				<motion.img
-					src={event.image}
-					alt={event.imageAlt}
-					width="1536"
-					height="1024"
-					loading="lazy"
-					variants={imageVariants}
-				/>
-				<div className="event-date-badge" aria-label={`${day} ${month}`}>
+				<motion.div className="event-compact-image" variants={compactImageVariants}>
+					<Image
+						src={event.image}
+						alt={event.imageAlt}
+						fill
+						loading="lazy"
+						sizes="(max-width: 420px) calc(100vw - 32px), (max-width: 768px) 42vw, (max-width: 1100px) 18vw, 250px"
+					/>
+				</motion.div>
+				<motion.div className="event-compact-overlay" variants={compactOverlayVariants} aria-hidden="true" />
+				<motion.div
+					className="event-date-badge"
+					variants={compactBadgeVariants}
+					aria-label={`${day} ${month}`}
+				>
 					<strong>{day}</strong>
 					<span>{month.slice(0, 3)}</span>
-				</div>
+				</motion.div>
 			</div>
 			<div className="event-content">
-				<span className="event-type">{event.type}</span>
-				<h3>{event.title}</h3>
-				<EventMeta event={event} />
-				<EventAction event={event} />
+				<div className="event-copy">
+					<span className="event-type">{event.type}</span>
+					<h3>{event.title}</h3>
+				</div>
+				<div className="event-footer">
+					<EventMeta event={event} />
+					<EventAction event={event} />
+				</div>
 			</div>
 		</motion.article>
 	);
