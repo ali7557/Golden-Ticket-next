@@ -168,9 +168,25 @@ const Top = () => {
 	}));
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
+	const isScholarshipsPage = router.pathname === '/property';
 	const logoVariant: GoldenTicketLogoProps['variant'] =
-		device === 'mobile' || compactNavigation || router.pathname === '/' ? 'light' : 'dark';
+		isScholarshipsPage ? 'dark' : device === 'mobile' || compactNavigation || router.pathname === '/' ? 'light' : 'dark';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
+	const navigationItems = isScholarshipsPage
+		? [
+				{ href: '/property', pathname: '/property', label: 'Scholarships' },
+				{ href: '/', pathname: '/', label: 'Universities' },
+				{ href: '/agent', pathname: '/agent', label: 'Mentors' },
+				{ href: '/cs', pathname: '/cs', label: 'Resources' },
+				{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Success Stories' },
+		  ]
+		: [
+				{ href: '/', pathname: '/', label: 'Home' },
+				{ href: '/property', pathname: '/property', label: 'Scholarships' },
+				{ href: '/agent', pathname: '/agent', label: 'Mentors' },
+				{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Student Stories' },
+				{ href: '/cs', pathname: '/cs', label: 'Resources' },
+		  ];
 	const languageSelector = (
 		<div className={'lan-box'}>
 			<Button
@@ -221,104 +237,44 @@ const Top = () => {
 
 	if (device == 'mobile' || compactNavigation) {
 		return (
-			<Stack className={'top compact-top'}>
+			<Stack className={`top compact-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="mobile-top-row">
 					<GoldenTicketLogo variant={logoVariant} />
 					{languageSelector}
 				</div>
 				<Stack className={'mobile-router'}>
-					<Link href={'/'}>
-						<div
-							className={isActiveRoute('/') ? 'is-active' : undefined}
-							aria-current={isActiveRoute('/') ? 'page' : undefined}
-						>
-							{t('Home')}
-						</div>
-					</Link>
-					<Link href={'/property'}>
-						<div
-							className={isActiveRoute('/property') ? 'is-active' : undefined}
-							aria-current={isActiveRoute('/property') ? 'page' : undefined}
-						>
-							{t('Scholarships')}
-						</div>
-					</Link>
-					<Link href={'/agent'}>
-						<div
-							className={isActiveRoute('/agent') ? 'is-active' : undefined}
-							aria-current={isActiveRoute('/agent') ? 'page' : undefined}
-						>
-							{t('Mentors')}
-						</div>
-					</Link>
-					<Link href={'/community?articleCategory=FREE'}>
-						<div
-							className={isActiveRoute('/community') ? 'is-active' : undefined}
-							aria-current={isActiveRoute('/community') ? 'page' : undefined}
-						>
-							{t('Student Stories')}
-						</div>
-					</Link>
-					<Link href={'/cs'}>
-						<div
-							className={isActiveRoute('/cs') ? 'is-active' : undefined}
-							aria-current={isActiveRoute('/cs') ? 'page' : undefined}
-						>
-							{t('Resources')}
-						</div>
-					</Link>
+					{navigationItems.map((item) => (
+						<Link href={item.href} key={item.label}>
+							<div
+								className={isActiveRoute(item.pathname) ? 'is-active' : undefined}
+								aria-current={isActiveRoute(item.pathname) ? 'page' : undefined}
+							>
+								{t(item.label)}
+							</div>
+						</Link>
+					))}
 				</Stack>
 			</Stack>
 		);
 	} else {
 		return (
 			<Stack className={'navbar'}>
-				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''}`}>
+				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''} ${isScholarshipsPage ? 'scholarships-navbar' : ''}`}>
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
 							<GoldenTicketLogo variant={logoVariant} />
 						</Box>
 						<Box component={'div'} className={'router-box'}>
-							<Link href={'/'}>
-								<div
-									className={isActiveRoute('/') ? 'is-active' : undefined}
-									aria-current={isActiveRoute('/') ? 'page' : undefined}
-								>
-									{t('Home')}
-								</div>
-							</Link>
-							<Link href={'/property'}>
-								<div
-									className={isActiveRoute('/property') ? 'is-active' : undefined}
-									aria-current={isActiveRoute('/property') ? 'page' : undefined}
-								>
-									{t('Scholarships')}
-								</div>
-							</Link>
-							<Link href={'/agent'}>
-								<div
-									className={isActiveRoute('/agent') ? 'is-active' : undefined}
-									aria-current={isActiveRoute('/agent') ? 'page' : undefined}
-								>
-									{t('Mentors')}
-								</div>
-							</Link>
-							<Link href={'/community?articleCategory=FREE'}>
-								<div
-									className={isActiveRoute('/community') ? 'is-active' : undefined}
-									aria-current={isActiveRoute('/community') ? 'page' : undefined}
-								>
-									{t('Student Stories')}
-								</div>
-							</Link>
-							<Link href={'/cs'}>
-								<div
-									className={isActiveRoute('/cs') ? 'is-active' : undefined}
-									aria-current={isActiveRoute('/cs') ? 'page' : undefined}
-								>
-									{t('Resources')}
-								</div>
-							</Link>
+							{navigationItems.map((item) => (
+								<Link href={item.href} key={item.label}>
+									<div
+										className={isActiveRoute(item.pathname) ? 'is-active' : undefined}
+										aria-current={isActiveRoute(item.pathname) ? 'page' : undefined}
+									>
+										{t(item.label)}
+									</div>
+								</Link>
+							))}
 						</Box>
 						<Box component={'div'} className={'user-box'}>
 							<Link href={'/mypage'} className={'favorite-anchor'} aria-label={t('Favorites')}>
@@ -349,9 +305,15 @@ const Top = () => {
 								</>
 							) : (
 								<Stack className={'auth-links'}>
+									{isScholarshipsPage && (
+										<Link href={'/account/join'}>
+											<span className={'login-link'}>{t('Log in')}</span>
+										</Link>
+									)}
 									<Link href={'/account/join'}>
 										<span className={'get-started-link'}>
-											{t('Get Started')} <span className="get-started-arrow" aria-hidden="true">→</span>
+											{t(isScholarshipsPage ? 'Sign up' : 'Get Started')}{' '}
+											{!isScholarshipsPage && <span className="get-started-arrow" aria-hidden="true">→</span>}
 										</span>
 									</Link>
 								</Stack>
