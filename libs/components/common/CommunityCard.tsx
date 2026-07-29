@@ -1,16 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Stack, Typography } from '@mui/material';
-import { BoardArticle } from '../../types/board-article/board-article';
-import Moment from 'react-moment';
-import { REACT_APP_API_URL } from '../../config';
-import { useReactiveVar } from '@apollo/client';
-import { userVar } from '../../../apollo/store';
-import IconButton from '@mui/material/IconButton';
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import { Avatar, IconButton, Stack, Typography } from '@mui/material';
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import RemoveRedEyeOutlinedIcon from '@mui/icons-material/RemoveRedEyeOutlined';
+import { useReactiveVar } from '@apollo/client';
+import Moment from 'react-moment';
+import { userVar } from '../../../apollo/store';
+import { BACKEND_STATIC_BASE_URL } from '../../config';
+import { BoardArticle } from '../../types/board-article/board-article';
+import { getMemberImageSrc } from '../../utils';
 
 interface CommunityCardProps {
 	boardArticle: BoardArticle;
@@ -18,89 +18,126 @@ interface CommunityCardProps {
 	likeArticleHandler: any;
 }
 
-const CommunityCard = (props: CommunityCardProps) => {
-    const { boardArticle, size = 'normal', likeArticleHandler } = props;
-    const device = useDeviceDetect();
-    const router = useRouter();
-    const user = useReactiveVar(userVar);
-    const imagePath: string = boardArticle?.articleImage
-        ? `${REACT_APP_API_URL}/${boardArticle?.articleImage}`
-        : '/img/community/communityImg.png';
+const categoryLabels = {
+	FREE: 'Free Board',
+	RECOMMEND: 'Recommendation',
+	NEWS: 'News',
+	HUMOR: 'Humor',
+};
 
-    /** HANDLERS **/
-    const chooseArticleHandler = (e: React.SyntheticEvent, boardArticle: BoardArticle) => {
-        router.push(
-            {
-                pathname: '/community/detail',
-                query: { articleCategory: boardArticle?.articleCategory, id: boardArticle?._id },
-            },
-            undefined,
-            { shallow: true },
-        );
-    };
+const getArticleImageSrc = (articleImage?: string) => {
+	const image = articleImage?.trim();
+	if (!image) return '/img/community/communityImg.png';
+	if (/^https?:\/\//i.test(image)) return image;
 
-    const goMemberPage = (id: string) => {
-        if (id === user?._id) router.push('/mypage');
-        else router.push(`/member?memberId=${id}`);
-    };
+	const baseUrl = BACKEND_STATIC_BASE_URL.replace(/\/+$/, '');
+	const imagePath = image.replace(/^\/+/, '');
+	return baseUrl ? `${baseUrl}/${imagePath}` : `/${imagePath}`;
+};
 
-    if (device === 'mobile') {
-        return <div>STUDENT STORY CARD MOBILE</div>;
-    } else {
-        return (
-            <Stack
-                sx={{ width: size === 'small' ? '285px' : '317px' }}
-                className="community-general-card-config"
-                onClick={(e: React.MouseEvent) => chooseArticleHandler(e, boardArticle)}
-            >
-                <Stack className="image-box">
-                    <img src={imagePath} alt="" className="card-img" />
-                </Stack>
-                <Stack className="desc-box" sx={{ marginTop: '-20px' }}>
-                    <Stack>
-                        <Typography
-                            className="desc"
-                            onClick={(e: React.MouseEvent) => {
-                                e.stopPropagation();
-                                goMemberPage(boardArticle?.memberData?._id as string);
-                            }}
-                        >
-                            {boardArticle?.memberData?.memberNick}
-                        </Typography>
-                        <Typography className="title">{boardArticle?.articleTitle}</Typography>
-                    </Stack>
-                    <Stack className={'buttons'}>
-                        <IconButton color={'default'}>
-                            <RemoveRedEyeIcon />
-                        </IconButton>
-                        <Typography className="view-cnt">{boardArticle?.articleViews}</Typography>
-                        <IconButton 
-                            color={'default'} 
-                            onClick={(e: React.MouseEvent) => {
-                                e.stopPropagation(); 
-                                likeArticleHandler(user, boardArticle?._id); 
-                            }}
-                        >
-                            {boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
-                                <FavoriteIcon color={'primary'} />
-                            ) : (
-                                <FavoriteBorderIcon />
-                            )}
-                        </IconButton>
-                        <Typography className="view-cnt">{boardArticle?.articleLikes}</Typography>
-                    </Stack>
-                </Stack>
-                <Stack className="date-box">
-                    <Moment className="month" format={'MMMM'}>
-                        {boardArticle?.createdAt}
-                    </Moment>
-                    <Typography className="day">
-                        <Moment format={'DD'}>{boardArticle?.createdAt}</Moment>
-                    </Typography>
-                </Stack>
-            </Stack>
-        );
-    }
+const getExcerpt = (content?: string) =>
+	(content ?? '')
+		.replace(/<[^>]*>/g, ' ')
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&amp;/gi, '&')
+		.replace(/\s+/g, ' ')
+		.trim();
+
+const CommunityCard = ({ boardArticle, likeArticleHandler }: CommunityCardProps) => {
+	const router = useRouter();
+	const user = useReactiveVar(userVar);
+	const [imageSrc, setImageSrc] = useState(getArticleImageSrc(boardArticle.articleImage));
+	const authorName = boardArticle.memberData?.memberFullName || boardArticle.memberData?.memberNick;
+	const excerpt = getExcerpt(boardArticle.articleContent);
+
+	const openArticle = () =>
+		router.push({
+			pathname: '/community/detail',
+			query: { articleCategory: boardArticle.articleCategory, id: boardArticle._id },
+		});
+
+	const goMemberPage = () => {
+		const memberId = boardArticle.memberData?._id;
+		if (!memberId) return;
+		router.push(memberId === user?._id ? '/mypage' : `/member?memberId=${memberId}`).then();
+	};
+
+	return (
+		<Stack
+			component="article"
+			className="community-general-card-config story-card"
+			role="link"
+			tabIndex={0}
+			aria-label={`Read ${boardArticle.articleTitle}`}
+			onClick={openArticle}
+			onKeyDown={(event: React.KeyboardEvent) => {
+				if (event.currentTarget === event.target && (event.key === 'Enter' || event.key === ' ')) {
+					event.preventDefault();
+					openArticle();
+				}
+			}}
+		>
+			<div className="story-image-box">
+				<img
+					src={imageSrc}
+					alt={boardArticle.articleImage ? boardArticle.articleTitle : ''}
+					onError={(event) => {
+						event.currentTarget.onerror = null;
+						setImageSrc('/img/community/communityImg.png');
+					}}
+					loading="lazy"
+				/>
+			</div>
+
+			<Stack className="story-card-copy">
+				<Typography className="story-category">{categoryLabels[boardArticle.articleCategory]}</Typography>
+				<Typography component="h3" className="story-title">
+					{boardArticle.articleTitle}
+				</Typography>
+				{excerpt && <Typography className="story-excerpt">{excerpt}</Typography>}
+
+				<Stack className="story-author-row">
+					{authorName ? (
+						<button
+							type="button"
+							className="story-author"
+							onClick={(event) => {
+								event.stopPropagation();
+								goMemberPage();
+							}}
+						>
+							<Avatar src={getMemberImageSrc(boardArticle.memberData?.memberImage)} alt="" className="story-avatar" />
+							<span>{authorName}</span>
+						</button>
+					) : (
+						<span />
+					)}
+					<Moment format="MMM D, YYYY">{boardArticle.createdAt}</Moment>
+				</Stack>
+
+				<Stack className="story-meta" aria-label="Story engagement">
+					<span>
+						<RemoveRedEyeOutlinedIcon /> {boardArticle.articleViews}
+					</span>
+					<span>
+						<ChatBubbleOutlineRoundedIcon /> {boardArticle.articleComments}
+					</span>
+					<span className="story-like">
+						<IconButton
+							aria-label={boardArticle.meLiked?.[0]?.myFavorite ? 'Unlike this story' : 'Like this story'}
+							onClick={(event) => {
+								event.stopPropagation();
+								likeArticleHandler(user, boardArticle._id);
+							}}
+						>
+							{boardArticle.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+						</IconButton>
+						{boardArticle.articleLikes}
+					</span>
+				</Stack>
+			</Stack>
+		</Stack>
+	);
 };
 
 export default CommunityCard;
