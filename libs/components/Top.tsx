@@ -169,24 +169,19 @@ const Top = () => {
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
 	const isScholarshipsPage = router.pathname === '/property';
-	const logoVariant: GoldenTicketLogoProps['variant'] =
-		isScholarshipsPage ? 'dark' : device === 'mobile' || compactNavigation || router.pathname === '/' ? 'light' : 'dark';
+	const logoVariant: GoldenTicketLogoProps['variant'] = isScholarshipsPage
+		? 'dark'
+		: device === 'mobile' || compactNavigation || router.pathname === '/'
+		? 'light'
+		: 'dark';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
-	const navigationItems = isScholarshipsPage
-		? [
-				{ href: '/property', pathname: '/property', label: 'Scholarships' },
-				{ href: '/', pathname: '/', label: 'Universities' },
-				{ href: '/agent', pathname: '/agent', label: 'Mentors' },
-				{ href: '/cs', pathname: '/cs', label: 'Resources' },
-				{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Success Stories' },
-		  ]
-		: [
-				{ href: '/', pathname: '/', label: 'Home' },
-				{ href: '/property', pathname: '/property', label: 'Scholarships' },
-				{ href: '/agent', pathname: '/agent', label: 'Mentors' },
-				{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Student Stories' },
-				{ href: '/cs', pathname: '/cs', label: 'Resources' },
-		  ];
+	const navigationItems = [
+		{ href: '/', pathname: '/', label: 'Home' },
+		{ href: '/property', pathname: '/property', label: 'Scholarships' },
+		{ href: '/agent', pathname: '/agent', label: 'Mentors' },
+		{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Student Stories' },
+		{ href: '/cs', pathname: '/cs', label: 'Resources' },
+	];
 	const languageSelector = (
 		<div className={'lan-box'}>
 			<Button
@@ -259,7 +254,11 @@ const Top = () => {
 	} else {
 		return (
 			<Stack className={'navbar'}>
-				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''} ${isScholarshipsPage ? 'scholarships-navbar' : ''}`}>
+				<Stack
+					className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''} ${
+						isScholarshipsPage ? 'scholarships-navbar' : ''
+					}`}
+				>
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
 							<GoldenTicketLogo variant={logoVariant} />
@@ -313,7 +312,11 @@ const Top = () => {
 									<Link href={'/account/join'}>
 										<span className={'get-started-link'}>
 											{t(isScholarshipsPage ? 'Sign up' : 'Get Started')}{' '}
-											{!isScholarshipsPage && <span className="get-started-arrow" aria-hidden="true">→</span>}
+											{!isScholarshipsPage && (
+												<span className="get-started-arrow" aria-hidden="true">
+													→
+												</span>
+											)}
 										</span>
 									</Link>
 								</Stack>

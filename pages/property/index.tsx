@@ -1,8 +1,9 @@
-import React, { ChangeEvent, FormEvent, MouseEvent, useEffect, useMemo, useState } from 'react';
+import React, { ChangeEvent, FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { NextPage } from 'next';
-import { Alert, Button, Menu, MenuItem, Pagination, Snackbar, useMediaQuery } from '@mui/material';
+import { Alert, Button, Menu, MenuItem, Pagination, Snackbar, Tooltip, useMediaQuery } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
+import KeyboardArrowRightRoundedIcon from '@mui/icons-material/KeyboardArrowRightRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
@@ -10,14 +11,15 @@ import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlin
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
+import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
+import RecordVoiceOverOutlinedIcon from '@mui/icons-material/RecordVoiceOverOutlined';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useMutation, useQuery } from '@apollo/client';
-import ScholarshipCard, {
-	toScholarshipCardViewModel,
-} from '../../libs/components/property/ScholarshipCard';
-import ScholarshipFilter from '../../libs/components/property/ScholarshipFilter';
+import ScholarshipCard, { toScholarshipCardViewModel } from '../../libs/components/property/ScholarshipCard';
+import ScholarshipFilter, { ScholarshipDestination } from '../../libs/components/property/ScholarshipFilter';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { PropertiesInquiry } from '../../libs/types/property/property.input';
 import { Property } from '../../libs/types/property/property';
@@ -33,7 +35,9 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const quickSuggestions = ['Fully Funded', 'Bachelor', 'Master', 'PhD', 'No IELTS', 'More Filters'];
+const quickSuggestions = ['Fully Funded', 'Bachelor', 'Master', 'PhD', 'No IELTS'];
+const unavailableMetadataMessage = 'This filter will be available after scholarship metadata is added.';
+const countryFilterMessage = 'Country filtering will be available after scholarship metadata is added.';
 
 const marketingStats = [
 	{ value: '15,000+', label: 'Scholarships', icon: StarBorderRoundedIcon },
@@ -42,40 +46,47 @@ const marketingStats = [
 	{ value: '50K+', label: 'Students Helped', icon: GroupsOutlinedIcon },
 ];
 
-const destinations = [
-	{ country: 'United States', image: '/img/countries/usa.jpg', flag: 'us' },
-	{ country: 'Canada', image: '/img/countries/canada.jpg', flag: 'ca' },
-	{ country: 'United Kingdom', image: '/img/countries/uk.jpg', flag: 'gb' },
-	{ country: 'Australia', image: '/img/countries/australia.jpg', flag: 'au' },
-	{ country: 'Germany', image: '/img/countries/germany.jpg', flag: 'de' },
+const destinations: ScholarshipDestination[] = [
+	{ country: 'United States', image: '/img/location/usa.png', flag: 'us' },
+	{ country: 'Canada', flag: 'ca', placeholder: true },
+	{ country: 'United Kingdom', image: '/img/location/england.jpg', flag: 'gb' },
+	{ country: 'Australia', image: '/img/location/australia.jpg', flag: 'au' },
+	{ country: 'Germany', flag: 'de', placeholder: true },
+	{ country: 'Japan', image: '/img/location/japan.jpg', flag: 'jp' },
+	{ country: 'France', image: '/img/location/france.jpg', flag: 'fr' },
+	{ country: 'Uzbekistan', image: '/img/location/uzbekistan.jpg', flag: 'uz' },
+	{ country: 'China', image: '/img/location/china.jpg', flag: 'cn' },
+	{ country: 'India', image: '/img/location/india.jpg', flag: 'in' },
+	{ country: 'Egypt', image: '/img/location/egypt.jpg', flag: 'eg' },
+	{ country: 'Türkiye', image: '/img/location/turkey.jpg', flag: 'tr' },
 ];
 
 const supportingStories = [
 	{
 		title: 'Student Stories',
 		copy: 'Read inspiring stories from scholarship recipients around the world.',
-		image: '/img/schoolarship/rasm3.avif',
+		icon: GroupsOutlinedIcon,
 		href: '/community?articleCategory=FREE',
 		linkLabel: 'Explore stories',
 	},
 	{
-		title: 'Mentors',
-		copy: 'Connect with mentors who can guide you on your scholarship journey.',
-		image: '/img/schoolarship/rasm6.jpg',
-		href: '/agent',
-		linkLabel: 'Find a mentor',
+		title: 'Guides',
+		copy: 'Practical steps for finding and winning the right scholarship.',
+		icon: AutoStoriesOutlinedIcon,
+		href: '/cs',
+		linkLabel: 'Read guides',
 	},
 	{
-		title: 'Resources',
-		copy: 'Guides, tips and tools to help you find and win scholarships.',
-		image: '/img/schoolarship/rasm4.webp',
-		href: '/cs',
-		linkLabel: 'Browse resources',
+		title: 'Interviews',
+		copy: 'Advice and insights from students, mentors, and educators.',
+		icon: RecordVoiceOverOutlinedIcon,
+		href: '/community?articleCategory=FREE',
+		linkLabel: 'View interviews',
 	},
 	{
 		title: 'About Us',
 		copy: 'Empowering students to access the best education opportunities worldwide.',
-		image: '/img/schoolarship/rasm8.jpg',
+		icon: InfoOutlinedIcon,
 		href: '/about',
 		linkLabel: 'Learn more',
 	},
@@ -123,6 +134,9 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	const [heroSearch, setHeroSearch] = useState(searchFilter.search?.text || '');
 	const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 	const [destinationNoticeOpen, setDestinationNoticeOpen] = useState(false);
+	const [destinationNoticeCountry, setDestinationNoticeCountry] = useState('');
+	const destinationRowRef = useRef<HTMLDivElement | null>(null);
+	const filterDisclosureRef = useRef<HTMLDetailsElement | null>(null);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProperty] = useMutation(LIKE_TARGET_PROPERTY);
@@ -157,11 +171,9 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		setSearchFilter(nextFilter);
 		setCurrentPage(nextFilter.page || 1);
 		setFilterSortName(nextFilter.direction === Direction.ASC ? 'Oldest' : 'Newest');
-		await router.push(
-			{ pathname: '/property', query: { input: JSON.stringify(nextFilter) } },
-			undefined,
-			{ scroll: false },
-		);
+		await router.push({ pathname: '/property', query: { input: JSON.stringify(nextFilter) } }, undefined, {
+			scroll: false,
+		});
 	};
 
 	const handleHeroSearch = async (event: FormEvent<HTMLFormElement>) => {
@@ -213,58 +225,34 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		});
 	};
 
+	const showMoreDestinations = () => {
+		destinationRowRef.current?.scrollBy({ left: 398, behavior: 'smooth' });
+	};
+
+	const handleExploreCountry = (country: string) => {
+		setDestinationNoticeCountry(country);
+		setDestinationNoticeOpen(true);
+	};
+
+	const showMoreFilters = () => {
+		if (compactFilters) {
+			setMobileFiltersOpen(true);
+			if (filterDisclosureRef.current) filterDisclosureRef.current.open = true;
+		}
+
+		window.requestAnimationFrame(() => {
+			document.getElementById('scholarship-filter-panel')?.focus();
+			filterDisclosureRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		});
+	};
+
 	return (
 		<main id="property-list-page">
-			<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
-				<div className="scholarship-shell hero-content">
-					<div className="hero-copy">
-						<span className="hero-eyebrow">Global scholarship opportunities</span>
-						<h1 id="scholarship-page-title">
-							Find Scholarships
-							<br />
-							That <span>Shape Your Future</span>
-						</h1>
-						<p>Discover and apply for scholarships from leading universities and institutions around the world.</p>
-						<form className="hero-search" onSubmit={handleHeroSearch}>
-							<SearchRoundedIcon aria-hidden="true" />
-							<label className="sr-only" htmlFor="hero-scholarship-search">
-								Search scholarships
-							</label>
-							<input
-								id="hero-scholarship-search"
-								value={heroSearch}
-								onChange={(event) => setHeroSearch(event.target.value)}
-								placeholder="Search scholarships, universities, countries..."
-							/>
-							<button type="submit">Search</button>
-						</form>
-						<div className="quick-suggestions" aria-label="Popular scholarship topics">
-							{quickSuggestions.map((suggestion, index) => (
-								<span className="suggestion-pill" key={suggestion}>
-									{index === quickSuggestions.length - 1 && <TuneRoundedIcon aria-hidden="true" />}
-									{suggestion}
-								</span>
-							))}
-						</div>
-						<div className="marketing-stats" aria-label="Golden Ticket marketing overview">
-							{marketingStats.map(({ value, label, icon: Icon }) => (
-								<div className="marketing-stat" key={label}>
-									<Icon aria-hidden="true" />
-									<span>
-										<strong>{value}</strong>
-										<small>{label}</small>
-									</span>
-								</div>
-							))}
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<section className="scholarship-results-section" aria-label="Scholarship discovery">
-				<div className="scholarship-shell results-layout">
+			<section className="scholarship-page-shell" aria-label="Scholarship discovery">
+				<div className="scholarship-content-grid">
 					<details
 						className="filter-disclosure"
+						ref={filterDisclosureRef}
 						open={!compactFilters || mobileFiltersOpen}
 						onToggle={(event) => compactFilters && setMobileFiltersOpen(event.currentTarget.open)}
 					>
@@ -274,38 +262,110 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 							<KeyboardArrowDownRoundedIcon aria-hidden="true" />
 						</summary>
 						<ScholarshipFilter
-							searchFilter={searchFilter}
 							initialInput={initialInput}
 							onFilterChange={pushFilter}
+							destinations={destinations}
+							onExploreCountry={handleExploreCountry}
 						/>
 					</details>
 
-					<div className="results-content">
-						<section className="top-destinations" aria-labelledby="top-destinations-title">
-							<div className="compact-section-heading">
-								<h2 id="top-destinations-title">Top Study Destinations</h2>
-								<span>View all <ArrowForwardRoundedIcon aria-hidden="true" /></span>
-							</div>
-							<div className="destination-grid">
-								{destinations.map((destination) => (
-									<button
-										type="button"
-										className="destination-card"
-										key={destination.country}
-										onClick={() => setDestinationNoticeOpen(true)}
-										aria-label={`Learn about upcoming scholarships for ${destination.country}`}
-									>
-										<img src={destination.image} alt="" loading="lazy" />
-										<span className="coming-soon-badge">Coming Soon</span>
-										<span className="destination-overlay">
-											<span className={`fi fi-${destination.flag}`} aria-hidden="true" />
-											<strong>{destination.country}</strong>
-											<span className="destination-action" aria-hidden="true">
-												<ArrowForwardRoundedIcon />
+					<div className="scholarship-main-column">
+						<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
+							<img className="hero-background" src="/img/hero/image2.jpg" alt="" />
+							<div className="hero-content">
+								<div className="hero-copy">
+									<h1 id="scholarship-page-title">
+										Find Scholarships
+										<br />
+										That <span>Shape Your Future</span>
+									</h1>
+									<p>
+										Discover and apply for scholarships from leading universities and institutions around the world.
+									</p>
+									<form className="hero-search" onSubmit={handleHeroSearch}>
+										<SearchRoundedIcon aria-hidden="true" />
+										<label className="sr-only" htmlFor="hero-scholarship-search">
+											Search scholarships
+										</label>
+										<input
+											id="hero-scholarship-search"
+											value={heroSearch}
+											onChange={(event) => setHeroSearch(event.target.value)}
+											placeholder="Search scholarships, universities, countries..."
+										/>
+										<button type="submit">Search</button>
+									</form>
+									<div className="quick-suggestions" aria-label="Popular scholarship topics">
+										{quickSuggestions.map((suggestion) => (
+											<Tooltip title={unavailableMetadataMessage} arrow key={suggestion}>
+												<span className="suggestion-tooltip" tabIndex={0}>
+													<button className="suggestion-pill is-unavailable" type="button" disabled>
+														{suggestion}
+													</button>
+												</span>
+											</Tooltip>
+										))}
+										<button className="suggestion-pill more-filters-pill" type="button" onClick={showMoreFilters}>
+											<TuneRoundedIcon aria-hidden="true" />
+											More Filters
+										</button>
+									</div>
+								</div>
+								<div className="marketing-stats" aria-label="Golden Ticket marketing overview">
+									{marketingStats.map(({ value, label, icon: Icon }) => (
+										<div className="marketing-stat" key={label}>
+											<Icon aria-hidden="true" />
+											<span>
+												<strong>{value}</strong>
+												<small>{label}</small>
 											</span>
-										</span>
-									</button>
-								))}
+										</div>
+									))}
+								</div>
+							</div>
+						</section>
+
+						<section className="top-destinations" aria-labelledby="top-destinations-title">
+							<div className="section-heading">
+								<h2 id="top-destinations-title">Top Study Destinations</h2>
+								<span>
+									View all <ArrowForwardRoundedIcon aria-hidden="true" />
+								</span>
+							</div>
+							<div className="destination-row-wrap">
+								<div className="destination-row" ref={destinationRowRef}>
+									{destinations.map((destination) => (
+										<button
+											type="button"
+											className="destination-card"
+											key={destination.country}
+											onClick={() => handleExploreCountry(destination.country)}
+											aria-label={`Explore ${destination.country}. Country filtering is not available yet.`}
+										>
+											{destination.image ? (
+												<img src={destination.image} alt="" loading="lazy" />
+											) : (
+												<span className="destination-image-placeholder" aria-hidden="true">
+													<PublicRoundedIcon />
+													<small>Landmark image coming soon</small>
+												</span>
+											)}
+											<span className="destination-overlay">
+												<span className={`fi fi-${destination.flag}`} aria-hidden="true" />
+												<strong>{destination.country}</strong>
+											</span>
+											<span className="coming-soon-badge">Explore</span>
+										</button>
+									))}
+								</div>
+								<button
+									className="destination-row-next"
+									type="button"
+									aria-label="More destinations"
+									onClick={showMoreDestinations}
+								>
+									<KeyboardArrowRightRoundedIcon aria-hidden="true" />
+								</button>
 							</div>
 						</section>
 
@@ -326,8 +386,12 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 										{filterSortName}
 									</Button>
 									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler}>
-										<MenuItem onClick={sortingHandler} id="newest">Newest</MenuItem>
-										<MenuItem onClick={sortingHandler} id="oldest">Oldest</MenuItem>
+										<MenuItem onClick={sortingHandler} id="newest">
+											Newest
+										</MenuItem>
+										<MenuItem onClick={sortingHandler} id="oldest">
+											Oldest
+										</MenuItem>
 									</Menu>
 								</div>
 							</div>
@@ -348,7 +412,9 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 									<ErrorOutlineRoundedIcon />
 									<h3>We couldn’t load scholarships</h3>
 									<p>Please check your connection and try again.</p>
-									<button type="button" onClick={() => getPropertiesRefetch({ input: searchFilter })}>Try again</button>
+									<button type="button" onClick={() => getPropertiesRefetch({ input: searchFilter })}>
+										Try again
+									</button>
 								</div>
 							) : properties.length === 0 ? (
 								<div className="results-state">
@@ -377,27 +443,38 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 										shape="rounded"
 										color="primary"
 									/>
-									<span>Page {currentPage} of {Math.max(1, Math.ceil(total / searchFilter.limit))}</span>
+									<span>
+										Page {currentPage} of {Math.max(1, Math.ceil(total / searchFilter.limit))}
+									</span>
 								</div>
 							)}
 						</section>
 
-						<section className="supporting-grid" aria-label="Scholarship guidance">
-							{supportingStories.map((story) => (
-								<article className="supporting-card" key={story.title}>
-									<img src={story.image} alt="" loading="lazy" />
-									<div>
-										<h2>{story.title}</h2>
-										<p>{story.copy}</p>
-										<Link href={story.href}>{story.linkLabel} <ArrowForwardRoundedIcon aria-hidden="true" /></Link>
-									</div>
-								</article>
-							))}
+						<section className="guidance-section" aria-labelledby="guidance-title">
+							<div className="section-heading">
+								<h2 id="guidance-title">Guidance &amp; Resources</h2>
+							</div>
+							<div className="supporting-grid">
+								{supportingStories.map(({ title, copy, icon: Icon, href, linkLabel }, index) => (
+									<article className={`supporting-card resource-${index + 1}`} key={title}>
+										<span className="resource-icon">
+											<Icon aria-hidden="true" />
+										</span>
+										<div>
+											<h3>{title}</h3>
+											<p>{copy}</p>
+											<Link href={href}>
+												{linkLabel} <ArrowForwardRoundedIcon aria-hidden="true" />
+											</Link>
+										</div>
+									</article>
+								))}
+							</div>
 						</section>
 					</div>
 				</div>
 
-				<section className="scholarship-shell university-partners" aria-labelledby="partner-title">
+				<section className="university-partners" aria-labelledby="partner-title">
 					<div className="partner-heading">
 						<h2 id="partner-title">Trusted by Universities, Colleges, and Schools Worldwide</h2>
 						<p>Explore opportunities from leading institutions across the globe.</p>
@@ -412,11 +489,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 								>
 									{universityPartners.map((partner) => (
 										<div className="partner-logo" key={`${duplicate ? 'duplicate-' : ''}${partner.file}`}>
-											<img
-												src={`/img/univers/${partner.file}`}
-												alt={duplicate ? '' : partner.name}
-												loading="lazy"
-											/>
+											<img src={`/img/univers/${partner.file}`} alt={duplicate ? '' : partner.name} loading="lazy" />
 											<span>{partner.name}</span>
 										</div>
 									))}
@@ -434,7 +507,8 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 				anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
 			>
 				<Alert severity="info" onClose={() => setDestinationNoticeOpen(false)}>
-					Scholarships for this destination will become available after the international scholarship database is released.
+					{destinationNoticeCountry && <strong>{destinationNoticeCountry}: </strong>}
+					{countryFilterMessage}
 				</Alert>
 			</Snackbar>
 		</main>

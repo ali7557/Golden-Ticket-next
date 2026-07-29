@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Checkbox } from '@mui/material';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import React from 'react';
+import { Tooltip } from '@mui/material';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
@@ -9,26 +8,23 @@ import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
-import { PropertyLocation } from '../../enums/property.enum';
 import { PropertiesInquiry } from '../../types/property/property.input';
 
 interface ScholarshipFilterProps {
-	searchFilter: PropertiesInquiry;
 	initialInput: PropertiesInquiry;
 	onFilterChange: (nextFilter: PropertiesInquiry) => Promise<void>;
+	destinations: ScholarshipDestination[];
+	onExploreCountry: (country: string) => void;
 }
 
-const destinationLabels: Record<PropertyLocation, string> = {
-	[PropertyLocation.SEOUL]: 'Seoul',
-	[PropertyLocation.BUSAN]: 'Busan',
-	[PropertyLocation.INCHEON]: 'Incheon',
-	[PropertyLocation.DAEGU]: 'Daegu',
-	[PropertyLocation.GYEONGJU]: 'Gyeongju',
-	[PropertyLocation.GWANGJU]: 'Gwangju',
-	[PropertyLocation.CHONJU]: 'Jeonju',
-	[PropertyLocation.DAEJON]: 'Daejeon',
-	[PropertyLocation.JEJU]: 'Jeju',
-};
+export interface ScholarshipDestination {
+	country: string;
+	flag: string;
+	image?: string;
+	placeholder?: boolean;
+}
+
+const unavailableFilterMessage = 'This filter will be available after scholarship metadata is added.';
 
 const futureFilters = [
 	{ label: 'Funding Coverage', icon: AccountBalanceWalletOutlinedIcon },
@@ -40,83 +36,76 @@ const futureFilters = [
 	{ label: 'Benefits', icon: CardGiftcardOutlinedIcon },
 ];
 
-const ScholarshipFilter = ({ searchFilter, initialInput, onFilterChange }: ScholarshipFilterProps) => {
-	const [destinationSearch, setDestinationSearch] = useState('');
-	const visibleDestinations = useMemo(
-		() =>
-			Object.values(PropertyLocation).filter((location) =>
-				destinationLabels[location].toLowerCase().includes(destinationSearch.trim().toLowerCase()),
-			),
-		[destinationSearch],
-	);
-
-	const toggleDestination = async (location: PropertyLocation, checked: boolean) => {
-		const currentLocations = searchFilter.search?.locationList || [];
-		const locationList = checked
-			? Array.from(new Set([...currentLocations, location]))
-			: currentLocations.filter((item) => item !== location);
-		const nextSearch = { ...searchFilter.search };
-		if (locationList.length) nextSearch.locationList = locationList;
-		else delete nextSearch.locationList;
-		await onFilterChange({ ...searchFilter, page: 1, search: nextSearch });
-	};
-
+const ScholarshipFilter = ({
+	initialInput,
+	onFilterChange,
+	destinations,
+	onExploreCountry,
+}: ScholarshipFilterProps) => {
 	const resetFilters = async () => {
-		setDestinationSearch('');
 		await onFilterChange({ ...initialInput, search: { ...initialInput.search } });
 	};
 
 	return (
-		<aside className="scholarship-filter" aria-label="Scholarship filters">
+		<aside id="scholarship-filter-panel" className="scholarship-filter" aria-label="Scholarship filters" tabIndex={-1}>
 			<div className="filter-heading">
 				<h2>Filter Scholarships</h2>
 				<button type="button" className="reset-filter" onClick={resetFilters}>
-					Clear all
+					Reset all
 				</button>
 			</div>
 
 			<section className="filter-section" aria-labelledby="destination-filter-title">
 				<div className="filter-section-title">
 					<PublicRoundedIcon aria-hidden="true" />
-					<h3 id="destination-filter-title">Study Destination</h3>
+					<span>
+						<h3 id="destination-filter-title">Study Destination</h3>
+						<small>Explore popular scholarship destinations</small>
+					</span>
 				</div>
-				<p className="availability-note">Available now · South Korea</p>
-				<label className="destination-search">
-					<span className="sr-only">Search available destinations</span>
-					<SearchRoundedIcon aria-hidden="true" />
-					<input
-						value={destinationSearch}
-						onChange={(event) => setDestinationSearch(event.target.value)}
-						placeholder="Search available cities"
-					/>
-				</label>
-				<div className="destination-options">
-					{visibleDestinations.map((location) => (
-						<label className="destination-option" key={location}>
-							<span className="destination-copy">
-								<span className="fi fi-kr" aria-hidden="true" />
-								<span>{destinationLabels[location]}</span>
-							</span>
-							<Checkbox
-								checked={Boolean(searchFilter.search?.locationList?.includes(location))}
-								onChange={(event) => toggleDestination(location, event.target.checked)}
-								inputProps={{ 'aria-label': `Filter by ${destinationLabels[location]}` }}
-							/>
-						</label>
-					))}
-					{visibleDestinations.length === 0 && <p className="no-destination-match">No available city matches.</p>}
+				<p className="country-exploration-note">
+					Browse destinations. Country filtering will be available after scholarship metadata is added.
+				</p>
+				<div className="international-destinations" aria-label="Explore scholarship destinations">
+					<div className="international-country-list">
+						{destinations.map(({ country, flag }) => (
+							<Tooltip
+								title="Country filtering will be available after scholarship metadata is added."
+								placement="right"
+								arrow
+								key={country}
+							>
+								<button
+									type="button"
+									className="international-country-row"
+									onClick={() => onExploreCountry(country)}
+									aria-label={`Explore ${country}. Country filtering is not available yet.`}
+								>
+									<span className="country-identity">
+										<span className={`fi fi-${flag}`} aria-hidden="true" />
+										<strong>{country}</strong>
+									</span>
+									<small>Explore</small>
+								</button>
+							</Tooltip>
+						))}
+					</div>
 				</div>
 			</section>
 
 			<div className="future-filter-group" aria-label="Future scholarship filters">
 				{futureFilters.map(({ label, icon: Icon }) => (
-					<button className="future-filter" type="button" key={label} disabled>
-						<span>
-							<Icon aria-hidden="true" />
-							{label}
+					<Tooltip title={unavailableFilterMessage} placement="right" arrow key={label}>
+						<span className="future-filter-tooltip" tabIndex={0}>
+							<button className="future-filter" type="button" disabled>
+								<span>
+									<Icon aria-hidden="true" />
+									{label}
+								</span>
+								<small>Metadata unavailable</small>
+							</button>
 						</span>
-						<small>Coming soon</small>
-					</button>
+					</Tooltip>
 				))}
 			</div>
 		</aside>
