@@ -122,7 +122,7 @@ const withLayoutBasic = (Component: any) => {
 							<Top />
 						</Stack>
 
-						{router.pathname !== '/property' && (
+						{router.pathname !== '/property' && router.pathname !== '/agent' && (
 							<Stack
 								className={`header-basic ${authHeader && 'auth'}`}
 								style={{
@@ -142,7 +142,7 @@ const withLayoutBasic = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
-						 <Chat />
+						<Chat />
 
 						<Stack id={'footer'}>
 							<Footer />

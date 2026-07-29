@@ -19,9 +19,19 @@ $surface: #f6f7fa;
 
 		.logo-box {
 			flex: 0 0 208px;
+			min-width: 0;
 
-			.golden-ticket-logo-link .golden-ticket-logo {
+			.golden-ticket-logo-link {
 				width: 168px;
+				max-width: 100%;
+				overflow: visible;
+
+				.golden-ticket-logo {
+					width: 168px;
+					max-width: 100%;
+					object-fit: contain;
+					object-position: left center;
+				}
 			}
 		}
 
@@ -330,10 +340,28 @@ $surface: #f6f7fa;
 		align-items: center;
 		gap: 7px;
 
-		.fi {
-			width: 20px;
-			border-radius: 2px;
-			box-shadow: 0 0 0 1px rgba(26, 29, 43, 0.08);
+		.country-flag-badge {
+			width: 24px;
+			height: 18px;
+			padding: 2px;
+			display: inline-flex;
+			flex: 0 0 auto;
+			align-items: center;
+			justify-content: center;
+			border: 1px solid rgba(43, 37, 67, 0.09);
+			border-radius: 5px;
+			background: rgba(48, 42, 69, 0.06);
+			box-shadow: 0 2px 5px rgba(33, 27, 57, 0.07);
+
+			img {
+				width: auto;
+				max-width: 18px;
+				height: auto;
+				max-height: 12px;
+				display: block;
+				border: 0;
+				object-fit: contain;
+			}
 		}
 
 		> span:last-child {
@@ -549,7 +577,7 @@ $surface: #f6f7fa;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: 60% 46%;
+		object-position: right center;
 	}
 
 	.scholarship-hero::before {
@@ -607,7 +635,7 @@ $surface: #f6f7fa;
 		width: 490px;
 		height: 48px;
 		margin-top: 14px;
-		padding: 5px 5px 5px 13px;
+		padding: 4px 4px 4px 13px;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -637,7 +665,7 @@ $surface: #f6f7fa;
 		}
 
 		button {
-			height: 38px;
+			height: 40px;
 			padding: 0 21px;
 			border: 0;
 			border-radius: 7px;
@@ -803,58 +831,75 @@ $surface: #f6f7fa;
 		height: 140px;
 		padding: 0;
 		overflow: hidden;
-		border: 0;
+		border: 1px solid rgba(255, 255, 255, 0.3);
 		border-radius: 11px;
 		background: #171d2b;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 5px 14px rgba(23, 24, 42, 0.08);
 		text-align: left;
 		cursor: pointer;
 		scroll-snap-align: start;
+		isolation: isolate;
+		transition:
+			border-color 260ms ease,
+			box-shadow 260ms ease,
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 
 		> img {
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
-			transition: transform 220ms ease;
+			object-position: var(--destination-image-position, center);
+			transition:
+				transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+				filter 320ms ease;
 		}
 
 		&::after {
 			position: absolute;
-			inset: 35% 0 0;
-			background: linear-gradient(transparent, rgba(5, 8, 17, 0.88));
+			z-index: 1;
+			inset: 22% 0 0;
+			background: linear-gradient(
+				180deg,
+				transparent 0%,
+				rgba(8, 10, 22, 0.16) 25%,
+				rgba(7, 9, 20, 0.9) 100%
+			);
 			content: '';
+			pointer-events: none;
 		}
 
-		&:hover > img {
-			transform: scale(1.04);
-		}
-	}
+		&:hover,
+		&:focus-visible {
+			border-color: rgba(211, 198, 255, 0.8);
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, 0.24),
+				0 14px 30px rgba(38, 25, 82, 0.2);
+			outline: none;
+			transform: translateY(-2px);
 
-	.destination-image-placeholder {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 5px;
-		background: radial-gradient(circle at 72% 25%, rgba(151, 126, 244, 0.5), transparent 34%),
-			linear-gradient(145deg, #27304a 0%, #3d3568 48%, #171d2d 100%);
-		color: rgba(255, 255, 255, 0.78);
+			> img {
+				filter: saturate(1.06) contrast(1.02);
+				transform: scale(1.06);
+			}
 
-		svg {
-			font-size: 27px;
-		}
+			.destination-overlay .country-flag-badge {
+				border-color: rgba(255, 255, 255, 0.22);
+				box-shadow: 0 4px 10px rgba(4, 7, 18, 0.28);
+				transform: translateY(-2px) scale(1.02);
+			}
 
-		small {
-			font-size: 7px;
-			letter-spacing: 0.02em;
+			.coming-soon-badge {
+				background: #fff;
+				box-shadow: 0 5px 12px rgba(5, 8, 17, 0.24);
+				transform: translateY(-2px);
+			}
 		}
 	}
 
 	.destination-overlay {
 		position: absolute;
 		z-index: 2;
-		right: 9px;
+		right: 40px;
 		bottom: 10px;
 		left: 10px;
 		display: flex;
@@ -862,14 +907,41 @@ $surface: #f6f7fa;
 		gap: 7px;
 		color: #fff;
 
-		.fi {
-			width: 27px;
-			border-radius: 2px;
-			box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+		.country-flag-badge {
+			width: 26px;
+			height: 20px;
+			padding: 2px;
+			display: inline-flex;
+			flex: 0 0 auto;
+			align-items: center;
+			justify-content: center;
+			border: 1px solid rgba(255, 255, 255, 0.16);
+			border-radius: 6px;
+			background: rgba(11, 13, 27, 0.52);
+			box-shadow: 0 3px 8px rgba(4, 7, 18, 0.2);
+			backdrop-filter: blur(4px);
+			transition:
+				border-color 260ms ease,
+				box-shadow 260ms ease,
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+
+			img {
+				width: auto;
+				max-width: 20px;
+				height: auto;
+				max-height: 14px;
+				display: block;
+				border: 0;
+				object-fit: contain;
+			}
 		}
 
 		strong {
+			min-width: 0;
+			overflow: hidden;
 			font-size: 10px;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 	}
 
@@ -884,6 +956,10 @@ $surface: #f6f7fa;
 		color: #42316e;
 		font-size: 6px;
 		font-weight: 800;
+		transition:
+			background-color 240ms ease,
+			box-shadow 240ms ease,
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.destination-row-next {
@@ -1283,7 +1359,7 @@ $surface: #f6f7fa;
 		}
 
 		.hero-background {
-			object-position: 66% center;
+			object-position: 82% center;
 		}
 
 		.scholarship-grid {
@@ -1371,7 +1447,7 @@ $surface: #f6f7fa;
 		}
 
 		.hero-background {
-			object-position: 70% center;
+			object-position: 76% center;
 		}
 
 		.hero-search {
@@ -1404,6 +1480,10 @@ $surface: #f6f7fa;
 			height: 430px;
 		}
 
+		.hero-background {
+			object-position: 70% center;
+		}
+
 		.scholarship-hero::before {
 			background: linear-gradient(
 				90deg,
@@ -1426,7 +1506,11 @@ $surface: #f6f7fa;
 		}
 
 		.hero-search {
-			height: 47px;
+			height: 48px;
+
+			button {
+				height: 40px;
+			}
 		}
 
 		.quick-suggestions {
@@ -1489,6 +1573,24 @@ $surface: #f6f7fa;
 
 @media (prefers-reduced-motion: reduce) {
 	#property-list-page {
+		.destination-card,
+		.destination-card > img,
+		.destination-overlay .country-flag-badge,
+		.coming-soon-badge {
+			transition: none;
+		}
+
+		.destination-card:hover,
+		.destination-card:focus-visible {
+			transform: none;
+
+			> img,
+			.destination-overlay .country-flag-badge,
+			.coming-soon-badge {
+				transform: none;
+			}
+		}
+
 		.partner-track {
 			width: 100%;
 			overflow-x: auto;

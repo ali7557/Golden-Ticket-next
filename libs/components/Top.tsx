@@ -169,11 +169,7 @@ const Top = () => {
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
 	const isScholarshipsPage = router.pathname === '/property';
-	const logoVariant: GoldenTicketLogoProps['variant'] = isScholarshipsPage
-		? 'dark'
-		: device === 'mobile' || compactNavigation || router.pathname === '/'
-		? 'light'
-		: 'dark';
+	const logoVariant: GoldenTicketLogoProps['variant'] = 'light';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
 	const navigationItems = [
 		{ href: '/', pathname: '/', label: 'Home' },

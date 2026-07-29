@@ -1,6 +1,6 @@
 import React, { ChangeEvent, FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { NextPage } from 'next';
-import { Alert, Button, Menu, MenuItem, Pagination, Snackbar, Tooltip, useMediaQuery } from '@mui/material';
+import { Alert, AlertTitle, Button, Menu, MenuItem, Pagination, Snackbar, Tooltip, useMediaQuery } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import KeyboardArrowRightRoundedIcon from '@mui/icons-material/KeyboardArrowRightRounded';
@@ -37,7 +37,8 @@ export const getStaticProps = async ({ locale }: any) => ({
 
 const quickSuggestions = ['Fully Funded', 'Bachelor', 'Master', 'PhD', 'No IELTS'];
 const unavailableMetadataMessage = 'This filter will be available after scholarship metadata is added.';
-const countryFilterMessage = 'Country filtering will be available after scholarship metadata is added.';
+const countryFilterMessage =
+	'Scholarship data for this destination will be available soon. You can continue browsing scholarships using search.';
 
 const marketingStats = [
 	{ value: '15,000+', label: 'Scholarships', icon: StarBorderRoundedIcon },
@@ -47,18 +48,66 @@ const marketingStats = [
 ];
 
 const destinations: ScholarshipDestination[] = [
-	{ country: 'United States', image: '/img/location/usa.png', flag: 'us' },
-	{ country: 'Canada', flag: 'ca', placeholder: true },
-	{ country: 'United Kingdom', image: '/img/location/england.jpg', flag: 'gb' },
-	{ country: 'Australia', image: '/img/location/australia.jpg', flag: 'au' },
-	{ country: 'Germany', flag: 'de', placeholder: true },
-	{ country: 'Japan', image: '/img/location/japan.jpg', flag: 'jp' },
-	{ country: 'France', image: '/img/location/france.jpg', flag: 'fr' },
-	{ country: 'Uzbekistan', image: '/img/location/uzbekistan.jpg', flag: 'uz' },
-	{ country: 'China', image: '/img/location/china.jpg', flag: 'cn' },
-	{ country: 'India', image: '/img/location/india.jpg', flag: 'in' },
-	{ country: 'Egypt', image: '/img/location/egypt.jpg', flag: 'eg' },
-	{ country: 'Türkiye', image: '/img/location/turkey.jpg', flag: 'tr' },
+	{
+		country: 'United States',
+		image: '/img/location/usa.png',
+		imagePosition: 'center 48%',
+		flagImage: '/img/countries/usa.jpg',
+	},
+	{
+		country: 'United Kingdom',
+		image: '/img/location/england.jpg',
+		imagePosition: 'center 46%',
+		flagImage: '/img/countries/uk.jpg',
+	},
+	{
+		country: 'Australia',
+		image: '/img/location/australia.jpg',
+		imagePosition: 'center 58%',
+		flagImage: '/img/countries/australia.jpg',
+	},
+	{
+		country: 'Japan',
+		image: '/img/location/japan.jpg',
+		imagePosition: 'center 55%',
+		flagImage: '/img/countries/japan.jpg',
+	},
+	{
+		country: 'France',
+		image: '/img/location/france.jpg',
+		imagePosition: 'center 52%',
+		flagImage: '/img/countries/france.jpg',
+	},
+	{
+		country: 'Uzbekistan',
+		image: '/img/location/uzbekistan.jpg',
+		imagePosition: 'center 52%',
+		flagImage: '/img/countries/uzbek.jpg',
+	},
+	{
+		country: 'China',
+		image: '/img/location/china.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/chine.jpg',
+	},
+	{
+		country: 'India',
+		image: '/img/location/india.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/india.jpg',
+	},
+	{
+		country: 'Egypt',
+		image: '/img/location/egypt.jpg',
+		imagePosition: 'center 54%',
+		flagImage: '/img/countries/egypt.jpg',
+	},
+	{
+		country: 'Türkiye',
+		image: '/img/location/turkey.jpg',
+		imagePosition: 'center 54%',
+		flagImage: '/img/countries/turkey.jpg',
+	},
 ];
 
 const supportingStories = [
@@ -134,7 +183,6 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	const [heroSearch, setHeroSearch] = useState(searchFilter.search?.text || '');
 	const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 	const [destinationNoticeOpen, setDestinationNoticeOpen] = useState(false);
-	const [destinationNoticeCountry, setDestinationNoticeCountry] = useState('');
 	const destinationRowRef = useRef<HTMLDivElement | null>(null);
 	const filterDisclosureRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -229,8 +277,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		destinationRowRef.current?.scrollBy({ left: 398, behavior: 'smooth' });
 	};
 
-	const handleExploreCountry = (country: string) => {
-		setDestinationNoticeCountry(country);
+	const handleExploreCountry = (_country: string) => {
 		setDestinationNoticeOpen(true);
 	};
 
@@ -271,7 +318,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 
 					<div className="scholarship-main-column">
 						<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
-							<img className="hero-background" src="/img/hero/image2.jpg" alt="" />
+							<img className="hero-background" src="/img/hero/scholarship.jpg" alt="" />
 							<div className="hero-content">
 								<div className="hero-copy">
 									<h1 id="scholarship-page-title">
@@ -340,18 +387,22 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 											className="destination-card"
 											key={destination.country}
 											onClick={() => handleExploreCountry(destination.country)}
-											aria-label={`Explore ${destination.country}. Country filtering is not available yet.`}
+											aria-label={`Explore ${destination.country}`}
 										>
-											{destination.image ? (
-												<img src={destination.image} alt="" loading="lazy" />
-											) : (
-												<span className="destination-image-placeholder" aria-hidden="true">
-													<PublicRoundedIcon />
-													<small>Landmark image coming soon</small>
-												</span>
-											)}
+											<img
+												src={destination.image}
+												alt=""
+												loading="lazy"
+												style={
+													{
+														'--destination-image-position': destination.imagePosition,
+													} as React.CSSProperties
+												}
+											/>
 											<span className="destination-overlay">
-												<span className={`fi fi-${destination.flag}`} aria-hidden="true" />
+												<span className="country-flag-badge" aria-hidden="true">
+													<img src={destination.flagImage} alt="" />
+												</span>
 												<strong>{destination.country}</strong>
 											</span>
 											<span className="coming-soon-badge">Explore</span>
@@ -507,7 +558,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 				anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
 			>
 				<Alert severity="info" onClose={() => setDestinationNoticeOpen(false)}>
-					{destinationNoticeCountry && <strong>{destinationNoticeCountry}: </strong>}
+					<AlertTitle>Explore Destination</AlertTitle>
 					{countryFilterMessage}
 				</Alert>
 			</Snackbar>

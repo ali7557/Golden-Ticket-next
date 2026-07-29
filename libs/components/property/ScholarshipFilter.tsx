@@ -19,9 +19,9 @@ interface ScholarshipFilterProps {
 
 export interface ScholarshipDestination {
 	country: string;
-	flag: string;
-	image?: string;
-	placeholder?: boolean;
+	flagImage: string;
+	image: string;
+	imagePosition?: string;
 }
 
 const unavailableFilterMessage = 'This filter will be available after scholarship metadata is added.';
@@ -64,13 +64,13 @@ const ScholarshipFilter = ({
 					</span>
 				</div>
 				<p className="country-exploration-note">
-					Browse destinations. Country filtering will be available after scholarship metadata is added.
+					Choose a destination to preview upcoming scholarship coverage.
 				</p>
 				<div className="international-destinations" aria-label="Explore scholarship destinations">
 					<div className="international-country-list">
-						{destinations.map(({ country, flag }) => (
+						{destinations.map(({ country, flagImage }) => (
 							<Tooltip
-								title="Country filtering will be available after scholarship metadata is added."
+								title="Scholarship data for this destination will be available soon."
 								placement="right"
 								arrow
 								key={country}
@@ -79,10 +79,12 @@ const ScholarshipFilter = ({
 									type="button"
 									className="international-country-row"
 									onClick={() => onExploreCountry(country)}
-									aria-label={`Explore ${country}. Country filtering is not available yet.`}
+									aria-label={`Explore ${country}`}
 								>
 									<span className="country-identity">
-										<span className={`fi fi-${flag}`} aria-hidden="true" />
+										<span className="country-flag-badge" aria-hidden="true">
+											<img src={flagImage} alt="" />
+										</span>
 										<strong>{country}</strong>
 									</span>
 									<small>Explore</small>
