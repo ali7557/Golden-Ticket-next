@@ -11,39 +11,59 @@
 
 	.stories-hero-stage {
 		position: relative;
-		padding-bottom: 112px;
 	}
 
 	.stories-hero {
 		position: relative;
-		width: min(1300px, calc(100% - 32px));
-		min-height: 445px;
+		width: calc(100% - 32px);
+		height: 510px;
 		margin: 0 auto;
-		display: flex;
-		align-items: flex-end;
 		overflow: hidden;
-		border: 1px solid rgba(61, 48, 70, 0.1);
+		border: 1px solid rgba(52, 45, 38, 0.12);
 		border-radius: 20px;
-		background: #241a32 url('/img/banner/header2.svg') center 43% / cover no-repeat;
-		box-shadow: 0 10px 28px rgba(44, 33, 52, 0.07);
+		background: #27241f;
+		box-shadow: 0 8px 22px rgba(43, 35, 29, 0.065);
+
+		.stories-hero-visual {
+			position: absolute;
+			z-index: 0;
+			inset: 0;
+			overflow: hidden;
+			border-radius: inherit;
+			background: #e9e4db;
+
+			img {
+				width: 100%;
+				height: 100%;
+				display: block;
+				object-fit: cover;
+				object-position: center 43%;
+			}
+		}
 
 		.stories-hero-shade {
 			position: absolute;
-			inset: 0;
-			background: linear-gradient(
-					90deg,
-					rgba(14, 9, 23, 0.78) 0%,
-					rgba(19, 11, 31, 0.58) 27%,
-					rgba(19, 11, 31, 0.18) 47%,
-					transparent 64%
+			z-index: 1;
+			inset: 0 auto 0 0;
+			width: 68%;
+			background: radial-gradient(
+					ellipse at 0% 100%,
+					rgba(20, 17, 15, 0.58) 0%,
+					rgba(20, 17, 15, 0.36) 38%,
+					transparent 72%
 				),
-				linear-gradient(0deg, rgba(16, 10, 25, 0.22), transparent 35%);
+				linear-gradient(90deg, rgba(20, 17, 15, 0.54) 0%, rgba(20, 17, 15, 0.24) 58%, transparent 100%);
+			pointer-events: none;
 		}
 
 		.stories-hero-content {
-			z-index: 1;
-			width: 100%;
-			padding: 80px clamp(58px, 6vw, 84px) 146px;
+			position: absolute;
+			z-index: 2;
+			left: clamp(54px, 6vw, 88px);
+			bottom: 74px;
+			width: min(620px, calc(100% - 176px));
+			margin: 0;
+			padding: 0;
 			flex-direction: column;
 			align-items: flex-start;
 			box-sizing: border-box;
@@ -89,15 +109,194 @@
 		}
 	}
 
+	.scholarship-rail-section {
+		position: relative;
+		padding: 42px 0 132px;
+		border-bottom: 1px solid rgba(225, 216, 229, 0.7);
+		background: linear-gradient(180deg, #faf8f5 0%, #f5f0f7 100%);
+	}
+
+	.scholarship-rail-heading {
+		width: calc(100% - 32px);
+		margin-bottom: 22px;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 24px;
+		box-sizing: border-box;
+
+		h2 {
+			color: var(--stories-ink);
+			font-family: $font;
+			font-size: 25px;
+			font-weight: 730;
+			line-height: 1.2;
+			letter-spacing: -0.03em;
+		}
+
+		p {
+			margin-top: 7px;
+			color: var(--stories-muted);
+			font-size: 13px;
+			line-height: 1.5;
+		}
+	}
+
+	.scholarship-rail-controls {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+
+		.MuiIconButton-root {
+			width: 38px;
+			height: 38px;
+			border: 1px solid #e1d9e5;
+			background: rgba(255, 253, 249, 0.92);
+			color: var(--stories-purple);
+			box-shadow: 0 5px 14px rgba(55, 38, 69, 0.06);
+
+			&:hover {
+				border-color: #cdbbdb;
+				background: #fff;
+			}
+
+			&:focus-visible {
+				outline: 3px solid rgba(104, 66, 160, 0.26);
+				outline-offset: 2px;
+			}
+
+			&.Mui-disabled {
+				border-color: #ebe6ed;
+				background: rgba(250, 248, 246, 0.7);
+				color: #c5bdc9;
+				box-shadow: none;
+			}
+		}
+	}
+
+	.scholarship-rail {
+		width: calc(100% - 32px);
+		padding: 4px 2px 13px;
+		display: flex;
+		gap: 14px;
+		box-sizing: border-box;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scrollbar-width: thin;
+		scrollbar-color: #cbbdd5 transparent;
+		scroll-snap-type: x proximity;
+		opacity: 1;
+		transition: opacity 180ms ease;
+
+		&.is-resetting {
+			opacity: 0.35;
+			pointer-events: none;
+		}
+
+		&::-webkit-scrollbar {
+			height: 6px;
+		}
+
+		&::-webkit-scrollbar-thumb {
+			border-radius: 999px;
+			background: #cbbdd5;
+		}
+	}
+
+	.scholarship-card {
+		position: relative;
+		width: 146px;
+		min-width: 146px;
+		min-height: 104px;
+		padding: 10px 10px 12px;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 9px;
+		box-sizing: border-box;
+		scroll-snap-align: start;
+		border: 1px solid #e7e0e9;
+		border-radius: 16px;
+		background: rgba(255, 253, 249, 0.96);
+		box-shadow: 0 8px 20px rgba(55, 38, 69, 0.055);
+		color: #58505e;
+		cursor: pointer;
+		font-family: $font;
+		transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+
+		&:hover {
+			border-color: #ccb9da;
+			box-shadow: 0 13px 26px rgba(55, 38, 69, 0.11);
+			transform: translateY(-3px);
+		}
+
+		&:focus-visible {
+			outline: 3px solid rgba(104, 66, 160, 0.34);
+			outline-offset: 2px;
+		}
+
+		&.is-active {
+			border-color: rgba(104, 66, 160, 0.65);
+			background: #f4eef9;
+			box-shadow: 0 12px 27px rgba(79, 48, 111, 0.14);
+			color: var(--stories-purple-dark);
+
+			&::after {
+				content: '';
+				position: absolute;
+				right: 15px;
+				bottom: 7px;
+				left: 15px;
+				height: 3px;
+				border-radius: 999px;
+				background: var(--stories-purple);
+			}
+		}
+	}
+
+	.scholarship-logo-well {
+		height: 58px;
+		padding: 5px 8px;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		overflow: hidden;
+		border: 1px solid #eee8ef;
+		border-radius: 11px;
+		background: #f8f6f3;
+
+		img {
+			width: 100%;
+			height: 100%;
+			display: block;
+			object-fit: contain;
+		}
+	}
+
+	.scholarship-card-name {
+		min-height: 30px;
+		display: grid;
+		place-items: center;
+		font-size: 12px;
+		font-weight: 650;
+		line-height: 1.25;
+		text-align: center;
+	}
+
+	.story-spotlight-bridge {
+		position: relative;
+		height: 106px;
+	}
+
 	.story-spotlight-wrap {
 		position: absolute;
 		z-index: 3;
 		right: 0;
-		bottom: 112px;
+		top: 0;
 		left: 0;
 		width: min(1120px, calc(100% - 64px));
 		margin: 0 auto;
-		transform: translateY(50%);
+		transform: translateY(-50%);
 	}
 
 	.story-spotlight {
@@ -347,90 +546,11 @@
 		padding-top: 48px;
 		padding-bottom: 86px;
 		align-items: flex-start;
-		gap: 38px;
 		box-sizing: border-box;
-	}
-
-	.story-navigation {
-		position: sticky;
-		top: 108px;
-		width: 204px;
-		flex: 0 0 204px;
-		padding: 21px 12px 17px;
-		box-sizing: border-box;
-		border: 1px solid #eee8e2;
-		border-radius: 17px;
-		background: rgba(255, 253, 249, 0.8);
-		box-shadow: 0 7px 20px rgba(56, 39, 72, 0.025);
-
-		.navigation-eyebrow {
-			padding: 0 12px 18px;
-			color: #958b9d;
-			font-size: 11px;
-			font-weight: 700;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-		}
-
-		.scholarship-navigation {
-			display: flex;
-			flex-direction: column;
-			gap: 4px;
-
-			button {
-				position: relative;
-				min-height: 48px;
-				padding: 0 12px 0 22px;
-				border: 0;
-				border-radius: 10px;
-				background: transparent;
-				color: #69636e;
-				cursor: pointer;
-				font-family: $font;
-				font-size: 14px;
-				font-weight: 560;
-				line-height: 48px;
-				text-align: left;
-				white-space: nowrap;
-				transition: color 180ms ease, background 180ms ease;
-
-				&::before {
-					content: '';
-					position: absolute;
-					left: 8px;
-					top: 50%;
-					width: 2px;
-					height: 20px;
-					border-radius: 4px;
-					background: transparent;
-					transform: translateY(-50%);
-				}
-
-				&:hover {
-					color: var(--stories-purple-dark);
-					background: rgba(247, 242, 251, 0.72);
-				}
-
-				&:focus-visible {
-					outline: 3px solid rgba(104, 66, 160, 0.24);
-					outline-offset: 2px;
-				}
-
-				&.is-active {
-					color: var(--stories-purple-dark);
-					background: rgba(241, 233, 248, 0.68);
-					font-weight: 720;
-
-					&::before {
-						background: var(--stories-purple);
-					}
-				}
-			}
-		}
 	}
 
 	.stories-content {
-		width: calc(100% - 242px);
+		width: 100%;
 		min-width: 0;
 	}
 
@@ -828,7 +948,32 @@
 }
 
 #pc-wrap #community-list-page {
-	padding-top: 96px;
+	padding-top: 98px;
+}
+
+@media (max-width: 1279px) {
+	#pc-wrap #community-list-page {
+		padding-top: 14px;
+	}
+}
+
+@media (max-width: 1100px) {
+	#community-list-page {
+		.stories-hero {
+			height: 485px;
+			border-radius: 18px;
+
+			.stories-hero-visual img {
+				object-position: center 48%;
+			}
+
+			.stories-hero-content {
+				left: 58px;
+				bottom: 70px;
+				width: min(630px, calc(100% - 116px));
+			}
+		}
+	}
 }
 
 @media (max-width: 1180px) {
@@ -837,104 +982,41 @@
 			width: calc(100% - 64px);
 		}
 
-		.stories-container {
-			gap: 30px;
-		}
-
-		.story-navigation {
-			width: 194px;
-			flex-basis: 194px;
-		}
-
-		.stories-content {
-			width: calc(100% - 224px);
-		}
-
 		.stories-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 }
 
+@media (max-width: 900px) {
+	#community-list-page {
+		.stories-hero,
+		.scholarship-rail-heading,
+		.scholarship-rail {
+			width: calc(100% - 28px);
+		}
+	}
+}
+
 @media (max-width: 860px) {
 	#pc-wrap #community-list-page {
-		.stories-hero {
-			min-height: 400px;
-			background-position: center;
+		.scholarship-rail-section {
+			padding-top: 34px;
+			padding-bottom: 132px;
 		}
 
-		.stories-hero .stories-hero-content {
-			padding-right: 44px;
-			padding-bottom: 52px;
-			padding-left: 44px;
-		}
-
-		.stories-container {
-			flex-direction: column;
-			gap: 38px;
-		}
-
-		.story-navigation {
-			position: static;
-			width: 100%;
-			flex-basis: auto;
-			padding: 15px;
-
-			.scholarship-navigation {
-				flex-direction: row;
-				gap: 7px;
-				overflow-x: auto;
-				scrollbar-width: thin;
-
-				button {
-					min-width: max-content;
-					padding: 0 14px;
-					min-height: 44px;
-					line-height: 44px;
-
-					&::before {
-						display: none;
-					}
-				}
-			}
-		}
-
-		.stories-content {
-			width: 100%;
+		.story-spotlight-wrap {
+			width: calc(100% - 48px);
 		}
 	}
 }
 
 #mobile-wrap #community-list-page {
-	padding-top: 12px;
-
-	.stories-hero-stage {
-		padding-bottom: 156px;
-	}
+	padding-top: 10px;
 
 	.stories-hero {
 		width: calc(100% - 28px);
-		min-height: 370px;
 		margin-top: 0;
-		align-items: flex-end;
-		border-radius: 16px;
-		background-position: 58% center;
-
-		.stories-hero-shade {
-			background: linear-gradient(
-				90deg,
-				rgba(14, 9, 23, 0.78) 0%,
-				rgba(19, 11, 31, 0.53) 48%,
-				rgba(19, 11, 31, 0.12) 82%,
-				transparent 100%
-			);
-		}
-
-		.stories-hero-content {
-			width: 100%;
-			padding: 42px 24px 126px;
-			box-sizing: border-box;
-		}
 
 		.stories-breadcrumb {
 			margin-bottom: 16px;
@@ -957,8 +1039,63 @@
 		}
 	}
 
+	.scholarship-rail-section {
+		padding: 30px 0 164px;
+	}
+
+	.scholarship-rail-heading {
+		width: calc(100% - 28px);
+		margin-bottom: 18px;
+		align-items: flex-start;
+
+		h2 {
+			font-size: 22px;
+		}
+
+		p {
+			max-width: 260px;
+			font-size: 12px;
+		}
+	}
+
+	.scholarship-rail-controls {
+		gap: 5px;
+
+		.MuiIconButton-root {
+			width: 34px;
+			height: 34px;
+		}
+	}
+
+	.scholarship-rail {
+		width: calc(100% - 28px);
+		padding: 3px 2px 12px;
+		gap: 10px;
+		scroll-padding-left: 2px;
+	}
+
+	.scholarship-card {
+		width: 120px;
+		min-width: 120px;
+		min-height: 96px;
+		padding: 8px 8px 10px;
+		border-radius: 15px;
+	}
+
+	.scholarship-logo-well {
+		height: 52px;
+	}
+
+	.scholarship-card-name {
+		min-height: 28px;
+		font-size: 11px;
+	}
+
+	.story-spotlight-bridge {
+		height: 146px;
+	}
+
 	.story-spotlight-wrap {
-		bottom: 156px;
 		width: calc(100% - 40px);
 	}
 
@@ -1005,45 +1142,9 @@
 
 	.stories-container {
 		width: 100%;
-		padding: 38px 16px 64px;
+		padding: 34px 16px 64px;
 		flex-direction: column;
-		gap: 32px;
 		box-sizing: border-box;
-	}
-
-	.story-navigation {
-		position: static;
-		width: 100%;
-		flex: none;
-		padding: 14px 11px 11px;
-		border-radius: 16px;
-
-		.navigation-eyebrow {
-			padding-left: 8px;
-		}
-
-		.scholarship-navigation {
-			width: 100%;
-			flex-direction: row;
-			gap: 7px;
-			overflow-x: auto;
-			scrollbar-width: thin;
-
-			button {
-				min-width: max-content;
-				min-height: 42px;
-				padding: 0 14px;
-				line-height: 42px;
-
-				&::before {
-					display: none;
-				}
-			}
-		}
-	}
-
-	.stories-content {
-		width: 100%;
 	}
 
 	.stories-heading {
@@ -1087,6 +1188,39 @@
 	}
 }
 
+@media (max-width: 640px) {
+	#mobile-wrap #community-list-page {
+		.stories-hero {
+			height: 520px;
+			border-radius: 16px;
+
+			.stories-hero-visual img {
+				object-position: center 58%;
+			}
+
+			.stories-hero-shade {
+				width: 82%;
+			}
+
+			.stories-hero-content {
+				left: 22px;
+				bottom: 66px;
+				width: calc(100% - 44px);
+			}
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#community-list-page {
+		.stories-hero,
+		.scholarship-rail-heading,
+		.scholarship-rail {
+			width: calc(100% - 20px);
+		}
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	#community-list-page {
 		.write-story-button.MuiButton-root,
@@ -1098,7 +1232,9 @@
 
 		.story-spotlight,
 		.story-spotlight .spotlight-image img,
-		.story-spotlight .spotlight-heading-row > svg {
+		.story-spotlight .spotlight-heading-row > svg,
+		.scholarship-rail,
+		.scholarship-card {
 			transition: none;
 		}
 
@@ -1114,7 +1250,8 @@
 
 		.story-spotlight:hover,
 		.story-spotlight:hover .spotlight-image img,
-		.story-spotlight:hover .spotlight-heading-row > svg {
+		.story-spotlight:hover .spotlight-heading-row > svg,
+		.scholarship-card:hover {
 			transform: none;
 		}
 

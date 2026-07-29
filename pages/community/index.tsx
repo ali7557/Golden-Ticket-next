@@ -1,8 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { Button, MenuItem, Pagination, Select, SelectChangeEvent, Skeleton, Stack, Typography } from '@mui/material';
+import {
+	Button,
+	IconButton,
+	MenuItem,
+	Pagination,
+	Select,
+	SelectChangeEvent,
+	Skeleton,
+	Stack,
+	Typography,
+} from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import CommunityCard from '../../libs/components/common/CommunityCard';
@@ -34,83 +46,352 @@ const communityTopics: Record<BoardArticleCategory, string> = {
 	[BoardArticleCategory.HUMOR]: 'Humor',
 };
 
-// Frontend-only scholarship navigation. Connect to backend scholarship metadata/filtering in a later phase.
+// Frontend-only scholarship programme navigation. Connect selection to backend scholarship metadata and filtering in a later phase.
 const scholarshipCategories = [
 	{
 		id: 'all',
 		label: 'All Stories',
+		imagePath: '/img/logo/golden-ticket-symbol.svg',
+		imageAlt: '',
 		title: 'All Stories',
 		description: 'Real experiences from government scholarship recipients around the world.',
 	},
 	{
 		id: 'gks',
 		label: 'GKS',
+		imagePath: '/img/schoolarship/gks.jpg',
+		imageAlt: 'GKS logo',
 		title: 'GKS Stories',
 		description: 'Journeys from students who studied in South Korea through the Global Korea Scholarship.',
 	},
 	{
 		id: 'mext',
 		label: 'MEXT',
+		imagePath: '/img/schoolarship/mext.png',
+		imageAlt: 'MEXT logo',
 		title: 'MEXT Stories',
 		description: 'Experiences from students who studied in Japan through the MEXT Scholarship.',
 	},
 	{
 		id: 'erasmus',
 		label: 'Erasmus+',
+		imagePath: '/img/schoolarship/erasmus.jpg',
+		imageAlt: 'Erasmus+ logo',
 		title: 'Erasmus+ Stories',
 		description: 'Student journeys across Europe through Erasmus+.',
 	},
 	{
 		id: 'chevening',
 		label: 'Chevening',
+		imagePath: '/img/schoolarship/chevening.jpg',
+		imageAlt: 'Chevening logo',
 		title: 'Chevening Stories',
 		description: 'Experiences from scholars who studied in the United Kingdom through Chevening.',
 	},
 	{
 		id: 'fulbright',
 		label: 'Fulbright',
+		imagePath: '/img/schoolarship/fulbright.jpg',
+		imageAlt: 'Fulbright logo',
 		title: 'Fulbright Stories',
 		description: 'Stories from students and scholars supported by Fulbright.',
 	},
 	{
 		id: 'daad',
 		label: 'DAAD',
+		imagePath: '/img/schoolarship/daad.jpg',
+		imageAlt: 'DAAD logo',
 		title: 'DAAD Stories',
 		description: 'Experiences from students who studied in Germany through DAAD programmes.',
 	},
 	{
 		id: 'stipendium-hungaricum',
 		label: 'Stipendium Hungaricum',
+		imagePath: '/img/schoolarship/hungary.jpg',
+		imageAlt: 'Stipendium Hungaricum logo',
 		title: 'Stipendium Hungaricum Stories',
 		description: 'Journeys from students who studied in Hungary.',
 	},
 	{
 		id: 'turkiye-scholarships',
 		label: 'Türkiye Scholarships',
+		imagePath: '/img/schoolarship/turkiye.jpg',
+		imageAlt: 'Türkiye Scholarships logo',
 		title: 'Türkiye Scholarships Stories',
 		description: 'Experiences from recipients who studied in Türkiye.',
 	},
 	{
 		id: 'csc-scholarship',
 		label: 'CSC Scholarship',
+		imagePath: '/img/schoolarship/china scholarshi[p.jpg',
+		imageAlt: 'CSC Scholarship logo',
 		title: 'CSC Scholarship Stories',
 		description: 'Journeys from students who studied in China through the Chinese Government Scholarship.',
 	},
 	{
+		id: 'australia-awards',
+		label: 'Australia Awards',
+		imagePath: '/img/schoolarship/australia.jpg',
+		imageAlt: 'Australia Awards logo',
+		title: 'Australia Awards Stories',
+		description: 'Experiences from students supported by Australia Awards Scholarships.',
+	},
+	{
 		id: 'other-scholarships',
 		label: 'Other Scholarships',
+		imagePath: '/img/logo/golden-ticket-symbol.svg',
+		imageAlt: '',
 		title: 'Other Scholarship Stories',
 		description: 'Experiences from recipients of other government-funded scholarship programmes.',
 	},
 ] as const;
 
+type ScholarshipId = typeof scholarshipCategories[number]['id'];
+
+interface ScholarshipRailProps {
+	selectedScholarship: ScholarshipId;
+	onSelect: (scholarship: ScholarshipId) => void;
+}
+
+const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps) => {
+	const railRef = useRef<HTMLDivElement>(null);
+	const frameRef = useRef<number>();
+	const lastFrameRef = useRef<number>();
+	const pauseUntilRef = useRef(0);
+	const hoveredRef = useRef(false);
+	const focusedRef = useRef(false);
+	const pointerActiveRef = useRef(false);
+	const resettingRef = useRef(false);
+	const resetTimersRef = useRef<number[]>([]);
+	const [canAutoplay, setCanAutoplay] = useState(false);
+	const [hasOverflow, setHasOverflow] = useState(false);
+	const [isAtStart, setIsAtStart] = useState(true);
+	const [isAtEnd, setIsAtEnd] = useState(false);
+	const [isResetting, setIsResetting] = useState(false);
+
+	const updateRailState = useCallback(() => {
+		const rail = railRef.current;
+		if (!rail) return;
+
+		const maxScroll = Math.max(rail.scrollWidth - rail.clientWidth, 0);
+		setHasOverflow(maxScroll > 2);
+		setIsAtStart(rail.scrollLeft <= 2);
+		setIsAtEnd(maxScroll <= 2 || rail.scrollLeft >= maxScroll - 2);
+	}, []);
+
+	const cancelReset = useCallback(() => {
+		resetTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+		resetTimersRef.current = [];
+		resettingRef.current = false;
+		setIsResetting(false);
+	}, []);
+
+	const pauseAutoplay = useCallback(
+		(duration = 2000) => {
+			pauseUntilRef.current = Math.max(pauseUntilRef.current, performance.now() + duration);
+			lastFrameRef.current = undefined;
+			cancelReset();
+		},
+		[cancelReset],
+	);
+
+	useEffect(() => {
+		const desktopQuery = window.matchMedia('(min-width: 861px) and (hover: hover) and (pointer: fine)');
+		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const updateAutoplayEligibility = () => setCanAutoplay(desktopQuery.matches && !reducedMotionQuery.matches);
+
+		updateAutoplayEligibility();
+		desktopQuery.addEventListener('change', updateAutoplayEligibility);
+		reducedMotionQuery.addEventListener('change', updateAutoplayEligibility);
+
+		return () => {
+			desktopQuery.removeEventListener('change', updateAutoplayEligibility);
+			reducedMotionQuery.removeEventListener('change', updateAutoplayEligibility);
+		};
+	}, []);
+
+	useEffect(() => {
+		const rail = railRef.current;
+		if (!rail) return;
+
+		updateRailState();
+		const resizeObserver = new ResizeObserver(updateRailState);
+		resizeObserver.observe(rail);
+		Array.from(rail.children).forEach((child) => resizeObserver.observe(child));
+
+		return () => resizeObserver.disconnect();
+	}, [updateRailState]);
+
+	useEffect(() => {
+		if (!canAutoplay || !hasOverflow) return;
+
+		const tick = (timestamp: number) => {
+			const rail = railRef.current;
+			if (!rail) return;
+
+			const isPaused =
+				hoveredRef.current ||
+				focusedRef.current ||
+				pointerActiveRef.current ||
+				timestamp < pauseUntilRef.current ||
+				resettingRef.current;
+
+			if (!isPaused) {
+				const maxScroll = rail.scrollWidth - rail.clientWidth;
+
+				if (rail.scrollLeft >= maxScroll - 2) {
+					resettingRef.current = true;
+					const dwellTimer = window.setTimeout(() => {
+						if (hoveredRef.current || focusedRef.current || pointerActiveRef.current) {
+							cancelReset();
+							return;
+						}
+
+						setIsResetting(true);
+						const fadeTimer = window.setTimeout(() => {
+							rail.scrollLeft = 0;
+							updateRailState();
+							const revealTimer = window.setTimeout(() => {
+								resettingRef.current = false;
+								setIsResetting(false);
+								pauseUntilRef.current = performance.now() + 2000;
+							}, 180);
+							resetTimersRef.current.push(revealTimer);
+						}, 160);
+						resetTimersRef.current.push(fadeTimer);
+					}, 700);
+					resetTimersRef.current.push(dwellTimer);
+				} else {
+					const elapsed = lastFrameRef.current ? Math.min(timestamp - lastFrameRef.current, 64) : 0;
+					rail.scrollLeft += (elapsed / 1000) * 10;
+				}
+			}
+
+			lastFrameRef.current = timestamp;
+			frameRef.current = window.requestAnimationFrame(tick);
+		};
+
+		frameRef.current = window.requestAnimationFrame(tick);
+
+		return () => {
+			if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
+			lastFrameRef.current = undefined;
+			cancelReset();
+		};
+	}, [canAutoplay, cancelReset, hasOverflow, updateRailState]);
+
+	const scrollByCards = (direction: -1 | 1) => {
+		const rail = railRef.current;
+		const firstCard = rail?.querySelector<HTMLElement>('.scholarship-card');
+		if (!rail || !firstCard) return;
+
+		pauseAutoplay();
+		const styles = window.getComputedStyle(rail);
+		const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		rail.scrollBy({
+			left: direction * (firstCard.offsetWidth + gap) * 3,
+			behavior: reducedMotion ? 'auto' : 'smooth',
+		});
+	};
+
+	return (
+		<section className="scholarship-rail-section" aria-labelledby="scholarship-rail-title">
+			<div className="container scholarship-rail-heading">
+				<div>
+					<Typography component="h2" id="scholarship-rail-title">
+						Explore Scholarship Journeys
+					</Typography>
+					<Typography>Choose a programme to explore its student-story experience.</Typography>
+				</div>
+				{hasOverflow && (
+					<div className="scholarship-rail-controls" aria-label="Scholarship programme navigation">
+						<IconButton
+							type="button"
+							aria-label="Previous scholarship programmes"
+							disabled={isAtStart}
+							onClick={() => scrollByCards(-1)}
+						>
+							<ChevronLeftRoundedIcon />
+						</IconButton>
+						<IconButton
+							type="button"
+							aria-label="Next scholarship programmes"
+							disabled={isAtEnd}
+							onClick={() => scrollByCards(1)}
+						>
+							<ChevronRightRoundedIcon />
+						</IconButton>
+					</div>
+				)}
+			</div>
+			<div
+				ref={railRef}
+				className={`container scholarship-rail${isResetting ? ' is-resetting' : ''}`}
+				role="list"
+				aria-label="Explore stories by scholarship programme"
+				onScroll={updateRailState}
+				onMouseEnter={() => {
+					hoveredRef.current = true;
+					pauseAutoplay();
+				}}
+				onMouseLeave={() => {
+					hoveredRef.current = false;
+					pauseAutoplay();
+				}}
+				onFocusCapture={() => {
+					focusedRef.current = true;
+					pauseAutoplay();
+				}}
+				onBlurCapture={(event) => {
+					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+						focusedRef.current = false;
+						pauseAutoplay();
+					}
+				}}
+				onPointerDown={() => {
+					pointerActiveRef.current = true;
+					pauseAutoplay();
+				}}
+				onPointerUp={() => {
+					pointerActiveRef.current = false;
+					pauseAutoplay();
+				}}
+				onPointerCancel={() => {
+					pointerActiveRef.current = false;
+					pauseAutoplay();
+				}}
+				onWheel={() => pauseAutoplay()}
+				onKeyDown={() => pauseAutoplay()}
+			>
+				{scholarshipCategories.map((category) => (
+					<button
+						type="button"
+						role="listitem"
+						key={category.id}
+						className={`scholarship-card${selectedScholarship === category.id ? ' is-active' : ''}`}
+						aria-pressed={selectedScholarship === category.id}
+						onClick={() => onSelect(category.id)}
+					>
+						<span className="scholarship-logo-well">
+							<img src={category.imagePath} alt={category.imageAlt} />
+						</span>
+						<span className="scholarship-card-name">{category.label}</span>
+					</button>
+				))}
+			</div>
+		</section>
+	);
+};
+
 const Community: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
+	const storiesHeadingRef = useRef<HTMLElement>(null);
 	const routeCategory = router.query?.articleCategory as BoardArticleCategory | undefined;
 	const [searchCommunity, setSearchCommunity] = useState<BoardArticlesInquiry>(initialInput);
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
-	const [selectedScholarship, setSelectedScholarship] = useState<typeof scholarshipCategories[number]['id']>('all');
+	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
 	const selectedScholarshipContent =
 		scholarshipCategories.find((category) => category.id === selectedScholarship) ?? scholarshipCategories[0];
 	const selectedTopic = searchCommunity.search.articleCategory;
@@ -159,6 +440,20 @@ const Community: NextPage = ({ initialInput }: T) => {
 			query: { category: 'writeArticle' },
 		});
 
+	const scholarshipSelectHandler = (scholarship: ScholarshipId) => {
+		setSelectedScholarship(scholarship);
+		window.requestAnimationFrame(() => {
+			const heading = storiesHeadingRef.current;
+			if (!heading) return;
+
+			const bounds = heading.getBoundingClientRect();
+			if (bounds.top >= 96 && bounds.bottom <= window.innerHeight) return;
+
+			const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+		});
+	};
+
 	const communityTopicChangeHandler = (event: SelectChangeEvent<BoardArticleCategory>) => {
 		const value = event.target.value as BoardArticleCategory;
 		setSearchCommunity((current) => ({
@@ -189,6 +484,9 @@ const Community: NextPage = ({ initialInput }: T) => {
 		<div id="community-list-page">
 			<div className="stories-hero-stage">
 				<section className="stories-hero" aria-labelledby="student-stories-title">
+					<div className="stories-hero-visual" aria-hidden="true">
+						<img src="/img/banner/header2.svg" alt="" />
+					</div>
 					<div className="stories-hero-shade" aria-hidden="true" />
 					<div className="container stories-hero-content">
 						<Typography className="stories-breadcrumb">Home / Student Stories</Typography>
@@ -203,6 +501,11 @@ const Community: NextPage = ({ initialInput }: T) => {
 						</Typography>
 					</div>
 				</section>
+			</div>
+
+			<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
+
+			<div className="story-spotlight-bridge">
 				<div className="story-spotlight-wrap">
 					<StorySpotlight
 						article={spotlightArticle}
@@ -213,26 +516,8 @@ const Community: NextPage = ({ initialInput }: T) => {
 			</div>
 
 			<div className="container stories-container">
-				<Stack component="aside" className="story-navigation" aria-label="Story categories">
-					<Typography className="navigation-eyebrow">Explore Stories</Typography>
-					<div className="scholarship-navigation" role="list" aria-label="Preview stories by scholarship programme">
-						{scholarshipCategories.map((category) => (
-							<button
-								type="button"
-								role="listitem"
-								key={category.id}
-								className={selectedScholarship === category.id ? 'is-active' : ''}
-								aria-current={selectedScholarship === category.id ? 'true' : undefined}
-								onClick={() => setSelectedScholarship(category.id)}
-							>
-								{category.label}
-							</button>
-						))}
-					</div>
-				</Stack>
-
 				<main className="stories-content" id="community-stories">
-					<header className="stories-heading">
+					<header className="stories-heading" ref={storiesHeadingRef}>
 						<Stack className="stories-heading-copy">
 							<Typography component="p" className="section-eyebrow">
 								Scholarship journeys
