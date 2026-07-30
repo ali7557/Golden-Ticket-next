@@ -297,12 +297,11 @@ const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps
 
 	return (
 		<section className="scholarship-rail-section" aria-labelledby="scholarship-rail-title">
-			<div className="container scholarship-rail-heading">
+			<div className="scholarship-rail-heading">
 				<div>
-					<Typography component="h2" id="scholarship-rail-title">
-						Explore Scholarship Journeys
+					<Typography component="h3" id="scholarship-rail-title">
+						Explore programmes
 					</Typography>
-					<Typography>Choose a programme to explore its student-story experience.</Typography>
 				</div>
 				{hasOverflow && (
 					<div className="scholarship-rail-controls" aria-label="Scholarship programme navigation">
@@ -327,7 +326,7 @@ const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps
 			</div>
 			<div
 				ref={railRef}
-				className={`container scholarship-rail${isResetting ? ' is-resetting' : ''}`}
+				className={`scholarship-rail${isResetting ? ' is-resetting' : ''}`}
 				role="list"
 				aria-label="Explore stories by scholarship programme"
 				onScroll={updateRailState}
@@ -485,7 +484,7 @@ const Community: NextPage = ({ initialInput }: T) => {
 			<div className="stories-hero-stage">
 				<section className="stories-hero" aria-labelledby="student-stories-title">
 					<div className="stories-hero-visual" aria-hidden="true">
-						<img src="/img/banner/header2.svg" alt="" />
+						<img src="/img/hero/community2.jpg" alt="" />
 					</div>
 					<div className="stories-hero-shade" aria-hidden="true" />
 					<div className="container stories-hero-content">
@@ -502,8 +501,6 @@ const Community: NextPage = ({ initialInput }: T) => {
 					</div>
 				</section>
 			</div>
-
-			<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
 
 			<div className="story-spotlight-bridge">
 				<div className="story-spotlight-wrap">
@@ -530,21 +527,25 @@ const Community: NextPage = ({ initialInput }: T) => {
 						</Button>
 					</header>
 
-					<div className="story-toolbar">
-						<label htmlFor="community-topic-select">Community topics</label>
-						<Select
-							id="community-topic-select"
-							value={selectedTopic}
-							onChange={communityTopicChangeHandler}
-							size="small"
-							inputProps={{ 'aria-label': 'Community topics' }}
-						>
-							{categoryValues.map((category) => (
-								<MenuItem key={category} value={category}>
-									{communityTopics[category]}
-								</MenuItem>
-							))}
-						</Select>
+					<div className="story-browsing-zone">
+						<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
+
+						<div className="story-toolbar">
+							<label htmlFor="community-topic-select">Community topics</label>
+							<Select
+								id="community-topic-select"
+								value={selectedTopic}
+								onChange={communityTopicChangeHandler}
+								size="small"
+								inputProps={{ 'aria-label': 'Community topics' }}
+							>
+								{categoryValues.map((category) => (
+									<MenuItem key={category} value={category}>
+										{communityTopics[category]}
+									</MenuItem>
+								))}
+							</Select>
+						</div>
 					</div>
 
 					{isProgrammePreview && (
@@ -556,12 +557,12 @@ const Community: NextPage = ({ initialInput }: T) => {
 						</Stack>
 					)}
 
-					{isProgrammePreview && (
-						<div className="community-results-heading">
-							<Typography component="h3">Community Stories</Typography>
+					<div className="community-results-heading">
+						<Typography component="h3">Community Stories</Typography>
+						{isProgrammePreview && (
 							<Typography>Unfiltered stories from the currently selected community topic.</Typography>
-						</div>
-					)}
+						)}
+					</div>
 
 					{loading && boardArticles.length === 0 ? (
 						<div className="stories-grid" aria-label="Loading student stories">
