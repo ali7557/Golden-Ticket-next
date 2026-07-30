@@ -1,53 +1,75 @@
 import React from 'react';
-import { Stack, Box } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 
-const Notice = () => {
-	const device = useDeviceDetect();
+const updates = [
+	{
+		badge: 'Guide',
+		date: '18 July 2026',
+		title: 'A clearer way to prepare your scholarship application',
+		description: 'Use our updated checklist to organise requirements, documents, and important dates.',
+	},
+	{
+		badge: 'Update',
+		date: '10 July 2026',
+		title: 'New resources for international students',
+		description: 'Explore practical guidance for housing, visas, student life, and arriving in a new country.',
+	},
+	{
+		badge: 'Mentors',
+		date: '2 July 2026',
+		title: 'Get more from your first mentor conversation',
+		description: 'Simple preparation tips to help you ask focused questions and make every conversation count.',
+	},
+];
 
-	/** APOLLO REQUESTS **/
-	/** LIFECYCLES **/
-	/** HANDLERS **/
+const topQuestions = [
+	{ id: 'scholarship-search', question: 'How do I find scholarships that match my profile?' },
+	{ id: 'application-start', question: 'When should I start preparing my application?' },
+	{ id: 'eligibility-check', question: 'How can I check whether I am eligible?' },
+	{ id: 'documents-list', question: 'Which documents are usually required?' },
+	{ id: 'visa-support', question: 'Does Golden Ticket provide visa advice?' },
+];
 
-	const data = [
-		{
-			no: 1,
-			event: true,
-			title: 'Register to use and get discounts',
-			date: '01.03.2024',
-		},
-		{
-			no: 2,
-			title: "It's absolutely free to upload and trade properties",
-			date: '31.03.2024',
-		},
-	];
+interface NoticeProps {
+	onQuestionSelect: (id: string) => void;
+}
 
-	if (device === 'mobile') {
-		return <div>NOTICE MOBILE</div>;
-	} else {
-		return (
-			<Stack className={'notice-content'}>
-				<span className={'title'}>Notice</span>
-				<Stack className={'main'}>
-					<Box component={'div'} className={'top'}>
-						<span>number</span>
-						<span>title</span>
-						<span>date</span>
-					</Box>
-					<Stack className={'bottom'}>
-						{data.map((ele: any) => (
-							<div className={`notice-card ${ele?.event && 'event'}`} key={ele.title}>
-								{ele?.event ? <div>event</div> : <span className={'notice-number'}>{ele.no}</span>}
-								<span className={'notice-title'}>{ele.title}</span>
-								<span className={'notice-date'}>{ele.date}</span>
-							</div>
-						))}
-					</Stack>
-				</Stack>
-			</Stack>
-		);
-	}
-};
+const Notice = ({ onQuestionSelect }: NoticeProps) => (
+	<section className="resources-section resources-editorial-grid" aria-labelledby="latest-updates-title">
+		<div className="resources-updates-panel">
+			<div className="resources-panel-heading">
+				<h2 id="latest-updates-title">Latest Updates</h2>
+			</div>
+			<div className="resources-update-list">
+				{updates.map((update) => (
+					<article className="resources-update-card" key={update.title}>
+						<div className="resources-update-meta">
+							<span>{update.badge}</span>
+							<time>{update.date}</time>
+						</div>
+						<h3>{update.title}</h3>
+						<p>{update.description}</p>
+					</article>
+				))}
+			</div>
+		</div>
+		<aside className="resources-articles-panel" aria-labelledby="top-questions-title">
+			<div className="resources-panel-heading">
+				<h2 id="top-questions-title">Top Questions</h2>
+			</div>
+			<div className="resources-question-links">
+				{topQuestions.map((item, index) => (
+					<button type="button" onClick={() => onQuestionSelect(item.id)} key={item.id}>
+						<span>
+							<small>{String(index + 1).padStart(2, '0')}</small>
+							<strong>{item.question}</strong>
+						</span>
+						<ArrowForwardRoundedIcon aria-hidden="true" />
+					</button>
+				))}
+			</div>
+		</aside>
+	</section>
+);
 
 export default Notice;
