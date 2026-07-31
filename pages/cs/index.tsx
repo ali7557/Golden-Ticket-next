@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { ElementType, useState } from 'react';
 import { NextPage } from 'next';
 import Link from 'next/link';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
@@ -10,10 +9,9 @@ import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import Notice from '../../libs/components/cs/Notice';
-import Faq from '../../libs/components/cs/Faq';
+import Faq, { FaqRequest, VisibleFaqTopic } from '../../libs/components/cs/Faq';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -21,48 +19,145 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const popularSearches = ['Applications', 'Eligibility', 'Documents', 'Deadlines'];
+type ResourceAction = { href: string } | { topic: VisibleFaqTopic } | { itemId: string };
 
-const helpCategories = [
+interface ResourceCard {
+	title: string;
+	description: string;
+	icon: ElementType;
+	action: ResourceAction;
+}
+
+const resourcesCopy = {
+	hero: {
+		breadcrumbHome: 'Home',
+		breadcrumbCurrent: 'Resources',
+		eyebrow: 'Golden Ticket Help Center',
+		title: 'How can we help you?',
+		description:
+			'Everything you need to understand scholarships, applications, student life, mentors, accounts and studying abroad.',
+	},
+	quickHelp: {
+		title: 'Quick Help',
+		description: 'Choose a topic and find clear guidance for your next step.',
+	},
+	featuredGuides: {
+		title: 'Featured Guides',
+		description: 'Start with the essentials, thoughtfully gathered in one place.',
+	},
+	contact: {
+		title: 'Still need help?',
+		description: "We're here to help you through every step of your scholarship journey.",
+		primaryAction: 'Contact Support',
+		secondaryAction: 'Browse Resources',
+	},
+} as const;
+
+const quickHelpCards: ResourceCard[] = [
 	{
 		title: 'Scholarships',
-		description: 'Explore funding opportunities and find programmes that fit your goals.',
+		description: 'Explore funding opportunities that match your study goals.',
 		icon: SchoolOutlinedIcon,
+		action: { href: '/property' },
 	},
 	{
 		title: 'Applications',
-		description: 'Understand every step, from preparing documents to submitting on time.',
+		description: 'Prepare documents and understand each application step.',
 		icon: DescriptionOutlinedIcon,
+		action: { topic: 'Applications' },
 	},
 	{
-		title: 'Mentor Support',
-		description: 'Learn how mentors can guide your study-abroad journey.',
+		title: 'Mentors',
+		description: 'Connect with experienced guides for practical support.',
 		icon: Diversity3OutlinedIcon,
+		action: { href: '/agent' },
 	},
 	{
 		title: 'Student Stories',
-		description: 'Read practical advice and honest experiences from other students.',
+		description: 'Learn from students who have already made the journey.',
 		icon: AutoStoriesOutlinedIcon,
+		action: { href: '/community' },
 	},
 	{
 		title: 'Account',
-		description: 'Manage your profile, preferences, saved items, and account access.',
+		description: 'Get help with access, profiles and saved resources.',
 		icon: PersonOutlineRoundedIcon,
+		action: { topic: 'Account' },
 	},
 	{
 		title: 'Technical Support',
-		description: 'Get help with access, errors, uploads, and other technical questions.',
+		description: 'Resolve uploads, errors and other technical issues.',
 		icon: SupportAgentRoundedIcon,
+		action: { topic: 'Technical' },
+	},
+];
+
+const featuredGuides: ResourceCard[] = [
+	{
+		title: 'Scholarship Guide',
+		description: 'Everything about government scholarships and finding the right opportunity.',
+		icon: SchoolOutlinedIcon,
+		action: { href: '/property' },
+	},
+	{
+		title: 'Application Guide',
+		description: 'Prepare your documents and application step by step.',
+		icon: DescriptionOutlinedIcon,
+		action: { topic: 'Applications' },
+	},
+	{
+		title: 'Student Life Guide',
+		description: 'Understand practical preparation for visas and life abroad.',
+		icon: PublicRoundedIcon,
+		action: { itemId: 'visa-support' },
 	},
 ];
 
 const CS: NextPage = () => {
-	const [searchTerm, setSearchTerm] = useState('');
-	const [requestedFaq, setRequestedFaq] = useState<{ id: string; request: number } | null>(null);
+	const [faqRequest, setFaqRequest] = useState<FaqRequest | null>(null);
 
-	const openFaqItem = (id: string) => {
-		setSearchTerm('');
-		setRequestedFaq((current) => ({ id, request: (current?.request ?? 0) + 1 }));
+	const requestFaq = (action: Exclude<ResourceAction, { href: string }>) => {
+		setFaqRequest((current) => ({
+			request: (current?.request ?? 0) + 1,
+			...action,
+		}));
+	};
+
+	const renderCard = (card: ResourceCard, className: string) => {
+		const Icon = card.icon;
+		const content = (
+			<>
+				<span className={`${className}-icon`} aria-hidden="true">
+					<Icon />
+				</span>
+				<span className={`${className}-copy`}>
+					<strong>{card.title}</strong>
+					<small>{card.description}</small>
+				</span>
+				<ArrowForwardRoundedIcon className={`${className}-arrow`} aria-hidden="true" />
+			</>
+		);
+
+		if ('href' in card.action) {
+			return (
+				<Link className={className} href={card.action.href} key={card.title}>
+					{content}
+				</Link>
+			);
+		}
+
+		const faqAction = 'topic' in card.action ? { topic: card.action.topic } : { itemId: card.action.itemId };
+
+		return (
+			<button className={className} type="button" onClick={() => requestFaq(faqAction)} key={card.title}>
+				{content}
+			</button>
+		);
+	};
+
+	const scrollToQuickHelp = () => {
+		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+		document.getElementById('browse-resources')?.scrollIntoView({ behavior, block: 'start' });
 	};
 
 	return (
@@ -73,90 +168,52 @@ const CS: NextPage = () => {
 					<div className="resources-hero-shade" aria-hidden="true" />
 					<div className="resources-hero-copy">
 						<nav className="resources-breadcrumb" aria-label="Breadcrumb">
-							<Link href="/">Home</Link>
+							<Link href="/">{resourcesCopy.hero.breadcrumbHome}</Link>
 							<span aria-hidden="true">/</span>
-							<span>Resources</span>
+							<span>{resourcesCopy.hero.breadcrumbCurrent}</span>
 						</nav>
-						<span className="resources-eyebrow">Golden Ticket Support</span>
-						<h1 id="resources-page-title">How can we help you?</h1>
-						<p>
-							Find clear answers about scholarships, applications, studying abroad, mentors, student life, and using
-							Golden Ticket.
-						</p>
-						<div className="resources-hero-search" role="search">
-							<SearchRoundedIcon aria-hidden="true" />
-							<label className="sr-only" htmlFor="resources-search">
-								Search the help center
-							</label>
-							<input
-								id="resources-search"
-								type="search"
-								value={searchTerm}
-								onChange={(event) => setSearchTerm(event.target.value)}
-								placeholder="Search guides, FAQs and help articles..."
-							/>
-							{searchTerm && (
-								<button type="button" aria-label="Clear help center search" onClick={() => setSearchTerm('')}>
-									<CloseRoundedIcon aria-hidden="true" />
-								</button>
-							)}
-						</div>
-						<div className="resources-popular-searches" aria-label="Popular searches">
-							<span>Popular:</span>
-							{popularSearches.map((search) => (
-								<span className="resources-search-chip" key={search}>
-									{search}
-								</span>
-							))}
-						</div>
+						<span className="resources-eyebrow">{resourcesCopy.hero.eyebrow}</span>
+						<h1 id="resources-page-title">{resourcesCopy.hero.title}</h1>
+						<p>{resourcesCopy.hero.description}</p>
 					</div>
 				</section>
 
-				<section
-					className="resources-section resources-categories"
-					id="browse-resources"
-					aria-labelledby="help-topics-title"
-				>
+				<section className="resources-section" id="browse-resources" aria-labelledby="quick-help-title">
 					<div className="resources-section-heading">
-						<h2 id="help-topics-title">Quick Help</h2>
-						<p>Choose a topic to find clear, practical guidance for your next step.</p>
+						<h2 id="quick-help-title">{resourcesCopy.quickHelp.title}</h2>
+						<p>{resourcesCopy.quickHelp.description}</p>
 					</div>
 					<div className="resources-category-grid">
-						{helpCategories.map(({ title, description, icon: Icon }) => (
-							<a className="resources-category-card" href="#frequently-asked-questions" key={title}>
-								<span className="resources-category-icon">
-									<Icon aria-hidden="true" />
-								</span>
-								<span>
-									<strong>{title}</strong>
-									<small>{description}</small>
-								</span>
-								<ArrowForwardRoundedIcon className="resources-card-arrow" aria-hidden="true" />
-							</a>
-						))}
+						{quickHelpCards.map((card) => renderCard(card, 'resources-category-card'))}
 					</div>
 				</section>
 
-				<Notice onQuestionSelect={openFaqItem} />
+				<section className="resources-section resources-guides" aria-labelledby="featured-guides-title">
+					<div className="resources-section-heading">
+						<h2 id="featured-guides-title">{resourcesCopy.featuredGuides.title}</h2>
+						<p>{resourcesCopy.featuredGuides.description}</p>
+					</div>
+					<div className="resources-guide-grid">
+						{featuredGuides.map((card) => renderCard(card, 'resources-guide-card'))}
+					</div>
+				</section>
 
-				<Faq searchTerm={searchTerm} onSearchTermChange={setSearchTerm} requestedItem={requestedFaq} />
+				<Faq requested={faqRequest} />
 
-				<section className="resources-contact" id="contact-support" aria-labelledby="contact-support-title">
+				<section className="resources-contact" aria-labelledby="contact-support-title">
 					<span className="resources-contact-icon" aria-hidden="true">
 						<SupportAgentRoundedIcon />
 					</span>
-					<div>
-						<h2 id="contact-support-title">Still need help?</h2>
-						<p>Our support team is here to help through every step of your journey.</p>
-					</div>
+					<h2 id="contact-support-title">{resourcesCopy.contact.title}</h2>
+					<p>{resourcesCopy.contact.description}</p>
 					<div className="resources-contact-actions">
 						<a className="resources-primary-button" href="mailto:support@goldenticket.uz">
-							Contact Support
+							{resourcesCopy.contact.primaryAction}
 							<ArrowForwardRoundedIcon aria-hidden="true" />
 						</a>
-						<a className="resources-secondary-button" href="#browse-resources">
-							Browse Resources
-						</a>
+						<button className="resources-secondary-button" type="button" onClick={scrollToQuickHelp}>
+							{resourcesCopy.contact.secondaryAction}
+						</button>
 					</div>
 				</section>
 			</div>

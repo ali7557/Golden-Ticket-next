@@ -3,7 +3,6 @@ import MuiAccordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import MuiAccordionSummary from '@mui/material/AccordionSummary';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
 type FaqTopic =
 	| 'All'
@@ -17,6 +16,12 @@ type FaqTopic =
 	| 'Account'
 	| 'Technical';
 
+export type VisibleFaqTopic = Exclude<FaqTopic, 'Visa'>;
+
+export type FaqRequest = {
+	request: number;
+} & ({ topic: VisibleFaqTopic } | { itemId: string });
+
 interface FaqItem {
 	id: string;
 	topic: Exclude<FaqTopic, 'All'>;
@@ -25,18 +30,15 @@ interface FaqItem {
 }
 
 interface FaqProps {
-	searchTerm: string;
-	onSearchTermChange: (value: string) => void;
-	requestedItem?: { id: string; request: number } | null;
+	requested?: FaqRequest | null;
 }
 
-const topics: FaqTopic[] = [
+const topics: VisibleFaqTopic[] = [
 	'All',
 	'Scholarships',
 	'Applications',
 	'Eligibility',
 	'Documents',
-	'Visa',
 	'Mentors',
 	'Stories',
 	'Account',
@@ -109,52 +111,70 @@ const faqItems: FaqItem[] = [
 	},
 ];
 
-const Faq = ({ searchTerm, onSearchTermChange, requestedItem }: FaqProps) => {
-	const [selectedTopic, setSelectedTopic] = useState<FaqTopic>('All');
+const Faq = ({ requested }: FaqProps) => {
+	const [selectedTopic, setSelectedTopic] = useState<VisibleFaqTopic>('All');
 	const [expanded, setExpanded] = useState<string | false>('scholarship-search');
+	const [focusTarget, setFocusTarget] = useState<string | null>(null);
+
+	const filteredItems = useMemo(
+		() => faqItems.filter((item) => selectedTopic === 'All' || item.topic === selectedTopic),
+		[selectedTopic],
+	);
 
 	useEffect(() => {
-		if (!requestedItem || !faqItems.some((item) => item.id === requestedItem.id)) return;
+		if (!requested) return;
 
-		setSelectedTopic('All');
-		onSearchTermChange('');
-		setExpanded(requestedItem.id);
-		window.requestAnimationFrame(() => {
-			document.getElementById(`${requestedItem.id}-header`)?.focus();
-			document.getElementById('frequently-asked-questions')?.scrollIntoView({ behavior: 'smooth' });
-		});
-	}, [onSearchTermChange, requestedItem]);
+		if ('itemId' in requested) {
+			const item = faqItems.find((candidate) => candidate.id === requested.itemId);
+			if (!item) return;
 
-	const filteredItems = useMemo(() => {
-		const query = searchTerm.trim().toLocaleLowerCase();
-		return faqItems.filter((item) => {
-			const matchesTopic = selectedTopic === 'All' || item.topic === selectedTopic;
-			const matchesSearch =
-				!query || `${item.topic} ${item.question} ${item.answer}`.toLocaleLowerCase().includes(query);
-			return matchesTopic && matchesSearch;
+			const nextTopic: VisibleFaqTopic = item.topic === 'Visa' ? 'All' : item.topic;
+			setSelectedTopic(nextTopic);
+			setExpanded(item.id);
+			setFocusTarget(`${item.id}-header`);
+			return;
+		}
+
+		setSelectedTopic(requested.topic);
+		setExpanded((current) => {
+			if (!current) return false;
+			const currentItem = faqItems.find((item) => item.id === current);
+			return currentItem && (requested.topic === 'All' || currentItem.topic === requested.topic) ? current : false;
 		});
-	}, [searchTerm, selectedTopic]);
+		setFocusTarget('faq-title');
+	}, [requested]);
+
+	useEffect(() => {
+		if (!focusTarget) return;
+		const target = document.getElementById(focusTarget);
+		if (!target) return;
+
+		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+		target.scrollIntoView({ behavior, block: 'start' });
+		target.focus({ preventScroll: true });
+		setFocusTarget(null);
+	}, [filteredItems, expanded, focusTarget]);
 
 	const handleChange = (panel: string) => (_event: SyntheticEvent, isExpanded: boolean) => {
 		setExpanded(isExpanded ? panel : false);
 	};
 
+	const selectTopic = (topic: VisibleFaqTopic) => {
+		setSelectedTopic(topic);
+		setExpanded((current) => {
+			if (!current) return false;
+			const currentItem = faqItems.find((item) => item.id === current);
+			return currentItem && (topic === 'All' || currentItem.topic === topic) ? current : false;
+		});
+	};
+
 	return (
 		<section className="resources-section resources-faq" id="frequently-asked-questions" aria-labelledby="faq-title">
 			<div className="resources-faq-heading">
-				<h2 id="faq-title">Frequently Asked Questions</h2>
-				<div className="resources-faq-search">
-					<SearchRoundedIcon aria-hidden="true" />
-					<label className="sr-only" htmlFor="faq-search">
-						Search frequently asked questions
-					</label>
-					<input
-						id="faq-search"
-						value={searchTerm}
-						onChange={(event) => onSearchTermChange(event.target.value)}
-						placeholder="Search questions..."
-					/>
-				</div>
+				<h2 id="faq-title" tabIndex={-1}>
+					Frequently Asked Questions
+				</h2>
+				<p>Clear answers to the questions students ask most often.</p>
 			</div>
 			<div className="resources-topic-chips" role="group" aria-label="Filter questions by topic">
 				{topics.map((topic) => (
@@ -162,7 +182,7 @@ const Faq = ({ searchTerm, onSearchTermChange, requestedItem }: FaqProps) => {
 						type="button"
 						className={selectedTopic === topic ? 'active' : ''}
 						aria-pressed={selectedTopic === topic}
-						onClick={() => setSelectedTopic(topic)}
+						onClick={() => selectTopic(topic)}
 						key={topic}
 					>
 						{topic}
@@ -170,44 +190,27 @@ const Faq = ({ searchTerm, onSearchTermChange, requestedItem }: FaqProps) => {
 				))}
 			</div>
 			<div className="resources-accordion-list" aria-live="polite">
-				{filteredItems.length ? (
-					filteredItems.map((item) => (
-						<MuiAccordion
-							disableGutters
-							elevation={0}
-							expanded={expanded === item.id}
-							onChange={handleChange(item.id)}
-							key={item.id}
+				{filteredItems.map((item) => (
+					<MuiAccordion
+						disableGutters
+						elevation={0}
+						expanded={expanded === item.id}
+						onChange={handleChange(item.id)}
+						key={item.id}
+					>
+						<MuiAccordionSummary
+							expandIcon={<KeyboardArrowDownRoundedIcon />}
+							id={`${item.id}-header`}
+							aria-controls={`${item.id}-content`}
 						>
-							<MuiAccordionSummary
-								expandIcon={<KeyboardArrowDownRoundedIcon />}
-								id={`${item.id}-header`}
-								aria-controls={`${item.id}-content`}
-							>
-								<span className="resources-faq-topic">{item.topic}</span>
-								<h3>{item.question}</h3>
-							</MuiAccordionSummary>
-							<AccordionDetails id={`${item.id}-content`}>
-								<p>{item.answer}</p>
-							</AccordionDetails>
-						</MuiAccordion>
-					))
-				) : (
-					<div className="resources-faq-empty">
-						<SearchRoundedIcon aria-hidden="true" />
-						<h3>No matching questions</h3>
-						<p>Try another keyword or select a different topic.</p>
-						<button
-							type="button"
-							onClick={() => {
-								onSearchTermChange('');
-								setSelectedTopic('All');
-							}}
-						>
-							Clear filters
-						</button>
-					</div>
-				)}
+							<span className="resources-faq-topic">{item.topic}</span>
+							<h3>{item.question}</h3>
+						</MuiAccordionSummary>
+						<AccordionDetails id={`${item.id}-content`}>
+							<p>{item.answer}</p>
+						</AccordionDetails>
+					</MuiAccordion>
+				))}
 			</div>
 		</section>
 	);

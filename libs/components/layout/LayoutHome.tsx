@@ -12,17 +12,28 @@ import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
 import { useTranslation } from 'next-i18next';
 import PopularStudyDestinations from '../homepage/PopularStudyDestinations';
-import PublicIcon from '@mui/icons-material/Public';
-import SchoolIcon from '@mui/icons-material/School';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import GroupsIcon from '@mui/icons-material/Groups';
 import HeroCarousel from '../homepage/HeroCarousel';
 
 const scholarshipStats = [
-	{ value: '180+', label: 'Countries', Icon: PublicIcon },
-	{ value: '12,000+', label: 'Scholarships', Icon: SchoolIcon },
-	{ value: '3,500+', label: 'Universities', Icon: AccountBalanceIcon },
-	{ value: '40,000+', label: 'Successful Students', Icon: GroupsIcon },
+	{ value: '180+', label: 'Countries', iconSrc: '/img/hero/earth.svg', iconAlt: 'Animated globe representing countries' },
+	{
+		value: '12,000+',
+		label: 'Scholarships',
+		iconSrc: '/img/hero/students.svg',
+		iconAlt: 'Animated students representing scholarships',
+	},
+	{
+		value: '3,500+',
+		label: 'Universities',
+		iconSrc: '/img/hero/university.svg',
+		iconAlt: 'Animated university building representing universities',
+	},
+	{
+		value: '40,000+',
+		label: 'Successful Students',
+		iconSrc: '/img/hero/Graduation.svg',
+		iconAlt: 'Animated graduation illustration',
+	},
 ];
 
 const withLayoutMain = (Component: any) => {
@@ -74,10 +85,10 @@ const withLayoutMain = (Component: any) => {
 					</Stack>
 
 					<Stack className={'hero-stats'}>
-						{scholarshipStats.map(({ value, label, Icon }) => (
+						{scholarshipStats.map(({ value, label, iconSrc, iconAlt }) => (
 							<Box component="div" className={'stat-card'} key={label}>
-								<span className={'stat-icon'} aria-hidden="true">
-									<Icon />
+								<span className={'stat-icon'}>
+									<img src={iconSrc} alt={iconAlt} tabIndex={-1} />
 								</span>
 								<span className={'stat-copy'}>
 									<strong>{value}</strong>
