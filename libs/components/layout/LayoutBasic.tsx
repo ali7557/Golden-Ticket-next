@@ -6,7 +6,7 @@ import Top from '../Top';
 import Footer from '../Footer';
 import { Stack } from '@mui/material';
 import { getJwtToken, updateUserInfo } from '../../auth';
-import Chat from '../Chat';
+import PublicFloatingControls from '../PublicFloatingControls';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { useTranslation } from 'next-i18next';
@@ -102,7 +102,7 @@ const withLayoutBasic = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
-						<Chat />
+						<PublicFloatingControls />
 
 						<Stack id={'footer'}>
 							<Footer />
@@ -145,7 +145,7 @@ const withLayoutBasic = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
-						<Chat />
+						<PublicFloatingControls />
 
 						<Stack id={'footer'}>
 							<Footer />

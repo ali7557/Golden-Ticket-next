@@ -27,7 +27,12 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const features = ['Find Scholarships', 'Explore Countries', 'Meet Mentors', 'Save Opportunities'];
+type AuthEditorialMediaConfig = { kind: 'image'; src: string } | { kind: 'video'; src: string; poster?: string };
+
+const AUTH_EDITORIAL_MEDIA: AuthEditorialMediaConfig = {
+	kind: 'image',
+	src: '/img/events/university-fair-editorial.webp',
+};
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';
 const telegramRedirectUri = process.env.NEXT_PUBLIC_TELEGRAM_REDIRECT_URI ?? '';
@@ -36,6 +41,67 @@ const telegramStorageKeys = {
 	codeVerifier: 'telegram_oidc_code_verifier',
 	state: 'telegram_oidc_state',
 	referrer: 'telegram_oidc_referrer',
+};
+const DESKTOP_AUTH_TRANSITION_MS = 1300;
+const MOBILE_AUTH_TRANSITION_MS = 260;
+
+type InertPanelProps = React.HTMLAttributes<HTMLDivElement> & { inert?: '' };
+
+const getPanelAccessibilityProps = (active: boolean): InertPanelProps => ({
+	'aria-hidden': !active,
+	...(active ? {} : { inert: '' }),
+});
+
+const EditorialMedia = ({ media }: { media: AuthEditorialMediaConfig }) =>
+	media.kind === 'video' ? (
+		<video
+			className="auth-editorial-media"
+			src={media.src}
+			poster={media.poster}
+			autoPlay
+			muted
+			loop
+			playsInline
+			aria-hidden="true"
+		/>
+	) : (
+		<img className="auth-editorial-media" src={media.src} alt="" aria-hidden="true" draggable={false} />
+	);
+
+const AuthEditorialPanel = ({
+	variant,
+	active,
+	transitioning,
+	onSwitch,
+}: {
+	variant: 'login' | 'register';
+	active: boolean;
+	transitioning: boolean;
+	onSwitch: () => void;
+}) => {
+	const isLogin = variant === 'login';
+
+	return (
+		<div
+			className={`editorial-panel editorial-${variant} ${active ? 'is-active' : ''}`}
+			{...getPanelAccessibilityProps(active && !transitioning)}
+		>
+			<EditorialMedia media={AUTH_EDITORIAL_MEDIA} />
+			<div className={'overlay-content'}>
+				<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
+				<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
+				<h2>{isLogin ? 'Your next opportunity starts here.' : 'Build your global future.'}</h2>
+				<p>
+					{isLogin
+						? 'Discover scholarships, connect with mentors, and make your study abroad plans real.'
+						: 'Sign in to continue building your path to a global education.'}
+				</p>
+				<Button className={'overlay-switch-button'} type="button" onClick={onSwitch} disabled={transitioning}>
+					{isLogin ? 'Create an account' : 'Sign in'}
+				</Button>
+			</div>
+		</div>
+	);
 };
 
 const getSafeRedirectTarget = (referrer: string | string[] | undefined): string =>
@@ -109,6 +175,7 @@ const Join: NextPage = () => {
 	const device = useDeviceDetect();
 	const [input, setInput] = useState({ nick: '', password: '', phone: '', type: 'USER' });
 	const [loginView, setLoginView] = useState<boolean>(true);
+	const [authTransitioning, setAuthTransitioning] = useState(false);
 	const [googleScriptReady, setGoogleScriptReady] = useState(false);
 	const [googleScriptFailed, setGoogleScriptFailed] = useState(false);
 	const [googleBusy, setGoogleBusy] = useState(false);
@@ -117,10 +184,31 @@ const Join: NextPage = () => {
 	const [telegramBusy, setTelegramBusy] = useState(false);
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const googleRequestInFlight = useRef(false);
+	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
+	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
+	const hasChangedView = useRef(false);
+	const authTransitionTimeoutRef = useRef<number | null>(null);
+	const authTransitioningRef = useRef(false);
 
 	/** HANDLERS **/
 	const viewChangeHandler = (state: boolean) => {
+		if (state === loginView || authTransitioningRef.current) return;
+
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const transitionDuration = device === 'mobile' ? MOBILE_AUTH_TRANSITION_MS : DESKTOP_AUTH_TRANSITION_MS;
+
+		if (authTransitionTimeoutRef.current) window.clearTimeout(authTransitionTimeoutRef.current);
+		authTransitioningRef.current = !reducedMotion;
+		setAuthTransitioning(!reducedMotion);
 		setLoginView(state);
+
+		if (!reducedMotion) {
+			authTransitionTimeoutRef.current = window.setTimeout(() => {
+				authTransitioningRef.current = false;
+				setAuthTransitioning(false);
+				authTransitionTimeoutRef.current = null;
+			}, transitionDuration);
+		}
 	};
 
 	const handleInput = useCallback((name: string, value: string) => {
@@ -214,6 +302,24 @@ const Join: NextPage = () => {
 		});
 	}, [googleCredentialHandler, googleScriptReady, loginView]);
 
+	useEffect(
+		() => () => {
+			if (authTransitionTimeoutRef.current) window.clearTimeout(authTransitionTimeoutRef.current);
+			authTransitioningRef.current = false;
+		},
+		[],
+	);
+
+	useEffect(() => {
+		if (!hasChangedView.current) {
+			hasChangedView.current = true;
+			return;
+		}
+
+		if (authTransitioning) return;
+		(loginView ? loginHeadingRef.current : registerHeadingRef.current)?.focus({ preventScroll: true });
+	}, [authTransitioning, loginView]);
+
 	const closeGoogleNicknameDialog = () => {
 		if (googleBusy) return;
 		setGoogleSignupTicket('');
@@ -294,12 +400,10 @@ const Join: NextPage = () => {
 					setGoogleScriptFailed(true);
 				}}
 			/>
+			<div className="auth-page-backdrop" aria-hidden="true">
+				<img src="/img/hero/global.jpg" alt="" draggable={false} />
+			</div>
 			<Stack className={'auth-shell'}>
-				<Box className={'mobile-auth-brand'}>
-					<img src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
-					<span>Find. Apply. Achieve.</span>
-				</Box>
-
 				<Box className={'mobile-auth-toggle'} role="tablist" aria-label="Choose authentication view">
 					<button
 						type="button"
@@ -321,10 +425,17 @@ const Join: NextPage = () => {
 					</button>
 				</Box>
 
-				<Box className={`auth-card ${loginView ? '' : 'is-signup'}`}>
-					<Box className={`form-panel sign-in-panel ${loginView ? 'is-active' : ''}`}>
+				<Box
+					className={`auth-card ${loginView ? 'is-login' : 'is-signup'} ${authTransitioning ? 'is-transitioning' : ''}`}
+				>
+					<Box
+						className={`form-panel sign-in-panel ${loginView ? 'is-active' : ''}`}
+						{...getPanelAccessibilityProps(loginView && !authTransitioning)}
+					>
 						<form onSubmit={loginSubmitHandler}>
-							<h1>{t('Login')}</h1>
+							<h1 ref={loginHeadingRef} tabIndex={-1}>
+								{t('Login')}
+							</h1>
 							<p className={'auth-subtitle'}>Continue your scholarship journey.</p>
 							<SocialButtons
 								buttonIndex={0}
@@ -380,9 +491,14 @@ const Join: NextPage = () => {
 						</form>
 					</Box>
 
-					<Box className={`form-panel sign-up-panel ${!loginView ? 'is-active' : ''}`}>
+					<Box
+						className={`form-panel sign-up-panel ${!loginView ? 'is-active' : ''}`}
+						{...getPanelAccessibilityProps(!loginView && !authTransitioning)}
+					>
 						<form onSubmit={signUpSubmitHandler}>
-							<h1>{t('Register')}</h1>
+							<h1 ref={registerHeadingRef} tabIndex={-1}>
+								{t('Register')}
+							</h1>
 							<p className={'auth-subtitle'}>Start your global scholarship journey.</p>
 							<SocialButtons
 								buttonIndex={1}
@@ -474,26 +590,18 @@ const Join: NextPage = () => {
 					</Box>
 
 					<Box className={'auth-overlay'}>
-						<Box className={'overlay-content'}>
-							<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
-							<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
-							<h2>{loginView ? 'Your next opportunity starts here.' : 'Welcome back, dreamer.'}</h2>
-							<p>
-								{loginView
-									? 'Discover scholarships, connect with mentors, and make your study abroad plans real.'
-									: 'Sign in to continue building your path to a global education.'}
-							</p>
-							<Box className={'feature-badges'}>
-								{features.map((feature) => (
-									<span className={'feature-badge'} key={feature}>
-										{feature}
-									</span>
-								))}
-							</Box>
-							<Button className={'overlay-switch-button'} type="button" onClick={() => viewChangeHandler(!loginView)}>
-								{loginView ? 'Create an account' : 'Sign in'}
-							</Button>
-						</Box>
+						<AuthEditorialPanel
+							variant="login"
+							active={loginView}
+							transitioning={authTransitioning}
+							onSwitch={() => viewChangeHandler(false)}
+						/>
+						<AuthEditorialPanel
+							variant="register"
+							active={!loginView}
+							transitioning={authTransitioning}
+							onSwitch={() => viewChangeHandler(true)}
+						/>
 					</Box>
 				</Box>
 			</Stack>

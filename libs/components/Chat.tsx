@@ -22,18 +22,14 @@ const popularQuestions = [
 	'Application Guide',
 ];
 
-const GoldenTicketAiMark = ({ className = '' }: { className?: string }) => (
-	<svg className={`gt-ai-mark ${className}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-		<path
-			className="ticket-shape"
-			d="M13 12h38a5 5 0 0 1 5 5v8a7 7 0 0 0 0 14v8a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5v-8a7 7 0 0 0 0-14v-8a5 5 0 0 1 5-5Z"
-		/>
-		<path className="cap-top" d="m18 28 14-7 14 7-14 7-14-7Z" />
-		<path className="cap-base" d="M23 32v7c5 4 13 4 18 0v-7l-9 5-9-5Z" />
-		<path className="cap-tassel" d="M46 28v9" />
-		<circle className="cap-tassel" cx="46" cy="39" r="2" />
-		<path className="ticket-star" d="m16 18 1.5 3 3.5.5-2.5 2.4.6 3.6-3.1-1.7-3.1 1.7.6-3.6-2.5-2.4 3.5-.5L16 18Z" />
-	</svg>
+const GoldenRobotMascot = ({ className = '' }: { className?: string }) => (
+	<img
+		className={`golden-robot-mascot ${className}`}
+		src="/img/hero/Ai robot.svg"
+		alt=""
+		aria-hidden="true"
+		draggable={false}
+	/>
 );
 
 interface AiChatMessage {
@@ -113,9 +109,10 @@ const Chat = () => {
 	};
 
 	const getErrorMessage = (error: unknown) => {
-		const rawMessage = error instanceof ApolloError
-			? error.graphQLErrors[0]?.message ?? error.message
-			: error instanceof Error
+		const rawMessage =
+			error instanceof ApolloError
+				? error.graphQLErrors[0]?.message ?? error.message
+				: error instanceof Error
 				? error.message
 				: '';
 		const normalizedMessage = rawMessage.toLowerCase();
@@ -173,9 +170,11 @@ const Chat = () => {
 			setSuggestions(
 				Array.isArray(response.suggestions)
 					? response.suggestions
-						.filter((suggestion): suggestion is string => typeof suggestion === 'string' && Boolean(suggestion.trim()))
-						.map((suggestion) => suggestion.trim())
-						.slice(0, 3)
+							.filter(
+								(suggestion): suggestion is string => typeof suggestion === 'string' && Boolean(suggestion.trim()),
+							)
+							.map((suggestion) => suggestion.trim())
+							.slice(0, 3)
 					: [],
 			);
 			setConversationId(response.conversationId?.trim() || null);
@@ -201,10 +200,19 @@ const Chat = () => {
 	return (
 		<Stack className="chatting">
 			{openButton && !open ? (
-				<button className="chat-launcher" type="button" onClick={handleOpenChat} aria-label="Open Golden Ticket AI assistant">
-					<GoldenTicketAiMark />
+				<button
+					className="chat-launcher"
+					type="button"
+					onClick={handleOpenChat}
+					aria-label="Open Golden Ticket AI assistant"
+				>
+					<span className="launcher-mascot-float" aria-hidden="true">
+						<GoldenRobotMascot />
+					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
-					<span className="chat-tooltip" role="tooltip">AI Assistant</span>
+					<span className="chat-tooltip" role="tooltip">
+						AI Assistant
+					</span>
 				</button>
 			) : null}
 
@@ -212,10 +220,10 @@ const Chat = () => {
 				<header className="chat-header">
 					<div className="chat-header-identity">
 						<div className="chat-header-avatar">
-							<GoldenTicketAiMark />
+							<GoldenRobotMascot />
 						</div>
 						<div className="chat-header-copy">
-							<strong>Golden Ticket AI</strong>
+							<strong>Golden</strong>
 							<span>Your Study Abroad Assistant</span>
 							<div className="chat-status">
 								<i aria-hidden="true" />
@@ -246,20 +254,15 @@ const Chat = () => {
 					<ScrollableFeed>
 						<Stack className="chat-main">
 							<div className="ai-welcome-row">
-								<div className="ai-message-avatar"><GoldenTicketAiMark /></div>
+								<div className="ai-message-avatar">
+									<GoldenRobotMascot />
+								</div>
 								<div className="ai-welcome-bubble">
-									<strong>👋 Welcome to Golden Ticket AI!</strong>
-									<span>I can help you with:</span>
-									<ul>
-										<li>🎓 Scholarships</li>
-										<li>🏛 Universities</li>
-										<li>🌍 Study Countries</li>
-										<li>🛂 Visa Requirements</li>
-										<li>📄 Documents &amp; Applications</li>
-										<li>✍️ Motivation Letters</li>
-										<li>🗣 Interview Preparation</li>
-									</ul>
-									<p>What would you like to know today?</p>
+									<strong>Hi, I&apos;m Golden.</strong>
+									<p>
+										Get clear guidance on scholarships, universities, visas, applications, documents, and studying
+										abroad.
+									</p>
 								</div>
 							</div>
 
@@ -313,7 +316,9 @@ const Chat = () => {
 
 				<footer className="chat-composer">
 					<div className="composer-row">
-						<label className="sr-only" htmlFor="golden-ticket-ai-input">Ask Golden Ticket AI</label>
+						<label className="sr-only" htmlFor="golden-ticket-ai-input">
+							Ask Golden Ticket AI
+						</label>
 						<input
 							ref={inputRef}
 							id="golden-ticket-ai-input"

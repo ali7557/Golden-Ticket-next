@@ -9,13 +9,18 @@ import HeaderFilter from '../homepage/HeaderFilter';
 import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
-import Chat from '../Chat';
+import PublicFloatingControls from '../PublicFloatingControls';
 import { useTranslation } from 'next-i18next';
 import PopularStudyDestinations from '../homepage/PopularStudyDestinations';
 import HeroCarousel from '../homepage/HeroCarousel';
 
 const scholarshipStats = [
-	{ value: '180+', label: 'Countries', iconSrc: '/img/hero/earth.svg', iconAlt: 'Animated globe representing countries' },
+	{
+		value: '180+',
+		label: 'Countries',
+		iconSrc: '/img/hero/earth.svg',
+		iconAlt: 'Animated globe representing countries',
+	},
 	{
 		value: '12,000+',
 		label: 'Scholarships',
@@ -121,7 +126,7 @@ const withLayoutMain = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
-						<Chat />
+						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
 							<Footer variant="home" />
@@ -149,7 +154,7 @@ const withLayoutMain = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
-						<Chat />
+						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
 							<Footer variant="home" />
