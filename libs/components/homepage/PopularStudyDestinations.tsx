@@ -7,6 +7,7 @@ import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 interface StudyDestination {
 	id: string;
 	displayName: string;
+	description?: string;
 	imagePath: string;
 	flagPath: string;
 	imagePosition: string;
@@ -83,6 +84,46 @@ const destinations: StudyDestination[] = [
 		flagPath: '/img/countries/uzbek.jpg',
 		imagePosition: 'center 52%',
 	},
+	{
+		id: 'south-korea',
+		displayName: 'Seoul',
+		description: 'Innovation meets tradition.',
+		imagePath: '/img/location/seoul.jpg',
+		flagPath: '/img/countries/korea.jpg',
+		imagePosition: 'center 50%',
+	},
+	{
+		id: 'palestine',
+		displayName: 'Al Aqsa',
+		description: 'A legacy of knowledge.',
+		imagePath: '/img/location/al aqsa.jpg',
+		flagPath: '/img/countries/palastine.jpg',
+		imagePosition: 'center 50%',
+	},
+	{
+		id: 'russia',
+		displayName: 'Moscow',
+		description: 'Excellence in education.',
+		imagePath: '/img/location/moscov.jpg',
+		flagPath: '/img/countries/russia.jpg',
+		imagePosition: 'center 50%',
+	},
+	{
+		id: 'germany',
+		displayName: 'Germany',
+		description: 'Experience. Learn. Grow.',
+		imagePath: '/img/location/germany.jpg',
+		flagPath: '/img/countries/germany.jpg',
+		imagePosition: 'center 50%',
+	},
+	{
+		id: 'spain',
+		displayName: 'Spain',
+		description: 'Learn in inspiring places.',
+		imagePath: '/img/location/spain.jpg',
+		flagPath: '/img/countries/spain.jpg',
+		imagePosition: 'center 50%',
+	},
 ];
 
 const DESTINATION_CAPACITY = 15;
@@ -152,7 +193,9 @@ const PopularStudyDestinations = () => {
 					</div>
 					<div className="popular-destination-content">
 						<span className="popular-destination-name">{destination.displayName}</span>
-						<span className="popular-destination-subtitle">Popular study destination</span>
+						<span className="popular-destination-subtitle">
+							{destination.description ?? 'Popular study destination'}
+						</span>
 					</div>
 				</motion.li>
 			))}
