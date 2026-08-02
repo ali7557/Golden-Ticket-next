@@ -3012,6 +3012,9 @@
 		}
 
 		.social-login-group {
+			width: min(400px, 100%);
+			margin-right: auto;
+			margin-left: auto;
 			display: flex;
 			flex-direction: column;
 			gap: 10px;
@@ -3019,7 +3022,7 @@
 			.google-login-slot {
 				position: relative;
 				width: 100%;
-				min-height: 48px;
+				height: 40px;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -3032,19 +3035,16 @@
 
 			.google-login-button {
 				width: 100%;
-				min-height: 48px;
+				height: 40px;
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				overflow: hidden;
-				border: 1px solid rgba(84, 65, 113, 0.14);
-				border-radius: 13px;
-				background: rgba(255, 255, 255, 0.94);
-				box-shadow: 0 6px 16px rgba(48, 31, 79, 0.07), inset 0 1px 0 #fff;
 
 				iframe {
 					width: 100% !important;
+					height: 40px !important;
 					max-width: 100%;
+					display: block;
 				}
 			}
 
@@ -3056,14 +3056,14 @@
 			.social-login-button.MuiButton-root {
 				position: relative;
 				width: 100%;
-				height: 48px;
-				border: 1px solid rgba(84, 65, 113, 0.14);
-				border-radius: 13px;
-				background: rgba(255, 255, 255, 0.94);
-				box-shadow: 0 6px 16px rgba(48, 31, 79, 0.07), inset 0 1px 0 #fff;
-				color: #17112b;
+				height: 40px;
+				border: 1px solid #747775;
+				border-radius: 4px;
+				background: #fff;
+				box-shadow: none;
+				color: #1f1f1f;
 				font-family: $font;
-				font-size: 12px;
+				font-size: 14px;
 				font-weight: 600;
 				text-transform: none;
 
@@ -3234,7 +3234,7 @@
 		}
 
 		.auth-switch-link {
-			margin: 14px 0 0;
+			margin: 20px 0 0;
 			color: #746d82;
 			font-family: $font;
 			font-size: 11px;
