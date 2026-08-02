@@ -176,7 +176,7 @@ const Top = () => {
 		{ href: '/property', pathname: '/property', label: 'Scholarships' },
 		{ href: '/agent', pathname: '/agent', label: 'Mentors' },
 		{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Student Stories' },
-		{ href: '/cs', pathname: '/cs', label: 'Resources' },
+		{ href: '/cs', pathname: '/cs', label: 'Help Center' },
 	];
 	const languageSelector = (
 		<div className={'lan-box'}>
@@ -300,20 +300,11 @@ const Top = () => {
 								</>
 							) : (
 								<Stack className={'auth-links'}>
-									{isScholarshipsPage && (
-										<Link href={'/account/join'}>
-											<span className={'login-link'}>{t('Log in')}</span>
-										</Link>
-									)}
 									<Link href={'/account/join'}>
-										<span className={'get-started-link'}>
-											{t(isScholarshipsPage ? 'Sign up' : 'Get Started')}{' '}
-											{!isScholarshipsPage && (
-												<span className="get-started-arrow" aria-hidden="true">
-													→
-												</span>
-											)}
-										</span>
+										<span className={'login-link'}>{t('Sign In')}</span>
+									</Link>
+									<Link href={'/account/join?view=signup'}>
+										<span className={'get-started-link'}>{t('Sign Up')}</span>
 									</Link>
 								</Stack>
 							)}

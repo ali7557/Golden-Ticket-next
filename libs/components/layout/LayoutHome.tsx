@@ -59,7 +59,12 @@ const withLayoutMain = (Component: any) => {
 				<Stack className={'hero-content'}>
 					<Box component="div" className={'hero-main-grid'}>
 						<Box component="div" className={'hero-copy'}>
-							<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
+							<span className={'hero-eyebrow'}>
+								<span className="hero-eyebrow-icon" aria-hidden="true">
+									✦
+								</span>
+								{t('FIND. APPLY. ACHIEVE.')}
+							</span>
 							<h1>
 								<span>{t('Find Your')}</span>
 								<strong>{t('Golden Ticket')}</strong>
@@ -77,6 +82,12 @@ const withLayoutMain = (Component: any) => {
 								<Link href="/agent" className="hero-cta hero-cta-secondary">
 									{t('Meet our mentors')}
 								</Link>
+							</Box>
+							<Box component="div" className={'hero-trust-row'}>
+								<span className="hero-trust-stars" aria-label={t('5 out of 5 stars')}>
+									★★★★★
+								</span>
+								<span>{t('Trusted by 40,000+ successful students')}</span>
 							</Box>
 						</Box>
 

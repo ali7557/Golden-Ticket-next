@@ -48,7 +48,7 @@ const DEFAULT_SLIDES: HeroCarouselSlide[] = [
 	{
 		src: '/img/hero/main4.webp',
 		alt: 'Student wearing a hijab and carrying study folders',
-		background: '#ad2b2e',
+		background: '#96515a',
 		width: 780,
 		height: 1280,
 	},

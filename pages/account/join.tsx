@@ -187,8 +187,16 @@ const Join: NextPage = () => {
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const hasChangedView = useRef(false);
+	const hasInitializedView = useRef(false);
 	const authTransitionTimeoutRef = useRef<number | null>(null);
 	const authTransitioningRef = useRef(false);
+
+	useEffect(() => {
+		if (!router.isReady || hasInitializedView.current) return;
+
+		hasInitializedView.current = true;
+		setLoginView(router.query.view !== 'signup');
+	}, [router.isReady, router.query.view]);
 
 	/** HANDLERS **/
 	const viewChangeHandler = (state: boolean) => {

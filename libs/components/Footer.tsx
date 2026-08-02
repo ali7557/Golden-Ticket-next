@@ -219,7 +219,6 @@ const HomeFooter = () => {
 						className="home-footer-newsletter"
 						aria-labelledby="footer-newsletter-title"
 						variants={columnVariants}
-						whileHover={lift}
 					>
 						<h3 id="footer-newsletter-title">{t('Stay Updated')}</h3>
 						<p>{t('Join our newsletter for scholarship updates and study abroad opportunities.')}</p>
