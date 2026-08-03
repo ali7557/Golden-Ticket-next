@@ -131,7 +131,7 @@ const Chat = () => {
 		}
 
 		if (normalizedMessage.includes('temporarily unavailable') || normalizedMessage.includes('failed to fetch')) {
-			return 'Golden Ticket AI is temporarily unavailable. Please try again shortly.';
+			return 'Nova is temporarily unavailable. Please try again shortly.';
 		}
 
 		return 'I couldn’t answer that right now. Please try again.';
@@ -204,14 +204,14 @@ const Chat = () => {
 					className="chat-launcher"
 					type="button"
 					onClick={handleOpenChat}
-					aria-label="Open Golden Ticket AI assistant"
+					aria-label="Open Nova AI assistant"
 				>
 					<span className="launcher-mascot-float" aria-hidden="true">
 						<GoldenRobotMascot />
 					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
 					<span className="chat-tooltip" role="tooltip">
-						AI Assistant
+						Nova AI Assistant
 					</span>
 				</button>
 			) : null}
@@ -223,11 +223,11 @@ const Chat = () => {
 							<GoldenRobotMascot />
 						</div>
 						<div className="chat-header-copy">
-							<strong>Golden</strong>
+							<strong>Nova</strong>
 							<span>Your Study Abroad Assistant</span>
 							<div className="chat-status">
 								<i aria-hidden="true" />
-								<span>Online</span>
+								<span>Ready to help</span>
 							</div>
 						</div>
 					</div>
@@ -258,7 +258,7 @@ const Chat = () => {
 									<GoldenRobotMascot />
 								</div>
 								<div className="ai-welcome-bubble">
-									<strong>Hi, I&apos;m Golden.</strong>
+									<strong>Hi, I&apos;m Nova.</strong>
 									<p>
 										Get clear guidance on scholarships, universities, visas, applications, documents, and studying
 										abroad.
@@ -288,7 +288,7 @@ const Chat = () => {
 								))}
 								{loading ? (
 									<div className="message-row other-message" role="status">
-										<div className="msg-left">Golden Ticket AI is typing…</div>
+										<div className="msg-left">Nova is typing…</div>
 									</div>
 								) : null}
 							</div>
@@ -317,7 +317,7 @@ const Chat = () => {
 				<footer className="chat-composer">
 					<div className="composer-row">
 						<label className="sr-only" htmlFor="golden-ticket-ai-input">
-							Ask Golden Ticket AI
+							Ask Nova
 						</label>
 						<input
 							ref={inputRef}

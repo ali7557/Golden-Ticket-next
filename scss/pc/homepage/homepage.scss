@@ -1001,7 +1001,7 @@
 	.community-board {
 		height: auto;
 		box-sizing: border-box;
-		background: var(--homepage-surface-primary);
+		background: var(--homepage-surface-secondary);
 
 		.container {
 			width: min(1300px, calc(100% - 64px));
@@ -1246,7 +1246,7 @@
 
 	.community-board {
 		padding: 104px 0;
-		background: var(--homepage-surface-secondary);
+		background: var(--homepage-surface-primary);
 
 		.stories-heading {
 			align-items: center;
@@ -1702,7 +1702,7 @@
 		position: relative;
 		padding: 64px 0 58px;
 		overflow: hidden;
-		background: var(--homepage-surface-secondary);
+		background: #f9f8f6;
 		font-family: $font;
 
 		&::before {
@@ -2278,7 +2278,7 @@
 	.leading-universities {
 		padding: 80px 0 104px;
 		overflow: hidden;
-		background: var(--homepage-surface-secondary);
+		background: #f9f8f6;
 		font-family: $font;
 	}
 
@@ -2403,7 +2403,7 @@
 			position: relative;
 			padding: 58px 0 52px;
 			overflow: hidden;
-			background: var(--homepage-surface-secondary);
+			background: #f9f8f6;
 			font-family: $font;
 		}
 
@@ -2811,7 +2811,7 @@
 		.leading-universities {
 			padding: 67px 0 76px;
 			overflow: hidden;
-			background: var(--homepage-surface-secondary);
+			background: #f9f8f6;
 			font-family: $font;
 		}
 
