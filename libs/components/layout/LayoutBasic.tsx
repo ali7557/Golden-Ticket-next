@@ -18,6 +18,13 @@ const withLayoutBasic = (Component: any) => {
 		const device = useDeviceDetect();
 		const [authHeader, setAuthHeader] = useState<boolean>(false);
 		const user = useReactiveVar(userVar);
+		const minimalFooter =
+			router.pathname === '/account' ||
+			router.pathname.startsWith('/account/') ||
+			router.pathname === '/mypage' ||
+			router.pathname.startsWith('/mypage/') ||
+			router.pathname === '/member' ||
+			router.pathname.startsWith('/member/');
 
 		const memoizedValues = useMemo(() => {
 			let title = '',
@@ -104,8 +111,8 @@ const withLayoutBasic = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant={minimalFooter ? 'minimal' : 'marketing'} />
 						</Stack>
 					</Stack>
 				</>
@@ -147,8 +154,8 @@ const withLayoutBasic = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant={minimalFooter ? 'minimal' : 'marketing'} />
 						</Stack>
 					</Stack>
 				</>

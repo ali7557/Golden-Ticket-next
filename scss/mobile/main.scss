@@ -1131,116 +1131,6 @@
 		}
 	}
 
-	#footer {
-		position: relative;
-		padding: 60px 0px 18px 0px;
-		width: 100%;
-		height: auto;
-		display: flex;
-		flex-direction: row;
-		background: #181a20;
-		.footer-container {
-			padding: 0 10px;
-			margin: 0 auto;
-			width: 1300px;
-			height: auto;
-			.main {
-				display: flex;
-				flex-direction: column;
-				.left {
-					height: 360px;
-					display: flex;
-					flex-direction: column;
-					justify-content: space-between;
-					.footer-box {
-						display: flex;
-						flex-direction: column;
-						.logo {
-							width: 128px;
-							height: 52px;
-							cursor: pointer;
-						}
-						span {
-							color: #bebdbd;
-							font-family: $font;
-							font-size: 14px;
-							font-style: normal;
-							font-weight: 400;
-							text-transform: capitalize;
-						}
-						p {
-							color: #fff;
-							font-family: $font;
-							font-size: 15px;
-							font-style: normal;
-							font-weight: 600;
-							line-height: normal;
-							text-transform: capitalize;
-						}
-						.media-box {
-							margin-top: 12px;
-							color: #929495;
-							svg {
-								font-size: 32px;
-								margin-right: 22px;
-								cursor: pointer;
-							}
-						}
-					}
-				}
-				.right {
-					display: flex;
-					flex-direction: column;
-					.bottom {
-						margin-top: 60px;
-						display: flex;
-						flex-direction: row;
-						justify-content: space-between;
-						div {
-							display: flex;
-							flex-direction: column;
-							strong {
-								margin-bottom: 3px;
-								color: #fff;
-								font-family: $font;
-								font-size: 15px;
-								font-style: normal;
-								font-weight: 600;
-								line-height: normal;
-								text-transform: capitalize;
-							}
-							span {
-								margin-top: 25px;
-								color: #bebdbd;
-								font-family: $font;
-								font-size: 14px;
-								font-style: normal;
-								font-weight: 400;
-								cursor: pointer;
-							}
-						}
-					}
-				}
-			}
-			.second {
-				margin-top: 60px;
-				height: 45px;
-				border-top: 1px solid #212329;
-				display: flex;
-				flex-direction: row;
-				justify-content: space-between;
-				align-items: flex-end;
-				span {
-					color: #bebdbd;
-					font-family: $font;
-					font-size: 14px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: normal;
-				}
-			}
-		}
-	}
 }
 
 /* Homepage popular study destinations */
@@ -2501,92 +2391,6 @@
 		}
 	}
 
-	#footer {
-		padding: 56px 0 24px;
-		overflow: hidden;
-		background: #0b1022;
-
-		.footer-container {
-			width: 100%;
-			padding: 0 20px;
-			box-sizing: border-box;
-		}
-		.footer-main {
-			display: grid;
-			grid-template-columns: 1fr;
-			gap: 42px;
-		}
-		.footer-brand .logo {
-			width: 145px;
-			height: auto;
-		}
-		.footer-brand p,
-		.footer-newsletter p {
-			margin-top: 18px;
-			color: #9da5bd;
-			font-size: 13px;
-			line-height: 1.7;
-		}
-		.footer-links {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 34px 24px;
-		}
-		.footer-links > div {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 14px;
-		}
-		.footer-links strong,
-		.footer-newsletter strong {
-			margin-bottom: 3px;
-			color: #fff;
-			font-size: 13px;
-		}
-		.footer-links a {
-			color: #aeb5ca;
-			font-size: 13px;
-			white-space: normal;
-		}
-		.newsletter-preview {
-			margin-top: 18px;
-			display: flex;
-			padding: 5px;
-			border: 1px solid rgba(196, 177, 238, 0.18);
-			border-radius: 13px;
-			background: rgba(255, 255, 255, 0.055);
-		}
-		.newsletter-preview input {
-			min-width: 0;
-			flex: 1;
-			padding: 0 10px;
-			border: 0;
-			background: transparent;
-			color: #aeb5ca;
-		}
-		.newsletter-preview button {
-			flex: 0 0 auto;
-			padding: 10px 11px;
-			border: 0;
-			border-radius: 9px;
-			background: rgba(180, 153, 235, 0.13);
-			color: #bda9e7;
-			font-size: 11px;
-			font-weight: 700;
-		}
-		.footer-legal {
-			margin-top: 44px;
-			padding-top: 20px;
-			border-top: 1px solid rgba(255, 255, 255, 0.09);
-			display: flex;
-			flex-direction: column;
-			gap: 9px;
-			color: #7f889f;
-			font-size: 11px;
-			line-height: 1.5;
-		}
-	}
 }
 
 @media (max-width: 360px) {
@@ -2594,9 +2398,6 @@
 	#mobile-wrap .community-board .stories-heading {
 		align-items: flex-start;
 		flex-direction: column;
-	}
-	#mobile-wrap #footer .footer-links {
-		grid-template-columns: 1fr;
 	}
 }
 
@@ -4033,8 +3834,8 @@
 	.top {
 		height: 108px;
 		padding: 10px 16px 9px;
-		background: rgba(255, 255, 255, 0.97);
-		border-bottom: 1px solid rgba(79, 45, 147, 0.1);
+		background: rgba(255, 251, 243, 0.84);
+		border-bottom: 1px solid rgba(201, 161, 91, 0.25);
 		box-shadow: 0 6px 24px rgba(32, 24, 61, 0.06);
 
 		.golden-ticket-logo-link {
@@ -4063,6 +3864,21 @@
 			}
 		}
 
+		.mobile-top-row .btn-lang.MuiButton-root {
+			border-color: rgba(126, 87, 194, 0.12);
+			background: #ffffff;
+			color: #2a1b3d;
+
+			&:hover {
+				background: #ffffff;
+				color: #6d28d9;
+			}
+
+			&:active {
+				background: #f4f2f6;
+			}
+		}
+
 		.mobile-router {
 			gap: 20px;
 			scrollbar-width: none;
@@ -4077,7 +3893,7 @@
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
-				color: #4a4e61;
+				color: #2a1b3d;
 				font-weight: 500;
 				text-decoration: none;
 				white-space: nowrap;

@@ -1542,167 +1542,6 @@ body::-webkit-scrollbar {
 		}
 	}
 
-	#footer {
-		position: relative;
-		padding: 60px 0px 18px 0px;
-		width: 100%;
-		height: auto;
-		display: flex;
-		flex-direction: row;
-		background: #181a20;
-		.footer-container {
-			width: 1300px;
-			height: auto;
-			margin: 0 auto;
-			.main {
-				display: flex;
-				flex-direction: row;
-				justify-content: space-between;
-				.left {
-					height: 360px;
-					display: flex;
-					flex-direction: column;
-					justify-content: space-between;
-					.footer-box {
-						display: flex;
-						flex-direction: column;
-						.logo {
-							width: 128px;
-							height: 52px;
-							cursor: pointer;
-						}
-						span {
-							color: #bebdbd;
-							font-family: $font;
-							font-size: 14px;
-							font-style: normal;
-							font-weight: 400;
-							text-transform: capitalize;
-						}
-						p {
-							color: #fff;
-							font-family: $font;
-							font-size: 15px;
-							font-style: normal;
-							font-weight: 600;
-							line-height: normal;
-							text-transform: capitalize;
-						}
-						.media-box {
-							margin-top: 12px;
-							color: #929495;
-							svg {
-								font-size: 32px;
-								margin-right: 22px;
-								cursor: pointer;
-							}
-						}
-					}
-				}
-				.right {
-					display: flex;
-					flex-direction: column;
-					.top {
-						display: flex;
-						flex-direction: column;
-						strong {
-							color: #fff;
-							font-family: $font;
-							font-size: 15px;
-							font-style: normal;
-							font-weight: 600;
-							line-height: normal;
-							text-transform: capitalize;
-						}
-						div {
-							padding: 20px 30px;
-							margin-top: 20px;
-							width: 667px;
-							height: 70px;
-							display: flex;
-							flex-direction: row;
-							align-items: center;
-							box-sizing: border-box;
-							border-radius: 12px;
-							background: #212329;
-							input {
-								margin-right: 10px;
-								width: 85%;
-								border: none;
-								outline: none;
-								color: #fff;
-								font-family: $font;
-								font-size: 14px;
-								font-style: normal;
-								font-weight: 400;
-								line-height: 26px;
-								background: none;
-							}
-							span {
-								color: #fff;
-								font-family: $font;
-								font-size: 15px;
-								font-style: normal;
-								font-weight: 600;
-								line-height: normal;
-								cursor: pointer;
-							}
-						}
-					}
-					.bottom {
-						margin-top: 60px;
-						display: flex;
-						flex-direction: row;
-						justify-content: space-between;
-						div {
-							display: flex;
-							flex-direction: column;
-							strong {
-								margin-bottom: 3px;
-								color: #fff;
-								font-family: $font;
-								font-size: 15px;
-								font-style: normal;
-								font-weight: 600;
-								line-height: normal;
-								text-transform: capitalize;
-							}
-							span {
-								margin-top: 25px;
-								color: #bebdbd;
-								font-family: $font;
-								font-size: 14px;
-								font-style: normal;
-								font-weight: 400;
-								cursor: pointer;
-								&:hover {
-									color: #ffffff;
-									text-decoration-line: underline;
-								}
-							}
-						}
-					}
-				}
-			}
-			.second {
-				margin-top: 60px;
-				height: 45px;
-				border-top: 1px solid #212329;
-				display: flex;
-				flex-direction: row;
-				justify-content: space-between;
-				align-items: flex-end;
-				span {
-					color: #bebdbd;
-					font-family: $font;
-					font-size: 14px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: normal;
-				}
-			}
-		}
-	}
 }
 
 .MuiPaper-root.MuiMenu-paper {
@@ -1710,135 +1549,9 @@ body::-webkit-scrollbar {
 	box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
 }
 
-#pc-wrap #footer {
-	padding: 72px 0 26px;
-	background: #0b1022;
-
-	.footer-container {
-		width: min(1300px, calc(100% - 64px));
-	}
-	.footer-main {
-		display: grid;
-		grid-template-columns: 1.15fr 1.5fr 1fr;
-		gap: 72px;
-	}
-	.footer-brand .logo {
-		width: 150px;
-		height: auto;
-	}
-	.footer-brand p,
-	.footer-newsletter p {
-		margin-top: 22px;
-		max-width: 340px;
-		color: #9da5bd;
-		font-size: 14px;
-		line-height: 1.75;
-	}
-	.footer-links {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 42px;
-	}
-	.footer-links > div {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-	}
-	.footer-links strong,
-	.footer-newsletter strong {
-		margin-bottom: 5px;
-		color: #fff;
-		font-size: 14px;
-		font-weight: 700;
-	}
-	.footer-links a {
-		color: #aeb5ca;
-		font-size: 14px;
-		transition: color 160ms ease;
-	}
-	.footer-links a:hover {
-		color: #fff;
-	}
-	.footer-links a:focus-visible {
-		outline: 2px solid #bda5f1;
-		outline-offset: 4px;
-		border-radius: 2px;
-	}
-	.footer-newsletter p {
-		margin-top: 14px;
-	}
-	.newsletter-preview {
-		margin-top: 20px;
-		display: flex;
-		padding: 5px;
-		border: 1px solid rgba(196, 177, 238, 0.18);
-		border-radius: 14px;
-		background: rgba(255, 255, 255, 0.055);
-	}
-	.newsletter-preview input {
-		min-width: 0;
-		flex: 1;
-		padding: 0 11px;
-		border: 0;
-		background: transparent;
-		color: #aeb5ca;
-		outline: none;
-	}
-	.newsletter-preview input::placeholder {
-		color: #747d97;
-	}
-	.newsletter-preview button {
-		flex: 0 0 auto;
-		padding: 11px 13px;
-		border: 0;
-		border-radius: 10px;
-		background: rgba(180, 153, 235, 0.13);
-		color: #bda9e7;
-		font-size: 12px;
-		font-weight: 700;
-	}
-	.footer-legal {
-		margin-top: 62px;
-		padding-top: 22px;
-		border-top: 1px solid rgba(255, 255, 255, 0.09);
-		display: flex;
-		justify-content: space-between;
-		gap: 24px;
-		color: #7f889f;
-		font-size: 12px;
-	}
-}
-
-@media (max-width: 1100px) {
-	#pc-wrap #footer .footer-main {
-		grid-template-columns: 1fr 1.5fr;
-	}
-	#pc-wrap #footer .footer-newsletter {
-		grid-column: 1 / -1;
-		max-width: 520px;
-	}
-}
-
 /* Homepage responsive and interaction polish */
 #pc-wrap {
 	overflow-x: clip;
-
-	#footer {
-		.footer-links a {
-			min-height: 32px;
-			display: inline-flex;
-			align-items: center;
-		}
-		.newsletter-preview {
-			min-height: 50px;
-			box-sizing: border-box;
-		}
-		.newsletter-preview button:disabled {
-			cursor: not-allowed;
-			opacity: 0.82;
-		}
-	}
 }
 
 @media (max-width: 1200px) {
@@ -3624,13 +3337,13 @@ body::-webkit-scrollbar {
 	#top .navbar .navbar-main {
 		height: 80px;
 		padding: 10px 0;
-		border-bottom: 1px solid rgba(79, 45, 147, 0.1);
-		background: rgba(255, 255, 255, 0.92);
+		border-bottom: 1px solid rgba(126, 87, 194, 0.12);
+		background: #efedfa;
 		box-shadow: 0 8px 32px rgba(32, 24, 61, 0.06);
 		backdrop-filter: blur(18px) saturate(150%);
 
 		&.transparent {
-			background: rgba(255, 255, 255, 0.97);
+			background: rgba(255, 251, 243, 0.98);
 		}
 
 		.container {
@@ -3687,7 +3400,7 @@ body::-webkit-scrollbar {
 					align-items: center;
 					justify-content: center;
 					min-height: 48px;
-					color: #1e2348;
+					color: #2a1b3d;
 					text-decoration: none;
 					transition: color 220ms ease;
 
@@ -3725,7 +3438,7 @@ body::-webkit-scrollbar {
 					transition: color 230ms ease, background-color 230ms ease, border-color 230ms ease, box-shadow 250ms ease;
 
 					&.is-active {
-						border-color: rgba(109, 74, 255, 0.13);
+						border-color: rgba(109, 74, 255, 0.12);
 						background: rgba(109, 74, 255, 0.055);
 						color: #5f3cb8;
 						box-shadow: none;
@@ -3733,11 +3446,11 @@ body::-webkit-scrollbar {
 				}
 
 				a:focus-visible div {
-					color: #6941d7;
+					color: #6d28d9;
 				}
 
 				a:focus-visible {
-					outline: 3px solid rgba(124, 92, 255, 0.3);
+					outline: 3px solid rgba(119, 77, 186, 0.28);
 					outline-offset: 3px;
 					border-radius: 13px;
 				}
@@ -3778,7 +3491,7 @@ body::-webkit-scrollbar {
 					border-radius: 50%;
 
 					&:focus-visible {
-						outline: 3px solid rgba(109, 74, 255, 0.22);
+						outline: 3px solid rgba(119, 77, 186, 0.28);
 						outline-offset: 3px;
 					}
 				}
@@ -3786,28 +3499,33 @@ body::-webkit-scrollbar {
 				.favorite-link {
 					width: 44px;
 					height: 44px;
-					border: 1px solid rgba(109, 74, 255, 0.14);
-					background: transparent;
-					color: #1e2348;
+					border: 1px solid rgba(126, 87, 194, 0.12);
+					background: #ffffff;
+					color: #2a1b3d;
 					box-shadow: none;
 					transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
 						background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 
 					&:hover {
-						border-color: rgba(109, 74, 255, 0.24);
-						background: rgba(109, 74, 255, 0.05);
-						color: #6d4aff;
+						border-color: rgba(109, 69, 199, 0.22);
+						background: #ffffff;
+						color: #6d28d9;
 						transform: scale(1.03);
 					}
 				}
 
 				.auth-links {
+					.login-link {
+						background: #ffffff;
+						color: #4c1d95;
+					}
+
 					a {
 						display: inline-flex;
 						border-radius: 16px;
 
 						&:focus-visible {
-							outline: 3px solid rgba(109, 74, 255, 0.24);
+							outline: 3px solid rgba(119, 77, 186, 0.28);
 							outline-offset: 3px;
 						}
 					}
@@ -3819,7 +3537,7 @@ body::-webkit-scrollbar {
 						align-items: center;
 						justify-content: center;
 						border-radius: 16px;
-						background: linear-gradient(135deg, #6d4aff, #7a5af8);
+						background: linear-gradient(135deg, #765abb, #5b3d91);
 						color: #ffffff;
 						font-size: 14px;
 						font-weight: 700;
@@ -3845,19 +3563,19 @@ body::-webkit-scrollbar {
 				.lan-box .btn-lang.MuiButton-root {
 					height: 48px;
 					padding: 0 14px;
-					border: 1px solid rgba(30, 35, 72, 0.09);
+					border: 1px solid rgba(126, 87, 194, 0.12);
 					border-radius: 16px;
 					background: #ffffff;
 					box-shadow: none;
-					color: #1e2348;
+					color: #2a1b3d;
 					transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
 						background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 
 					&:hover {
-						border-color: rgba(109, 74, 255, 0.18);
-						background: rgba(109, 74, 255, 0.04);
+						border-color: rgba(109, 69, 199, 0.22);
+						background: #ffffff;
 						box-shadow: none;
-						color: #6d4aff;
+						color: #6d28d9;
 						transform: none;
 					}
 				}
@@ -4728,8 +4446,8 @@ body::-webkit-scrollbar {
 		height: 108px;
 		padding: 8px 24px 12px;
 		gap: 8px;
-		border-bottom: 1px solid rgba(79, 45, 147, 0.1);
-		background: rgba(255, 255, 255, 0.97);
+		border-bottom: 1px solid rgba(201, 161, 91, 0.25);
+		background: rgba(255, 251, 243, 0.86);
 		box-shadow: 0 6px 24px rgba(32, 24, 61, 0.06);
 
 		.mobile-top-row {
@@ -4737,6 +4455,21 @@ body::-webkit-scrollbar {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
+		}
+
+		.mobile-top-row .btn-lang.MuiButton-root {
+			border-color: rgba(126, 87, 194, 0.12);
+			background: #ffffff;
+			color: #2a1b3d;
+
+			&:hover {
+				background: #ffffff;
+				color: #6d28d9;
+			}
+
+			&:active {
+				background: #f4f2f6;
+			}
 		}
 
 		.golden-ticket-logo-link {
@@ -4766,7 +4499,7 @@ body::-webkit-scrollbar {
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
-				color: #29304a;
+				color: #2a1b3d;
 				font-size: 12px;
 				font-weight: 500;
 				text-decoration: none;

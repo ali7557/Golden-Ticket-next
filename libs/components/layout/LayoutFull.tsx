@@ -42,7 +42,7 @@ const withLayoutFull = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
+						<Stack id={'footer'} className="home-footer-shell">
 							<Footer />
 						</Stack>
 					</Stack>
@@ -66,7 +66,7 @@ const withLayoutFull = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
+						<Stack id={'footer'} className="home-footer-shell">
 							<Footer />
 						</Stack>
 					</Stack>

@@ -1,16 +1,15 @@
 import Link from 'next/link';
-import { Button, Stack } from '@mui/material';
+import { Button } from '@mui/material';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import moment from 'moment';
 import { useTranslation } from 'next-i18next';
 import { motion, useReducedMotion } from 'motion/react';
 
 type FooterProps = {
-	variant?: 'default' | 'home';
+	variant?: 'marketing' | 'minimal';
 };
 
 type FooterLinkItem = {
@@ -74,63 +73,7 @@ const columnVariants = {
 	visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } },
 };
 
-const LegacyFooter = () => {
-	const { t } = useTranslation('common');
-
-	return (
-		<Stack className="footer-container">
-			<div className="footer-main">
-				<div className="footer-brand">
-					<Link href="/" aria-label="Golden Ticket home">
-						<img src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" className="logo" />
-					</Link>
-					<p>
-						{t(
-							'Helping students discover scholarships, connect with mentors, and take the next step toward studying abroad.',
-						)}
-					</p>
-				</div>
-				<nav className="footer-links" aria-label="Footer navigation">
-					<div>
-						<strong>{t('Explore')}</strong>
-						<Link href="/">{t('Home')}</Link>
-						<Link href="/property">{t('Scholarships')}</Link>
-						<Link href="/agent">{t('Mentors')}</Link>
-						<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
-					</div>
-					<div>
-						<strong>{t('Resources')}</strong>
-						<Link href="/cs">{t('Help & Customer Service')}</Link>
-					</div>
-					<div>
-						<strong>{t('Company')}</strong>
-						<Link href="/about">{t('About')}</Link>
-					</div>
-				</nav>
-				<div className="footer-newsletter" aria-label="Newsletter coming soon">
-					<strong>{t('Stay in the know')}</strong>
-					<p>{t('Scholarship news and student guidance, delivered thoughtfully.')}</p>
-					<div className="newsletter-preview">
-						<input type="email" placeholder={t('Email address')} aria-label={t('Email address')} disabled />
-						<button type="button" disabled>
-							{t('Coming soon')}
-						</button>
-					</div>
-				</div>
-			</div>
-			<div className="footer-legal">
-				<span>
-					© Golden Ticket - {t('All rights reserved.')} Golden Ticket {moment().year()}
-				</span>
-				<span>
-					{t('Privacy')} · {t('Terms')} · {t('Sitemap')}
-				</span>
-			</div>
-		</Stack>
-	);
-};
-
-const HomeFooter = () => {
+const Footer = ({ variant = 'marketing' }: FooterProps) => {
 	const { t } = useTranslation('common');
 	const shouldReduceMotion = useReducedMotion();
 	const currentYear = new Date().getFullYear();
@@ -146,31 +89,33 @@ const HomeFooter = () => {
 			viewport={{ once: true, amount: 0.08 }}
 		>
 			<div className="home-footer-inner">
-				<motion.section className="footer-cta-banner" variants={columnVariants} aria-labelledby="footer-cta-title">
-					<div className="footer-cta-copy">
-						<span className="footer-eyebrow">{t('Ready to start?')}</span>
-						<h2 id="footer-cta-title">{t('Find Your Perfect Scholarship Today')}</h2>
-						<p>{t('Explore scholarships, universities, and mentors from around the world.')}</p>
-					</div>
-					<div className="footer-cta-actions">
-						<motion.div whileHover={lift} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}>
-							<Button component={Link} href="/property" className="footer-cta-primary">
-								{t('Explore Scholarships')}
-								<ArrowForwardRoundedIcon aria-hidden="true" />
-							</Button>
-						</motion.div>
-						<motion.div whileHover={lift} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}>
-							<Button component={Link} href="/agent" className="footer-cta-secondary">
-								{t('Become a Mentor')}
-							</Button>
-						</motion.div>
-					</div>
-				</motion.section>
+				{variant === 'marketing' && (
+					<motion.section className="footer-cta-banner" variants={columnVariants} aria-labelledby="footer-cta-title">
+						<div className="footer-cta-copy">
+							<span className="footer-eyebrow">{t('Ready to start?')}</span>
+							<h2 id="footer-cta-title">{t('Find Your Perfect Scholarship Today')}</h2>
+							<p>{t('Explore scholarships, universities, and mentors from around the world.')}</p>
+						</div>
+						<div className="footer-cta-actions">
+							<motion.div whileHover={lift} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}>
+								<Button component={Link} href="/property" className="footer-cta-primary">
+									{t('Explore Scholarships')}
+									<ArrowForwardRoundedIcon aria-hidden="true" />
+								</Button>
+							</motion.div>
+							<motion.div whileHover={lift} whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}>
+								<Button component={Link} href="/agent" className="footer-cta-secondary">
+									{t('Become a Mentor')}
+								</Button>
+							</motion.div>
+						</div>
+					</motion.section>
+				)}
 
 				<motion.div className="home-footer-columns" variants={footerVariants}>
 					<motion.div className="home-footer-brand" variants={columnVariants}>
 						<Link href="/" className="home-footer-logo-link" aria-label={t('Golden Ticket home')}>
-							<img src="/img/logo/golden-ticket-logo-light.svg" alt="Golden Ticket" className="home-footer-logo" />
+							<img src="/img/logo/golden-ticket-logo-footer.svg" alt="Golden Ticket" className="home-footer-logo" />
 						</Link>
 						<p>
 							{t('Helping students discover scholarships, connect with mentors, and study abroad with confidence.')}
@@ -247,12 +192,6 @@ const HomeFooter = () => {
 			</div>
 		</motion.footer>
 	);
-};
-
-const Footer = ({ variant = 'default' }: FooterProps) => {
-	if (variant === 'home') return <HomeFooter />;
-
-	return <LegacyFooter />;
 };
 
 export default Footer;

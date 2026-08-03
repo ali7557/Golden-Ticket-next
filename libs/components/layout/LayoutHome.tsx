@@ -140,7 +140,7 @@ const withLayoutMain = (Component: any) => {
 						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
-							<Footer variant="home" />
+							<Footer />
 						</Stack>
 					</Stack>
 				</>
@@ -168,7 +168,7 @@ const withLayoutMain = (Component: any) => {
 						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
-							<Footer variant="home" />
+							<Footer />
 						</Stack>
 					</Stack>
 				</>
