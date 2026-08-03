@@ -49,40 +49,10 @@ const marketingStats = [
 
 const destinations: ScholarshipDestination[] = [
 	{
-		country: 'United States',
-		image: '/img/location/usa.png',
-		imagePosition: 'center 48%',
-		flagImage: '/img/countries/usa.jpg',
-	},
-	{
-		country: 'United Kingdom',
-		image: '/img/location/england.jpg',
-		imagePosition: 'center 46%',
-		flagImage: '/img/countries/uk.jpg',
-	},
-	{
 		country: 'Australia',
 		image: '/img/location/australia.jpg',
 		imagePosition: 'center 58%',
 		flagImage: '/img/countries/australia.jpg',
-	},
-	{
-		country: 'Japan',
-		image: '/img/location/japan.jpg',
-		imagePosition: 'center 55%',
-		flagImage: '/img/countries/japan.jpg',
-	},
-	{
-		country: 'France',
-		image: '/img/location/france.jpg',
-		imagePosition: 'center 52%',
-		flagImage: '/img/countries/france.jpg',
-	},
-	{
-		country: 'Uzbekistan',
-		image: '/img/location/uzbekistan.jpg',
-		imagePosition: 'center 52%',
-		flagImage: '/img/countries/uzbek.jpg',
 	},
 	{
 		country: 'China',
@@ -91,22 +61,82 @@ const destinations: ScholarshipDestination[] = [
 		flagImage: '/img/countries/chine.jpg',
 	},
 	{
-		country: 'India',
-		image: '/img/location/india.jpg',
-		imagePosition: 'center 50%',
-		flagImage: '/img/countries/india.jpg',
-	},
-	{
 		country: 'Egypt',
 		image: '/img/location/egypt.jpg',
 		imagePosition: 'center 54%',
 		flagImage: '/img/countries/egypt.jpg',
 	},
 	{
+		country: 'United Kingdom',
+		image: '/img/location/england.jpg',
+		imagePosition: 'center 46%',
+		flagImage: '/img/countries/uk.jpg',
+	},
+	{
+		country: 'France',
+		image: '/img/location/france.jpg',
+		imagePosition: 'center 52%',
+		flagImage: '/img/countries/france.jpg',
+	},
+	{
+		country: 'India',
+		image: '/img/location/india.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/india.jpg',
+	},
+	{
+		country: 'Japan',
+		image: '/img/location/japan.jpg',
+		imagePosition: 'center 55%',
+		flagImage: '/img/countries/japan.jpg',
+	},
+	{
 		country: 'Türkiye',
 		image: '/img/location/turkey.jpg',
 		imagePosition: 'center 54%',
 		flagImage: '/img/countries/turkey.jpg',
+	},
+	{
+		country: 'United States',
+		image: '/img/location/usa.png',
+		imagePosition: 'center 48%',
+		flagImage: '/img/countries/usa.jpg',
+	},
+	{
+		country: 'Uzbekistan',
+		image: '/img/location/uzbekistan.jpg',
+		imagePosition: 'center 52%',
+		flagImage: '/img/countries/uzbek.jpg',
+	},
+	{
+		country: 'Seoul',
+		image: '/img/location/seoul.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/korea.jpg',
+	},
+	{
+		country: 'Al Aqsa',
+		image: '/img/location/al aqsa.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/palastine.jpg',
+	},
+	{
+		country: 'Moscow',
+		image: '/img/location/moscov.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/russia.jpg',
+	},
+	{
+		country: 'Germany',
+		image: '/img/location/germany.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/germany.jpg',
+	},
+	{
+		country: 'Spain',
+		image: '/img/location/spain.jpg',
+		imagePosition: 'center 50%',
+		flagImage: '/img/countries/spain.jpg',
 	},
 ];
 

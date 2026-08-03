@@ -1604,6 +1604,330 @@ $surface: #f6f7fa;
 	}
 }
 
+/* Final parity layer: follows the legacy Scholarships theme so visual tokens win the cascade. */
+#property-list-page {
+	--luxury-cream: var(--homepage-surface-primary);
+	--luxury-cream-secondary: var(--homepage-surface-secondary);
+	--luxury-muted: #766d84;
+	--luxury-line: var(--homepage-divider);
+	background: var(--homepage-surface-primary);
+
+	&::before {
+		background: radial-gradient(circle, rgba(217, 196, 243, 0.42), transparent 70%);
+		opacity: 0.45;
+	}
+
+	&::after {
+		background: radial-gradient(circle, rgba(242, 216, 165, 0.38), transparent 70%);
+		opacity: 0.42;
+	}
+
+	.scholarship-hero {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-secondary);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+	}
+
+	.hero-background {
+		opacity: 0.54;
+		filter: saturate(0.88) contrast(0.98);
+	}
+
+	.scholarship-hero::before {
+		background: linear-gradient(
+			90deg,
+			rgba(252, 251, 248, 0.98) 0%,
+			rgba(252, 251, 248, 0.94) 34%,
+			rgba(252, 251, 248, 0.7) 56%,
+			rgba(252, 251, 248, 0.12) 82%,
+			transparent 100%
+		);
+	}
+
+	.hero-search {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+
+		&:focus-within {
+			border-color: rgba(109, 40, 217, 0.42);
+			box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.1), var(--homepage-card-shadow-hover);
+		}
+
+		button:active {
+			box-shadow: inset 0 2px 5px rgba(42, 27, 61, 0.22), 0 4px 10px rgba(76, 29, 149, 0.16);
+			transform: none;
+		}
+	}
+
+	.destination-card {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+
+		&:hover,
+		&:focus-visible {
+			border-color: rgba(109, 40, 217, 0.28);
+			box-shadow: var(--homepage-card-shadow-hover);
+		}
+
+		.destination-overlay .country-flag-badge {
+			border-color: var(--homepage-divider);
+			background: var(--homepage-surface-card);
+			box-shadow: var(--homepage-card-shadow);
+		}
+	}
+
+	.coming-soon-badge,
+	.destination-row-next {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+		color: var(--luxury-violet-deep);
+	}
+}
+
+@media (max-width: 600px) {
+	#property-list-page .scholarship-hero::before {
+		background: linear-gradient(
+			90deg,
+			rgba(252, 251, 248, 0.98) 0%,
+			rgba(252, 251, 248, 0.91) 72%,
+			rgba(252, 251, 248, 0.58) 100%
+		);
+	}
+}
+
+/* Scholarships/Homepage visual parity. Geometry and page behavior intentionally stay unchanged. */
+#pc-wrap:has(#property-list-page),
+#mobile-wrap:has(#property-list-page) {
+	--homepage-surface-primary: #fcfbf8;
+	--homepage-surface-secondary: #f4f2f6;
+	--homepage-surface-card: #ffffff;
+	--homepage-divider: rgba(126, 87, 194, 0.12);
+	--homepage-glow: rgba(169, 132, 238, 0.045);
+	--homepage-card-shadow: 0 10px 24px rgba(48, 30, 82, 0.05), 0 3px 9px rgba(68, 43, 108, 0.025);
+	--homepage-card-shadow-hover: 0 17px 38px rgba(48, 30, 82, 0.085), 0 5px 14px rgba(68, 43, 108, 0.04);
+	--luxury-ink: #2a1b3d;
+	--luxury-violet: #6d28d9;
+	--luxury-violet-deep: #4c1d95;
+	--luxury-gold: #c9a15b;
+	--luxury-cream: var(--homepage-surface-primary);
+	--luxury-cream-secondary: var(--homepage-surface-secondary);
+	--luxury-lavender: #f3ecfc;
+	--luxury-muted: #766d84;
+	--luxury-line: var(--homepage-divider);
+}
+
+#pc-wrap:has(#property-list-page) #top .navbar .navbar-main.scholarships-navbar {
+	border-bottom-color: var(--homepage-divider);
+	background: #efedfa;
+	box-shadow: 0 1px 4px rgba(76, 29, 149, 0.035);
+
+	&.transparent {
+		background: #efedfa;
+	}
+
+	.container {
+		.router-box {
+			a {
+				color: var(--luxury-ink);
+			}
+
+			a div {
+				border-radius: 10px;
+				transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+
+				&:hover {
+					background: rgba(109, 40, 217, 0.045);
+					color: var(--luxury-violet-deep);
+				}
+
+				&.is-active {
+					background: rgba(109, 40, 217, 0.07);
+					box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.08);
+					color: var(--luxury-violet-deep);
+				}
+			}
+		}
+
+		.user-box {
+			.favorite-link,
+			.auth-links .login-link,
+			.lan-box .btn-lang.MuiButton-root {
+				border-color: var(--homepage-divider);
+				background: var(--homepage-surface-card);
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(48, 30, 82, 0.035),
+					0 7px 16px rgba(76, 29, 149, 0.025);
+				color: var(--luxury-violet-deep);
+				transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease,
+					color 180ms ease, transform 180ms ease;
+
+				&:hover {
+					border-color: rgba(109, 69, 199, 0.22);
+					background: var(--homepage-surface-card);
+					box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 3px 8px rgba(48, 30, 82, 0.045),
+						0 9px 18px rgba(76, 29, 149, 0.03);
+					color: var(--luxury-violet);
+					transform: translateY(-1px);
+				}
+
+				&:active {
+					background: var(--homepage-surface-secondary);
+					box-shadow: inset 0 1px 2px rgba(76, 29, 149, 0.045), 0 1px 4px rgba(48, 30, 82, 0.025);
+					transform: none;
+				}
+			}
+
+			.auth-links .get-started-link {
+				background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
+				box-shadow: 0 10px 22px rgba(76, 29, 149, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+				transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+
+				&:hover {
+					box-shadow: 0 14px 28px rgba(76, 29, 149, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+					transform: translateY(-1px);
+				}
+
+				&:active {
+					box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 5px rgba(76, 29, 149, 0.09);
+					transform: none;
+				}
+			}
+		}
+	}
+
+	a:focus-visible,
+	button:focus-visible {
+		outline: 3px solid rgba(126, 87, 194, 0.3);
+		outline-offset: 3px;
+	}
+}
+
+#mobile-wrap:has(#property-list-page) #top .top.scholarships-top {
+	border-color: var(--homepage-divider);
+	background: rgba(252, 251, 248, 0.9);
+	box-shadow: var(--homepage-card-shadow);
+
+	.mobile-top-row .btn-lang.MuiButton-root {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+		color: var(--luxury-ink);
+	}
+
+	.mobile-router a {
+		color: var(--luxury-ink);
+
+		div.is-active {
+			border-color: rgba(109, 40, 217, 0.1);
+			background: rgba(109, 40, 217, 0.06);
+			color: var(--luxury-violet-deep);
+		}
+	}
+}
+
+#property-list-page {
+	background: var(--homepage-surface-primary);
+
+	&::before {
+		background: radial-gradient(circle, rgba(217, 196, 243, 0.42), transparent 70%);
+		opacity: 0.45;
+	}
+
+	&::after {
+		background: radial-gradient(circle, rgba(242, 216, 165, 0.38), transparent 70%);
+		opacity: 0.42;
+	}
+
+	.scholarship-hero {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-secondary);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+	}
+
+	.hero-background {
+		opacity: 0.54;
+		filter: saturate(0.88) contrast(0.98);
+	}
+
+	.scholarship-hero::before {
+		background: linear-gradient(
+			90deg,
+			rgba(252, 251, 248, 0.98) 0%,
+			rgba(252, 251, 248, 0.94) 34%,
+			rgba(252, 251, 248, 0.7) 56%,
+			rgba(252, 251, 248, 0.12) 82%,
+			transparent 100%
+		);
+	}
+
+	.hero-search {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+
+		> svg {
+			color: var(--luxury-violet);
+		}
+
+		input::placeholder {
+			color: var(--luxury-muted);
+		}
+
+		&:focus-within {
+			border-color: rgba(109, 40, 217, 0.42);
+			box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.1), var(--homepage-card-shadow-hover);
+		}
+
+		button {
+			background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
+
+			&:active {
+				box-shadow: inset 0 2px 5px rgba(42, 27, 61, 0.22), 0 4px 10px rgba(76, 29, 149, 0.16);
+				transform: none;
+			}
+		}
+	}
+
+	.destination-card {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+
+		&:hover,
+		&:focus-visible {
+			border-color: rgba(109, 40, 217, 0.28);
+			box-shadow: var(--homepage-card-shadow-hover);
+		}
+
+		.destination-overlay .country-flag-badge {
+			border-color: var(--homepage-divider);
+			background: var(--homepage-surface-card);
+			box-shadow: var(--homepage-card-shadow);
+		}
+	}
+
+	.coming-soon-badge,
+	.destination-row-next {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+		color: var(--luxury-violet-deep);
+	}
+}
+
+@media (max-width: 600px) {
+	#property-list-page .scholarship-hero::before {
+		background: linear-gradient(
+			90deg,
+			rgba(252, 251, 248, 0.98) 0%,
+			rgba(252, 251, 248, 0.91) 72%,
+			rgba(252, 251, 248, 0.58) 100%
+		);
+	}
+}
+
 /* Luxury Education rollout — Scholarships page only. */
 #property-list-page {
 	--luxury-ink: #2a1b3d;
@@ -2372,5 +2696,87 @@ $surface: #f6f7fa;
 		.scholarship-card:hover .scholarship-card-image img {
 			transform: none !important;
 		}
+	}
+}
+
+/* Final parity layer: intentionally last so it supersedes the legacy page theme. */
+#property-list-page {
+	--luxury-cream: var(--homepage-surface-primary);
+	--luxury-cream-secondary: var(--homepage-surface-secondary);
+	--luxury-muted: #766d84;
+	--luxury-line: var(--homepage-divider);
+	background: var(--homepage-surface-primary);
+
+	&::before {
+		background: radial-gradient(circle, rgba(217, 196, 243, 0.42), transparent 70%);
+		opacity: 0.45;
+	}
+
+	&::after {
+		background: radial-gradient(circle, rgba(242, 216, 165, 0.38), transparent 70%);
+		opacity: 0.42;
+	}
+
+	.scholarship-hero {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-secondary);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+	}
+
+	.hero-background {
+		opacity: 0.54;
+		filter: saturate(0.88) contrast(0.98);
+	}
+
+	.scholarship-hero::before {
+		background: linear-gradient(90deg, rgba(252, 251, 248, 0.98) 0%, rgba(252, 251, 248, 0.94) 34%, rgba(252, 251, 248, 0.7) 56%, rgba(252, 251, 248, 0.12) 82%, transparent 100%);
+	}
+
+	.hero-search {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+
+		&:focus-within {
+			border-color: rgba(109, 40, 217, 0.42);
+			box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.1), var(--homepage-card-shadow-hover);
+		}
+
+		button:active {
+			box-shadow: inset 0 2px 5px rgba(42, 27, 61, 0.22), 0 4px 10px rgba(76, 29, 149, 0.16);
+			transform: none;
+		}
+	}
+
+	.destination-card {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+
+		&:hover,
+		&:focus-visible {
+			border-color: rgba(109, 40, 217, 0.28);
+			box-shadow: var(--homepage-card-shadow-hover);
+		}
+
+		.destination-overlay .country-flag-badge {
+			border-color: var(--homepage-divider);
+			background: var(--homepage-surface-card);
+			box-shadow: var(--homepage-card-shadow);
+		}
+	}
+
+	.coming-soon-badge,
+	.destination-row-next {
+		border-color: var(--homepage-divider);
+		background: var(--homepage-surface-card);
+		box-shadow: var(--homepage-card-shadow);
+		color: var(--luxury-violet-deep);
+	}
+}
+
+@media (max-width: 600px) {
+	#property-list-page .scholarship-hero::before {
+		background: linear-gradient(90deg, rgba(252, 251, 248, 0.98) 0%, rgba(252, 251, 248, 0.91) 72%, rgba(252, 251, 248, 0.58) 100%);
 	}
 }
