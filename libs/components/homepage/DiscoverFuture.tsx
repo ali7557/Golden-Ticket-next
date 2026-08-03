@@ -9,7 +9,6 @@ import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
 import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { MotionConfig, motion, useReducedMotion, useSpring } from 'motion/react';
-import LeadingUniversities from './LeadingUniversities';
 
 const features = [
 	{
@@ -280,7 +279,6 @@ const DiscoverFuture = () => {
 				</motion.div>
 			</Box>
 
-			<LeadingUniversities />
 		</MotionConfig>
 	);
 };

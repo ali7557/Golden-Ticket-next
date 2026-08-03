@@ -65,23 +65,15 @@ const LeadingUniversities = () => {
 								<motion.div
 									className="university-logo-card"
 									key={`${university.name}-${isDuplicate ? 'duplicate' : 'primary'}`}
-									whileHover={
-										shouldReduceMotion
-											? undefined
-											: {
-													y: -4,
-													borderColor: 'rgba(112, 72, 190, 0.7)',
-													boxShadow: '0 16px 34px rgba(53, 34, 93, 0.12)',
-											  }
-									}
 								>
 									<Image
 										className="university-logo-image"
 										src={university.image}
-										alt={university.name}
+										alt=""
 										width={140}
 										height={60}
 									/>
+									<span className="university-name">{university.name}</span>
 								</motion.div>
 							))}
 						</div>
