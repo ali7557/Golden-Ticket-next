@@ -166,6 +166,20 @@ export const CREATE_PROPERTY = gql`
 	mutation CreateProperty($input: PropertyInput!) {
 		createProperty(input: $input) {
 			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			degreeLevels
+			scholarshipType
+			fundingCoverage
+			fieldOfStudy
+			languageRequirement
+			eligibleNationalities
+			applicationDeadline
+			officialApplicationUrl
+			description
+			scholarshipImages
+			publicationStatus
 			propertyType
 			propertyStatus
 			propertyLocation
@@ -181,6 +195,12 @@ export const CREATE_PROPERTY = gql`
 			propertyDesc
 			propertyBarter
 			propertyRent
+			scholarshipType
+			fundingCoverage
+			applicationDeadline
+			languageRequirement
+			eligibleNationalities
+			officialApplicationUrl
 			memberId
 			soldAt
 			deletedAt
@@ -195,6 +215,20 @@ export const UPDATE_PROPERTY = gql`
 	mutation UpdateProperty($input: PropertyUpdate!) {
 		updateProperty(input: $input) {
 			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			degreeLevels
+			scholarshipType
+			fundingCoverage
+			fieldOfStudy
+			languageRequirement
+			eligibleNationalities
+			applicationDeadline
+			officialApplicationUrl
+			description
+			scholarshipImages
+			publicationStatus
 			propertyType
 			propertyStatus
 			propertyLocation
@@ -210,6 +244,12 @@ export const UPDATE_PROPERTY = gql`
 			propertyDesc
 			propertyBarter
 			propertyRent
+			scholarshipType
+			fundingCoverage
+			applicationDeadline
+			languageRequirement
+			eligibleNationalities
+			officialApplicationUrl
 			memberId
 			soldAt
 			deletedAt

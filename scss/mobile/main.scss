@@ -33,6 +33,14 @@
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
+
+			.mobile-account-box { display: flex; align-items: center; gap: 8px; }
+			.login-user { width: 38px; height: 38px; padding: 0; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; background: transparent; overflow: hidden; }
+			.login-user img { width: 100%; height: 100%; object-fit: cover; }
+			.account-loading { width: 38px; height: 38px; }
+			.auth-links { flex-direction: row; align-items: center; gap: 8px; }
+			.auth-links a { color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+			.auth-links .get-started-link { padding: 8px 10px; border-radius: 999px; background: #f7cf68; color: #071026; }
 		}
 
 		.golden-ticket-logo {
@@ -1131,6 +1139,44 @@
 		}
 	}
 
+}
+
+#mobile-wrap #my-page {
+	min-height: calc(100vh - 128px);
+	padding: 24px 16px 48px;
+	background: #f7f8fc;
+
+	> .container { width: 100%; padding: 0; }
+	.my-page { width: 100%; gap: 16px; }
+	.dashboard-header { min-height: 140px; max-height: 160px; padding: 22px 20px; gap: 16px; justify-content: center; border: 1px solid rgba(79,45,147,.12); border-radius: 16px; background: linear-gradient(135deg,#fff,#f6f1ff); box-shadow: 0 10px 24px rgba(43,25,84,.07); }
+	.dashboard-header h1 { margin: 0; color: #21143f; font-size: 23px; font-weight: 700; line-height: 1.2; }
+	.dashboard-header p { margin: 7px 0 0; color: #6f6680; font-size: 13px; }
+	.dashboard-add-scholarship { align-self: flex-start; height: 40px; border-radius: 10px; background: #4f2d93; text-transform: none; }
+	.back-frame { width: 100%; gap: 16px; }
+	.left-config { width: 100%; height: auto; border: 1px solid rgba(79,45,147,.12); border-radius: 16px; background: #fff; box-shadow: 0 8px 20px rgba(43,25,84,.06); }
+	.left-config > .MuiStack-root { padding: 20px 16px; }
+	.left-config .profile { flex-direction: row; align-items: center; }
+	.left-config .profile-img img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
+	.left-config .user-info { margin-left: 14px; }
+	.left-config .sections { margin-top: 20px; gap: 18px; }
+	.left-config .section { height: auto; }
+	.left-config .sub-section { width: 100%; height: auto; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 7px; }
+	.left-config .sub-section li { width: auto; min-height: 38px; margin: 0; padding: 0 10px; border-radius: 9px; }
+	.left-config .sub-section li a { width: 100%; }
+	.left-config .flex-box { display: flex; align-items: center; }
+	.left-config .sub-title { margin-left: 8px; color: #21143f; font-size: 12px; font-weight: 600; line-height: 38px; white-space: nowrap; }
+	.left-config .focus { background: #4f2d93; }
+	.left-config .focus .sub-title { color: #fff; }
+	.left-config .com-icon { width: 14px; height: 14px; }
+	.left-config .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #a99abd; }
+	.main-config, .list-config { width: 100%; min-width: 0; margin: 0; }
+	#add-property-page, #my-property-page { width: 100%; }
+}
+
+@media (max-width: 520px) {
+	#mobile-wrap .top .mobile-top-row .golden-ticket-logo { width: min(142px, 38vw); }
+	#mobile-wrap .top .mobile-top-row .language-name { display: none; }
+	#mobile-wrap #my-page .dashboard-header { max-height: none; }
 }
 
 /* Homepage popular study destinations */

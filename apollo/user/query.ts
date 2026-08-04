@@ -86,6 +86,20 @@ export const GET_PROPERTY = gql`
 	query GetProperty($input: String!) {
 		getProperty(propertyId: $input) {
 			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			degreeLevels
+			scholarshipType
+			fundingCoverage
+			fieldOfStudy
+			languageRequirement
+			eligibleNationalities
+			applicationDeadline
+			officialApplicationUrl
+			description
+			scholarshipImages
+			publicationStatus
 			propertyType
 			propertyStatus
 			propertyLocation
@@ -101,6 +115,12 @@ export const GET_PROPERTY = gql`
 			propertyDesc
 			propertyBarter
 			propertyRent
+			scholarshipType
+			fundingCoverage
+			applicationDeadline
+			languageRequirement
+			eligibleNationalities
+			officialApplicationUrl
 			memberId
 			soldAt
 			deletedAt
@@ -142,6 +162,17 @@ export const GET_PROPERTIES = gql`
 		getProperties(input: $input) {
 			list {
 				_id
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				applicationDeadline
+				description
+				scholarshipImages
+				publicationStatus
 				propertyType
 				propertyStatus
 				propertyLocation
@@ -158,6 +189,12 @@ export const GET_PROPERTIES = gql`
 				propertyDesc
 				propertyBarter
 				propertyRent
+				scholarshipType
+				fundingCoverage
+				applicationDeadline
+				languageRequirement
+				eligibleNationalities
+				officialApplicationUrl
 				memberId
 				soldAt
 				deletedAt
@@ -204,6 +241,20 @@ export const GET_AGENT_PROPERTIES = gql`
 		getAgentProperties(input: $input) {
 			list {
 				_id
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				languageRequirement
+				eligibleNationalities
+				applicationDeadline
+				officialApplicationUrl
+				description
+				scholarshipImages
+				publicationStatus
 				propertyType
 				propertyStatus
 				propertyLocation
@@ -219,6 +270,12 @@ export const GET_AGENT_PROPERTIES = gql`
 				propertyDesc
 				propertyBarter
 				propertyRent
+				scholarshipType
+				fundingCoverage
+				applicationDeadline
+				languageRequirement
+				eligibleNationalities
+				officialApplicationUrl
 				memberId
 				soldAt
 				deletedAt

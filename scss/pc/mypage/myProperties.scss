@@ -6,6 +6,13 @@
 			display: flex;
 			flex-direction: column;
 			gap: 57px;
+			.state-box { min-height: 280px; align-items: center; justify-content: center; gap: 15px; }
+			.tab-name-box button { border: 0; background: transparent; }
+			.scholarship-management-card { align-items: center; gap: 18px; }
+			.scholarship-management-card .image-box { border: 0; background: transparent; cursor: pointer; flex: 0 0 110px; }
+			.scholarship-management-card .scholarship-meta, .scholarship-management-card .deadline { color: #717171; font-size: 11px; margin-top: 5px; }
+			.scholarship-management-card .action-box { margin-left: auto; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+			@media (max-width: 900px) { .scholarship-management-card { flex-wrap: wrap; } .scholarship-management-card .information-box { width: calc(100% - 155px); } .scholarship-management-card .date-box, .scholarship-management-card .status-box, .scholarship-management-card .views-box { width: auto; margin-right: 0; } .scholarship-management-card .action-box { width: 100%; } }
 			.main-title-box {
 				width: auto;
 				height: auto;

@@ -6,6 +6,24 @@
 			display: flex;
 			flex-direction: column;
 			gap: 35px;
+			.scholarship-form { gap: 32px; }
+			.section-title { margin-bottom: 18px; font-size: 18px; font-weight: 600; color: #181a20; }
+			.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+			.field-grid.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+			.scholarship-field { gap: 8px; }
+			.scholarship-field label { font-size: 14px; font-weight: 600; color: #181a20; }
+			.scholarship-field label span, .field-error { color: #c62828; }
+			.field-error { margin-top: 2px; font-size: 12px; }
+			.scholarship-field input, .scholarship-field select, .scholarship-field textarea { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; background: #fff; color: #181a20; font: inherit; }
+			.scholarship-field input, .scholarship-field select { height: 47px; }
+			.scholarship-field textarea { resize: vertical; min-height: 160px; }
+			.upload-help { margin-bottom: 14px; color: #717171; font-size: 13px; }
+			.image-previews { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+			.image-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; border: 1px solid #ddd; }
+			.image-preview img { width: 100%; height: 100%; object-fit: cover; }
+			.image-preview button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(0,0,0,.72); color: #fff; cursor: pointer; }
+			.submission-actions { justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+			@media (max-width: 900px) { .field-grid, .field-grid.three-columns { grid-template-columns: 1fr; } .image-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } .config { padding: 24px 18px; } }
 			.main-title-box {
 				margin-bottom: 21px;
 				.main-title {

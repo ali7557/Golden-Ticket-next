@@ -332,3 +332,84 @@
 		}
 	}
 }
+
+// Authenticated dashboard shell
+#pc-wrap #my-page {
+	min-height: calc(100vh - 92px);
+	background: #f7f8fc;
+
+	> .container {
+		width: min(1320px, calc(100% - 48px));
+	}
+
+	.my-page {
+		width: 100%;
+		padding-top: 120px;
+		padding-bottom: 64px;
+		gap: 22px;
+	}
+
+	.dashboard-header {
+		min-height: 140px;
+		max-height: 160px;
+		padding: 28px 34px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		border: 1px solid rgba(79, 45, 147, 0.12);
+		border-radius: 18px;
+		background: linear-gradient(135deg, #ffffff 0%, #f6f1ff 100%);
+		box-shadow: 0 12px 30px rgba(43, 25, 84, 0.08);
+
+		h1 { margin: 0; color: #21143f; font-size: clamp(24px, 2.2vw, 32px); font-weight: 700; line-height: 1.2; }
+		p { margin: 9px 0 0; color: #6f6680; font-size: 15px; }
+		.dashboard-add-scholarship { min-width: 178px; height: 46px; border-radius: 12px; background: #4f2d93; text-transform: none; font-weight: 700; }
+	}
+
+	.back-frame {
+		width: 100%;
+		margin: 0;
+		display: grid;
+		grid-template-columns: 270px minmax(0, 1fr);
+		align-items: start;
+		gap: 22px;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+
+		.left-config {
+			position: sticky;
+			top: 116px;
+			width: 100%;
+			height: auto;
+			margin: 0;
+			border-radius: 16px;
+			border: 1px solid rgba(79, 45, 147, 0.12);
+			box-shadow: 0 8px 24px rgba(43, 25, 84, 0.06);
+
+			.sections { gap: 24px; margin-top: 24px; }
+			.sections .section { height: auto; }
+			.sections .section .sub-section { width: 100%; height: auto; align-items: stretch; }
+			.sections .section .sub-section li { width: 100%; min-height: 38px; height: auto; }
+			.sections .section .sub-section .focus { min-height: 42px; height: auto; background: #4f2d93; }
+			.status-link { padding-left: 24px; }
+			.status-dot { width: 7px; height: 7px; margin-left: 12px; border-radius: 50%; background: #a99abd; }
+		}
+
+		.main-config {
+			width: 100%;
+			min-width: 0;
+			margin-top: 0;
+			margin-bottom: 0;
+			align-items: stretch;
+			gap: 22px;
+		}
+	}
+}
+
+@media (max-width: 1050px) {
+	#pc-wrap #my-page .back-frame { grid-template-columns: 230px minmax(0, 1fr); }
+	#pc-wrap #my-page .dashboard-header { padding: 24px; }
+}

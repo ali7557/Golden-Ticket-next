@@ -1,181 +1,81 @@
-import React, { useState } from 'react';
-import { NextPage } from 'next';
-import { Pagination, Stack, Typography } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { PropertyCard } from './PropertyCard';
+import React, { useEffect, useState } from 'react';
+import { Alert, CircularProgress, Pagination, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
-import { Property } from '../../types/property/property';
-import { AgentPropertiesInquiry } from '../../types/property/property.input';
-import { T } from '../../types/common';
-import { PropertyStatus } from '../../enums/property.enum';
-import { userVar } from '../../../apollo/store';
 import { useRouter } from 'next/router';
 import { UPDATE_PROPERTY } from '../../../apollo/user/mutation';
 import { GET_AGENT_PROPERTIES } from '../../../apollo/user/query';
+import { userVar } from '../../../apollo/store';
+import { ScholarshipStatus, ScholarshipSubmissionAction } from '../../enums/property.enum';
 import { sweetConfirmAlert, sweetErrorHandling } from '../../sweetAlert';
+import { Property } from '../../types/property/property';
+import { PropertyCard } from './PropertyCard';
 
-const MyProperties: NextPage = ({ initialInput, ...props }: any) => {
-	const device = useDeviceDetect();
-	const [searchFilter, setSearchFilter] = useState<AgentPropertiesInquiry>(initialInput);
-	const [agentProperties, setAgentProperties] = useState<Property[]>([]);
-	const [total, setTotal] = useState<number>(0);
-	const user = useReactiveVar(userVar);
+const tabs = [
+	{ status: ScholarshipStatus.PUBLISHED, label: 'Published' },
+	{ status: ScholarshipStatus.DRAFT, label: 'Drafts' },
+	{ status: ScholarshipStatus.PENDING_REVIEW, label: 'Pending Review' },
+	{ status: ScholarshipStatus.ARCHIVED, label: 'Archived' },
+];
+
+const MyProperties = () => {
 	const router = useRouter();
+	const user = useReactiveVar(userVar);
+	const requestedStatus = tabs.some((tab) => tab.status === router.query.status) ? router.query.status as ScholarshipStatus : ScholarshipStatus.PUBLISHED;
+	const [status, setStatus] = useState<ScholarshipStatus>(requestedStatus);
+	const [page, setPage] = useState(1);
+	const [actionError, setActionError] = useState('');
+	const [updateProperty, { loading: updating }] = useMutation(UPDATE_PROPERTY);
+	const input = { page, limit: 5, sort: 'updatedAt', search: { publicationStatus: status } };
+	const { data, loading, error, refetch } = useQuery(GET_AGENT_PROPERTIES, { fetchPolicy: 'network-only', variables: { input }, notifyOnNetworkStatusChange: true });
+	const scholarships: Property[] = data?.getAgentProperties?.list ?? [];
+	const total = data?.getAgentProperties?.metaCounter?.[0]?.total ?? 0;
 
-	/** APOLLO REQUESTS **/
-	const [updateProperty] = useMutation(UPDATE_PROPERTY);
+	useEffect(() => {
+		if (router.isReady && user?.memberType !== 'AGENT') router.replace('/mypage?category=myProfile').then();
+	}, [router.isReady, user?.memberType]);
 
-	const {
-		loading: getAgentPropertiesLoading,
-		data: getAgentPropertiesData,
-		error: getAgentPropertiesError,
-		refetch: getAgentPropertiesRefetch,
-	} = useQuery(GET_AGENT_PROPERTIES, {
-		fetchPolicy: 'network-only',
-		variables: { input: searchFilter },
-		notifyOnNetworkStatusChange: true,
-		onCompleted: (data: T) => {
-			setAgentProperties(data?.getAgentProperties?.list);
-			setTotal(data?.getAgentProperties?.metaCounter[0].total ?? 0);
-		},
-	});
+	useEffect(() => {
+		if (!router.isReady) return;
+		const nextStatus = tabs.some((tab) => tab.status === router.query.status)
+			? router.query.status as ScholarshipStatus
+			: ScholarshipStatus.PUBLISHED;
+		setStatus(nextStatus);
+		setPage(1);
+		setActionError('');
+	}, [router.isReady, router.query.status]);
 
-	/** HANDLERS **/
-	const paginationHandler = (e: T, value: number) => {
-		setSearchFilter({ ...searchFilter, page: value });
+	const selectStatus = (next: ScholarshipStatus) => {
+		setStatus(next);
+		setPage(1);
+		setActionError('');
+		router.replace({ pathname: '/mypage', query: { category: 'myProperties', status: next } }, undefined, { shallow: true }).then();
 	};
 
-	const changeStatusHandler = (value: PropertyStatus) => {
-		setSearchFilter({ ...searchFilter, search: { propertyStatus: value } });
-	};
-
-	const deletePropertyHandler = async (id: string) => {
+	const changeStatus = async (id: string, next: ScholarshipSubmissionAction) => {
+		const action = next === ScholarshipSubmissionAction.ARCHIVE ? 'archive' : 'submit for review';
+		if (!(await sweetConfirmAlert(`Are you sure you want to ${action} this scholarship?`))) return;
 		try {
-			if (await sweetConfirmAlert('Are you sure to delete this property?')) {
-				await updateProperty({
-					variables: {
-						input: {
-							_id: id,
-							propertyStatus: 'DELETE',
-						},
-					},
-				});
-
-				await getAgentPropertiesRefetch({ input: searchFilter });
-			}
+			setActionError('');
+			await updateProperty({ variables: { input: { _id: id, submissionAction: next } } });
+			await refetch({ input });
 		} catch (err: any) {
-			sweetErrorHandling(err);
-		}
-	};
-
-	const updatePropertyHandler = async (status: string, id: string) => {
-		try {
-			if (await sweetConfirmAlert(`Are you sure change to ${status} status?`)) {
-				await updateProperty({
-					variables: {
-						input: {
-							_id: id,
-							propertyStatus: status,
-						},
-					},
-				});
-				await getAgentPropertiesRefetch({ input: searchFilter });
-			}
-		} catch (err: any) {
+			setActionError(err.message || 'The scholarship could not be updated.');
 			await sweetErrorHandling(err);
 		}
 	};
 
-	if (user?.memberType !== 'AGENT') {
-		router.back();
-	}
-
-	if (device === 'mobile') {
-		return <div>GOLDEN TICKET SCHOLARSHIPS MOBILE</div>;
-	} else {
-		return (
-			<div id="my-property-page">
-				<Stack className="main-title-box">
-					<Stack className="right-box">
-						<Typography className="main-title">My Scholarships</Typography>
-						<Typography className="sub-title">We are glad to see you again!</Typography>
-					</Stack>
-				</Stack>
-				<Stack className="property-list-box">
-					<Stack className="tab-name-box">
-						<Typography
-							onClick={() => changeStatusHandler(PropertyStatus.ACTIVE)}
-							className={searchFilter.search.propertyStatus === 'ACTIVE' ? 'active-tab-name' : 'tab-name'}
-						>
-							On Sale
-						</Typography>
-						<Typography
-							onClick={() => changeStatusHandler(PropertyStatus.SOLD)}
-							className={searchFilter.search.propertyStatus === 'SOLD' ? 'active-tab-name' : 'tab-name'}
-						>
-							On Sold
-						</Typography>
-					</Stack>
-					<Stack className="list-box">
-						<Stack className="listing-title-box">
-							<Typography className="title-text">Listing title</Typography>
-							<Typography className="title-text">Date Published</Typography>
-							<Typography className="title-text">Status</Typography>
-							<Typography className="title-text">View</Typography>
-							{searchFilter.search.propertyStatus === 'ACTIVE' &&
-								<Typography className="title-text">Action</Typography>
-							}
-						</Stack>
-
-						{agentProperties?.length === 0 ? (
-							<div className={'no-data'}>
-								<img src="/img/icons/icoAlert.svg" alt="" />
-								<p>No Scholarship found!</p>
-							</div>
-						) : (
-							agentProperties.map((property: Property) => {
-								return (
-									<PropertyCard
-										property={property}
-										deletePropertyHandler={deletePropertyHandler}
-										updatePropertyHandler={updatePropertyHandler}
-									/>
-								);
-							})
-						)}
-
-						{agentProperties.length !== 0 && (
-							<Stack className="pagination-config">
-								<Stack className="pagination-box">
-									<Pagination
-										count={Math.ceil(total / searchFilter.limit)}
-										page={searchFilter.page}
-										shape="circular"
-										color="primary"
-										onChange={paginationHandler}
-									/>
-								</Stack>
-								<Stack className="total-result">
-									<Typography>{total} scholarships available</Typography>
-								</Stack>
-							</Stack>
-						)}
-					</Stack>
-				</Stack>
-			</div>
-		);
-	}
-};
-
-MyProperties.defaultProps = {
-	initialInput: {
-		page: 1,
-		limit: 5,
-		sort: 'createdAt',
-		search: {
-			propertyStatus: 'ACTIVE',
-		},
-	},
+	if (user?.memberType !== 'AGENT') return null;
+	return <div id="my-property-page">
+		<Stack className="main-title-box"><Stack className="right-box"><Typography className="main-title">My Scholarships</Typography><Typography className="sub-title">Manage drafts, reviews, and published opportunities.</Typography></Stack></Stack>
+		{(error || actionError) && <Alert severity="error">{error?.message || actionError}</Alert>}
+		<Stack className="property-list-box">
+			<Stack className="tab-name-box" role="tablist" aria-label="Scholarship status">{tabs.map((tab) => <button key={tab.status} type="button" role="tab" aria-selected={status === tab.status} className={status === tab.status ? 'active-tab-name' : 'tab-name'} onClick={() => selectStatus(tab.status)}>{tab.label}</button>)}</Stack>
+			<Stack className="list-box">
+				{loading ? <Stack className="state-box"><CircularProgress /><Typography>Loading scholarships…</Typography></Stack> : scholarships.length === 0 ? <div className="no-data"><img src="/img/icons/icoAlert.svg" alt="" /><p>No {tabs.find((tab) => tab.status === status)?.label.toLowerCase()} scholarships found.</p></div> : scholarships.map((scholarship) => <PropertyCard key={scholarship._id} property={scholarship} updatePropertyHandler={changeStatus} disabled={updating} />)}
+				{total > 0 && <Stack className="pagination-config"><Pagination count={Math.ceil(total / 5)} page={page} color="primary" onChange={(_, value) => setPage(value)} /><Typography>{total} scholarship{total === 1 ? '' : 's'}</Typography></Stack>}
+			</Stack>
+		</Stack>
+	</div>;
 };
 
 export default MyProperties;

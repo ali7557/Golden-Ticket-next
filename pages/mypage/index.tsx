@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
-import { Stack } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import MyProperties from '../../libs/components/mypage/MyProperties';
@@ -20,6 +20,7 @@ import MemberFollowings from '../../libs/components/member/MemberFollowings';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
 import { Messages } from '../../libs/config';
+import { useRequireAuth } from '../../libs/hooks/useRequireAuth';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -32,6 +33,8 @@ const MyPage: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const category: any = router.query?.category ?? 'myProfile';
+	const authReady = useRequireAuth();
+	const [greeting, setGreeting] = useState('Hello');
 
 	/** APOLLO REQUESTS **/
 	const [subscribe] = useMutation(SUBSCRIBE);
@@ -40,8 +43,9 @@ const MyPage: NextPage = () => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (!user._id) router.push('/').then();
-	}, [user]);
+		const hour = new Date().getHours();
+		setGreeting(hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+	}, []);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -105,18 +109,30 @@ const MyPage: NextPage = () => {
 		}
 	};
 
-	if (device === 'mobile') {
-		return <div>MY PAGE</div>;
-	} else {
-		return (
+	if (!authReady || !user._id) return null;
+
+	const displayName = user.memberFullName?.trim() || user.memberNick?.trim() || 'there';
+
+	return (
 			<div id="my-page" style={{ position: 'relative' }}>
 				<div className="container">
 					<Stack className={'my-page'}>
+						<Stack component="header" className="dashboard-header">
+							<Stack className="dashboard-heading-copy">
+								<Typography component="h1">{greeting}, {displayName} <span aria-hidden="true">👋</span></Typography>
+								<Typography component="p">Manage your scholarships, profile and activity.</Typography>
+							</Stack>
+							{user.memberType === 'AGENT' && (
+								<Button className="dashboard-add-scholarship" variant="contained" onClick={() => router.push({ pathname: '/mypage', query: { category: 'addProperty' } })}>
+									+ Add Scholarship
+								</Button>
+							)}
+						</Stack>
 						<Stack className={'back-frame'}>
 							<Stack className={'left-config'}>
 								<MyMenu />
 							</Stack>
-							<Stack className="main-config" mb={'76px'}>
+							<Stack className="main-config">
 								<Stack className={'list-config'}>
 									{category === 'addProperty' && <AddProperty />}
 									{category === 'myProperties' && <MyProperties />}
@@ -148,7 +164,6 @@ const MyPage: NextPage = () => {
 				</div>
 			</div>
 		);
-	}
 };
 
 export default withLayoutBasic(MyPage);

@@ -11,6 +11,7 @@ import { logOut } from '../../auth';
 import { sweetConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
 import { getMemberImageSrc } from '../../utils';
 import { useTranslation } from 'next-i18next';
+import { ScholarshipStatus } from '../../enums/property.enum';
 
 const MyMenu = () => {
 	const { t } = useTranslation('common');
@@ -18,6 +19,7 @@ const MyMenu = () => {
 	const router = useRouter();
 	const pathname = router.query.category ?? 'myProfile';
 	const category: any = router.query?.category ?? 'myProfile';
+	const scholarshipStatus = router.query?.status;
 	const user = useReactiveVar(userVar);
 
 	/** HANDLERS **/
@@ -29,10 +31,7 @@ const MyMenu = () => {
 		}
 	};
 
-	if (device === 'mobile') {
-		return <div>MY MENU</div>;
-	} else {
-		return (
+	return (
 			<Stack width={'100%'} padding={'30px 24px'}>
 				<Stack className={'profile'}>
 					<Box component={'div'} className={'profile-img'}>
@@ -54,7 +53,7 @@ const MyMenu = () => {
 					</Stack>
 				</Stack>
 				<Stack className={'sections'}>
-					<Stack className={'section'} style={{ height: user.memberType === 'AGENT' ? '228px' : '153px' }}>
+					<Stack className={'section'}>
 						<Typography className="title" variant={'h5'}>
 							MANAGE LISTINGS
 						</Typography>
@@ -76,7 +75,7 @@ const MyMenu = () => {
 													<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt={'com_icon'} />
 												)}
 												<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-													Add Property
+													Add Scholarship
 												</Typography>
 												<IconButton aria-label="delete" sx={{ ml: '40px' }}>
 													<PortraitIcon style={{ color: 'red' }} />
@@ -84,7 +83,7 @@ const MyMenu = () => {
 											</div>
 										</Link>
 									</ListItem>
-									<ListItem className={pathname === 'myProperties' ? 'focus' : ''}>
+									<ListItem className={pathname === 'myProperties' && !scholarshipStatus ? 'focus' : ''}>
 										<Link
 											href={{
 												pathname: '/mypage',
@@ -107,6 +106,17 @@ const MyMenu = () => {
 											</div>
 										</Link>
 									</ListItem>
+									{[
+										{ label: 'Drafts', status: ScholarshipStatus.DRAFT },
+										{ label: 'Pending Review', status: ScholarshipStatus.PENDING_REVIEW },
+										{ label: 'Published', status: ScholarshipStatus.PUBLISHED },
+									].map((item) => (
+										<ListItem key={item.status} className={category === 'myProperties' && scholarshipStatus === item.status ? 'focus' : 'status-link'}>
+											<Link href={{ pathname: '/mypage', query: { category: 'myProperties', status: item.status } }} scroll={false}>
+												<div className="flex-box"><span className="status-dot" aria-hidden="true" /><Typography className="sub-title" component="p">{item.label}</Typography></div>
+											</Link>
+										</ListItem>
+									))}
 								</>
 							)}
 							<ListItem className={pathname === 'myFavorites' ? 'focus' : ''}>
@@ -336,7 +346,6 @@ const MyMenu = () => {
 				</Stack>
 			</Stack>
 		);
-	}
 };
 
 export default MyMenu;

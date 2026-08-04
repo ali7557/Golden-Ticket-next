@@ -14,7 +14,7 @@ import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { Check, Language, Logout } from '@mui/icons-material';
+import { AdminPanelSettings, Check, Language, Logout, Person } from '@mui/icons-material';
 import { getMemberImageSrc } from '../utils';
 
 const languages = [
@@ -63,6 +63,7 @@ const Top = () => {
 	const [bgColor, setBgColor] = useState<boolean>(false);
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
+	const [authInitialized, setAuthInitialized] = useState(false);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -87,7 +88,13 @@ const Top = () => {
 
 	useEffect(() => {
 		const jwt = getJwtToken();
-		if (jwt) updateUserInfo(jwt);
+		try {
+			if (jwt) updateUserInfo(jwt);
+		} catch {
+			localStorage.removeItem('accessToken');
+		} finally {
+			setAuthInitialized(true);
+		}
 	}, []);
 
 	/** HANDLERS **/
@@ -221,6 +228,49 @@ const Top = () => {
 			</StyledMenu>
 		</div>
 	);
+	const closeAccountMenu = () => setLogoutAnchor(null);
+	const navigateFromAccountMenu = async (href: string) => {
+		closeAccountMenu();
+		await router.push(href);
+	};
+	const accountControls = !authInitialized ? (
+		<span className="account-loading" aria-hidden="true" />
+	) : user?._id ? (
+		<>
+			<button
+				type="button"
+				className="login-user"
+				onClick={(event) => setLogoutAnchor(event.currentTarget)}
+				aria-label={t('Open account menu')}
+				aria-haspopup="menu"
+				aria-expanded={logoutOpen}
+				aria-controls={logoutOpen ? 'account-menu' : undefined}
+			>
+				<img src={getMemberImageSrc(user?.memberImage)} alt="" />
+			</button>
+			<Menu id="account-menu" anchorEl={logoutAnchor} open={logoutOpen} onClose={closeAccountMenu} sx={{ mt: '5px' }}>
+				<MenuItem onClick={() => void navigateFromAccountMenu('/mypage')}>
+					<Person fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+					{t('My Page')}
+				</MenuItem>
+				{user.memberType === 'ADMIN' && (
+					<MenuItem onClick={() => void navigateFromAccountMenu('/_admin/users')}>
+						<AdminPanelSettings fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+						{t('Admin Dashboard')}
+					</MenuItem>
+				)}
+				<MenuItem onClick={() => { closeAccountMenu(); logOut(); }}>
+					<Logout fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+					{t('Logout')}
+				</MenuItem>
+			</Menu>
+		</>
+	) : (
+		<Stack className="auth-links">
+			<Link href="/account/join"><span className="login-link">{t('Sign In')}</span></Link>
+			<Link href="/account/join?view=signup"><span className="get-started-link">{t('Sign Up')}</span></Link>
+		</Stack>
+	);
 
 	if (typeof window !== 'undefined') {
 		window.addEventListener('scroll', changeNavbarColor);
@@ -231,7 +281,7 @@ const Top = () => {
 			<Stack className={`top compact-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="mobile-top-row">
 					<GoldenTicketLogo variant={logoVariant} />
-					{languageSelector}
+					<div className="mobile-account-box">{accountControls}{languageSelector}</div>
 				</div>
 				<Stack className={'mobile-router'}>
 					{navigationItems.map((item) => (
@@ -272,42 +322,12 @@ const Top = () => {
 							))}
 						</Box>
 						<Box component={'div'} className={'user-box'}>
-							<Link href={'/mypage'} className={'favorite-anchor'} aria-label={t('Favorites')}>
+							{authInitialized && user?._id && <Link href={'/mypage?category=myFavorites'} className={'favorite-anchor'} aria-label={t('Favorites')}>
 								<Box component={'span'} className={'favorite-link'} aria-hidden="true">
 									<FavoriteBorderOutlinedIcon />
 								</Box>
-							</Link>
-							{user?._id ? (
-								<>
-									<div className={'login-user'} onClick={(event: any) => setLogoutAnchor(event.currentTarget)}>
-										<img src={getMemberImageSrc(user?.memberImage)} alt="" />
-									</div>
-
-									<Menu
-										id="basic-menu"
-										anchorEl={logoutAnchor}
-										open={logoutOpen}
-										onClose={() => {
-											setLogoutAnchor(null);
-										}}
-										sx={{ mt: '5px' }}
-									>
-										<MenuItem onClick={() => logOut()}>
-											<Logout fontSize="small" style={{ color: 'blue', marginRight: '10px' }} />
-											{t('Logout')}
-										</MenuItem>
-									</Menu>
-								</>
-							) : (
-								<Stack className={'auth-links'}>
-									<Link href={'/account/join'}>
-										<span className={'login-link'}>{t('Sign In')}</span>
-									</Link>
-									<Link href={'/account/join?view=signup'}>
-										<span className={'get-started-link'}>{t('Sign Up')}</span>
-									</Link>
-								</Stack>
-							)}
+							</Link>}
+							{accountControls}
 
 							{languageSelector}
 						</Box>

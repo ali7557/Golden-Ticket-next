@@ -230,7 +230,7 @@ const Join: NextPage = () => {
 	const doLogin = useCallback(async () => {
 		try {
 			await logIn(input.nick, input.password);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
 		}
@@ -239,7 +239,7 @@ const Join: NextPage = () => {
 	const doSignUp = useCallback(async () => {
 		try {
 			await signUp(input.nick, input.password, input.phone, input.type);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
 		}
@@ -412,7 +412,7 @@ const Join: NextPage = () => {
 				<img src="/img/hero/global.jpg" alt="" draggable={false} />
 			</div>
 			<Stack className={'auth-shell'}>
-				<Box className={'mobile-auth-toggle'} role="tablist" aria-label="Choose authentication view">
+				<div className={'mobile-auth-toggle'} role="tablist" aria-label="Choose authentication view">
 					<button
 						type="button"
 						className={loginView ? 'active' : ''}
@@ -431,12 +431,12 @@ const Join: NextPage = () => {
 					>
 						{t('Register')}
 					</button>
-				</Box>
+				</div>
 
-				<Box
+				<div
 					className={`auth-card ${loginView ? 'is-login' : 'is-signup'} ${authTransitioning ? 'is-transitioning' : ''}`}
 				>
-					<Box
+					<div
 						className={`form-panel sign-in-panel ${loginView ? 'is-active' : ''}`}
 						{...getPanelAccessibilityProps(loginView && !authTransitioning)}
 					>
@@ -458,7 +458,7 @@ const Join: NextPage = () => {
 								<span>OR</span>
 							</div>
 
-							<Box className={'auth-fields'}>
+							<div className={'auth-fields'}>
 								<label className={'auth-field'}>
 									<span>Nickname</span>
 									<input
@@ -481,11 +481,11 @@ const Join: NextPage = () => {
 										required
 									/>
 								</label>
-							</Box>
+							</div>
 
-							<Box className={'remember-row'}>
+							<div className={'remember-row'}>
 								<FormControlLabel control={<Checkbox defaultChecked size="small" />} label="Remember me" />
-							</Box>
+							</div>
 
 							<Button className={'auth-submit'} type="submit" disabled={input.nick === '' || input.password === ''}>
 								{t('Login')}
@@ -497,9 +497,9 @@ const Join: NextPage = () => {
 								</button>
 							</p>
 						</form>
-					</Box>
+					</div>
 
-					<Box
+					<div
 						className={`form-panel sign-up-panel ${!loginView ? 'is-active' : ''}`}
 						{...getPanelAccessibilityProps(!loginView && !authTransitioning)}
 					>
@@ -521,7 +521,7 @@ const Join: NextPage = () => {
 								<span>OR</span>
 							</div>
 
-							<Box className={'auth-fields signup-fields'}>
+							<div className={'auth-fields signup-fields'}>
 								<label className={'auth-field'}>
 									<span>Nickname</span>
 									<input
@@ -555,7 +555,7 @@ const Join: NextPage = () => {
 										required
 									/>
 								</label>
-							</Box>
+							</div>
 
 							<fieldset className={'member-type-selector'}>
 								<legend>Join as</legend>
@@ -595,9 +595,9 @@ const Join: NextPage = () => {
 								</button>
 							</p>
 						</form>
-					</Box>
+					</div>
 
-					<Box className={'auth-overlay'}>
+					<div className={'auth-overlay'}>
 						<AuthEditorialPanel
 							variant="login"
 							active={loginView}
@@ -610,8 +610,8 @@ const Join: NextPage = () => {
 							transitioning={authTransitioning}
 							onSwitch={() => viewChangeHandler(true)}
 						/>
-					</Box>
-				</Box>
+					</div>
+				</div>
 			</Stack>
 
 			<Dialog

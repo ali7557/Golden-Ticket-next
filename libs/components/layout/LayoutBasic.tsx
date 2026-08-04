@@ -129,7 +129,8 @@ const withLayoutBasic = (Component: any) => {
 							<Top />
 						</Stack>
 
-						{router.pathname !== '/property' &&
+						{!router.pathname.startsWith('/mypage') &&
+							router.pathname !== '/property' &&
 							router.pathname !== '/agent' &&
 							router.pathname !== '/community' &&
 							router.pathname !== '/cs' && (

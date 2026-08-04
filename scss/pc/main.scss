@@ -184,6 +184,11 @@ body::-webkit-scrollbar {
 							}
 						}
 						.login-user {
+							padding: 0;
+							border: 0;
+							border-radius: 50%;
+							background: transparent;
+							cursor: pointer;
 							img {
 								width: 42px;
 								height: 42px;
@@ -191,6 +196,8 @@ body::-webkit-scrollbar {
 								object-fit: cover;
 							}
 						}
+						.account-loading { width: 42px; height: 42px; display: block; }
+						.auth-links .get-started-link { height: 38px; padding: 0 17px; display: flex; align-items: center; border-radius: 999px; background: linear-gradient(135deg, #f9d978, #c8972f); color: #071026; font-size: 13px; font-weight: 700; }
 					}
 					.lan-box {
 						margin-left: 0;
