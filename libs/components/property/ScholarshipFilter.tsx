@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Tooltip } from '@mui/material';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
@@ -8,6 +8,7 @@ import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
 import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
 import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { PropertiesInquiry } from '../../types/property/property.input';
 
 interface ScholarshipFilterProps {
@@ -42,6 +43,9 @@ const ScholarshipFilter = ({
 	destinations,
 	onExploreCountry,
 }: ScholarshipFilterProps) => {
+	const [showAllDestinations, setShowAllDestinations] = useState(false);
+	const visibleDestinations = showAllDestinations ? destinations : destinations.slice(0, 6);
+
 	const resetFilters = async () => {
 		await onFilterChange({ ...initialInput, search: { ...initialInput.search } });
 	};
@@ -60,15 +64,11 @@ const ScholarshipFilter = ({
 					<PublicRoundedIcon aria-hidden="true" />
 					<span>
 						<h3 id="destination-filter-title">Study Destination</h3>
-						<small>Explore popular scholarship destinations</small>
 					</span>
 				</div>
-				<p className="country-exploration-note">
-					Choose a destination to preview upcoming scholarship coverage.
-				</p>
 				<div className="international-destinations" aria-label="Explore scholarship destinations">
-					<div className="international-country-list">
-						{destinations.map(({ country, flagImage }) => (
+					<div className="international-country-list" id="scholarship-destination-list">
+						{visibleDestinations.map(({ country, flagImage }) => (
 							<Tooltip
 								title="Scholarship data for this destination will be available soon."
 								placement="right"
@@ -87,11 +87,21 @@ const ScholarshipFilter = ({
 										</span>
 										<strong>{country}</strong>
 									</span>
-									<small>Explore</small>
 								</button>
 							</Tooltip>
 						))}
 					</div>
+					{destinations.length > 6 && (
+						<button
+							type="button"
+							className="destination-list-toggle"
+							onClick={() => setShowAllDestinations((isExpanded) => !isExpanded)}
+							aria-expanded={showAllDestinations}
+							aria-controls="scholarship-destination-list"
+						>
+							{showAllDestinations ? 'Show less' : 'Show more'}
+						</button>
+					)}
 				</div>
 			</section>
 
@@ -104,7 +114,7 @@ const ScholarshipFilter = ({
 									<Icon aria-hidden="true" />
 									{label}
 								</span>
-								<small>Metadata unavailable</small>
+								<KeyboardArrowDownRoundedIcon aria-hidden="true" />
 							</button>
 						</span>
 					</Tooltip>

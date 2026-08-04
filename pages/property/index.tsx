@@ -1,13 +1,10 @@
 import React, { ChangeEvent, FormEvent, MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { NextPage } from 'next';
-import { Alert, AlertTitle, Button, Menu, MenuItem, Pagination, Snackbar, Tooltip, useMediaQuery } from '@mui/material';
+import { Alert, AlertTitle, Button, Menu, MenuItem, Pagination, Snackbar, useMediaQuery } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import KeyboardArrowRightRoundedIcon from '@mui/icons-material/KeyboardArrowRightRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
-import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
-import AccountBalanceOutlinedIcon from '@mui/icons-material/AccountBalanceOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
@@ -35,17 +32,8 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const quickSuggestions = ['Fully Funded', 'Bachelor', 'Master', 'PhD', 'No IELTS'];
-const unavailableMetadataMessage = 'This filter will be available after scholarship metadata is added.';
 const countryFilterMessage =
 	'Scholarship data for this destination will be available soon. You can continue browsing scholarships using search.';
-
-const marketingStats = [
-	{ value: '15,000+', label: 'Scholarships', icon: StarBorderRoundedIcon },
-	{ value: '120+', label: 'Countries', icon: PublicRoundedIcon },
-	{ value: '2,500+', label: 'Universities', icon: AccountBalanceOutlinedIcon },
-	{ value: '50K+', label: 'Students Helped', icon: GroupsOutlinedIcon },
-];
 
 const destinations: ScholarshipDestination[] = [
 	{
@@ -311,20 +299,37 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		setDestinationNoticeOpen(true);
 	};
 
-	const showMoreFilters = () => {
-		if (compactFilters) {
-			setMobileFiltersOpen(true);
-			if (filterDisclosureRef.current) filterDisclosureRef.current.open = true;
-		}
-
-		window.requestAnimationFrame(() => {
-			document.getElementById('scholarship-filter-panel')?.focus();
-			filterDisclosureRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		});
-	};
-
 	return (
 		<main id="property-list-page">
+			<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
+				<img className="hero-background" src="/img/hero/scholarship.jpg" alt="" />
+				<div className="hero-content">
+					<div className="hero-copy">
+						<h1 id="scholarship-page-title">
+							Find Scholarships
+							<br />
+							<span>That Shape</span>
+							<br />
+							<span>Your Future</span>
+						</h1>
+						<p>Discover and apply for scholarships from leading universities and institutions around the world.</p>
+						<form className="hero-search" onSubmit={handleHeroSearch}>
+							<SearchRoundedIcon aria-hidden="true" />
+							<label className="sr-only" htmlFor="hero-scholarship-search">
+								Search scholarships
+							</label>
+							<input
+								id="hero-scholarship-search"
+								value={heroSearch}
+								onChange={(event) => setHeroSearch(event.target.value)}
+								placeholder="Search scholarships, universities, countries..."
+							/>
+							<button type="submit">Search</button>
+						</form>
+					</div>
+				</div>
+			</section>
+
 			<section className="scholarship-page-shell" aria-label="Scholarship discovery">
 				<div className="scholarship-content-grid">
 					<details
@@ -347,66 +352,11 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 					</details>
 
 					<div className="scholarship-main-column">
-						<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
-							<img className="hero-background" src="/img/hero/scholarship.jpg" alt="" />
-							<div className="hero-content">
-								<div className="hero-copy">
-									<h1 id="scholarship-page-title">
-										Find Scholarships
-										<br />
-										That <span>Shape Your Future</span>
-									</h1>
-									<p>
-										Discover and apply for scholarships from leading universities and institutions around the world.
-									</p>
-									<form className="hero-search" onSubmit={handleHeroSearch}>
-										<SearchRoundedIcon aria-hidden="true" />
-										<label className="sr-only" htmlFor="hero-scholarship-search">
-											Search scholarships
-										</label>
-										<input
-											id="hero-scholarship-search"
-											value={heroSearch}
-											onChange={(event) => setHeroSearch(event.target.value)}
-											placeholder="Search scholarships, universities, countries..."
-										/>
-										<button type="submit">Search</button>
-									</form>
-									<div className="quick-suggestions" aria-label="Popular scholarship topics">
-										{quickSuggestions.map((suggestion) => (
-											<Tooltip title={unavailableMetadataMessage} arrow key={suggestion}>
-												<span className="suggestion-tooltip" tabIndex={0}>
-													<button className="suggestion-pill is-unavailable" type="button" disabled>
-														{suggestion}
-													</button>
-												</span>
-											</Tooltip>
-										))}
-										<button className="suggestion-pill more-filters-pill" type="button" onClick={showMoreFilters}>
-											<TuneRoundedIcon aria-hidden="true" />
-											More Filters
-										</button>
-									</div>
-								</div>
-								<div className="marketing-stats" aria-label="Golden Ticket marketing overview">
-									{marketingStats.map(({ value, label, icon: Icon }) => (
-										<div className="marketing-stat" key={label}>
-											<Icon aria-hidden="true" />
-											<span>
-												<strong>{value}</strong>
-												<small>{label}</small>
-											</span>
-										</div>
-									))}
-								</div>
-							</div>
-						</section>
-
 						<section className="top-destinations" aria-labelledby="top-destinations-title">
 							<div className="section-heading">
 								<h2 id="top-destinations-title">Top Study Destinations</h2>
 								<span>
-									View all <ArrowForwardRoundedIcon aria-hidden="true" />
+									View all destinations <ArrowForwardRoundedIcon aria-hidden="true" />
 								</span>
 							</div>
 							<div className="destination-row-wrap">
@@ -435,7 +385,6 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 												</span>
 												<strong>{destination.country}</strong>
 											</span>
-											<span className="coming-soon-badge">Explore</span>
 										</button>
 									))}
 								</div>
@@ -531,29 +480,30 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 							)}
 						</section>
 
-						<section className="guidance-section" aria-labelledby="guidance-title">
-							<div className="section-heading">
-								<h2 id="guidance-title">Guidance &amp; Resources</h2>
-							</div>
-							<div className="supporting-grid">
-								{supportingStories.map(({ title, copy, icon: Icon, href, linkLabel }, index) => (
-									<article className={`supporting-card resource-${index + 1}`} key={title}>
-										<span className="resource-icon">
-											<Icon aria-hidden="true" />
-										</span>
-										<div>
-											<h3>{title}</h3>
-											<p>{copy}</p>
-											<Link href={href}>
-												{linkLabel} <ArrowForwardRoundedIcon aria-hidden="true" />
-											</Link>
-										</div>
-									</article>
-								))}
-							</div>
-						</section>
 					</div>
 				</div>
+
+				<section className="guidance-section" aria-labelledby="guidance-title">
+					<div className="section-heading">
+						<h2 id="guidance-title">Guidance &amp; Resources</h2>
+					</div>
+					<div className="supporting-grid">
+						{supportingStories.map(({ title, copy, icon: Icon, href, linkLabel }, index) => (
+							<article className={`supporting-card resource-${index + 1}`} key={title}>
+								<span className="resource-icon">
+									<Icon aria-hidden="true" />
+								</span>
+								<div>
+									<h3>{title}</h3>
+									<p>{copy}</p>
+									<Link href={href}>
+										{linkLabel} <ArrowForwardRoundedIcon aria-hidden="true" />
+									</Link>
+								</div>
+							</article>
+						))}
+					</div>
+				</section>
 
 				<section className="university-partners" aria-labelledby="partner-title">
 					<div className="partner-heading">

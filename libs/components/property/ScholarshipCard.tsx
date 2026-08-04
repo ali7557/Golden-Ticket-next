@@ -52,17 +52,18 @@ const ScholarshipCard = ({ scholarship, likePropertyHandler }: ScholarshipCardPr
 
 	return (
 		<article className="scholarship-card">
-			<Link
-				className="scholarship-card-image"
-				href={{ pathname: '/property/detail', query: { id: scholarship.id } }}
-				aria-label={`View ${scholarship.title}`}
-			>
-				<img src={scholarship.image} alt="" loading="lazy" />
-			</Link>
-
 			<div className="scholarship-card-body">
-				<div className="scholarship-card-meta">
-					<span>Scholarship</span>
+				<div className="scholarship-identity-row">
+					<Link
+						className="scholarship-card-image"
+						href={{ pathname: '/property/detail', query: { id: scholarship.id } }}
+						aria-label={`View ${scholarship.title}`}
+					>
+						<img src={scholarship.image} alt="" loading="lazy" />
+					</Link>
+					<div className="scholarship-card-meta">
+						<span>{scholarship.provider || 'Scholarship opportunity'}</span>
+					</div>
 					{typeof scholarship.views === 'number' && (
 						<span className="view-count">
 							<VisibilityOutlinedIcon aria-hidden="true" />
@@ -73,7 +74,6 @@ const ScholarshipCard = ({ scholarship, likePropertyHandler }: ScholarshipCardPr
 				<Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>
 					{scholarship.title}
 				</Link>
-				{scholarship.provider && <p className="scholarship-provider">{scholarship.provider}</p>}
 				{scholarship.destination && (
 					<p className="scholarship-destination">
 						<span className="fi fi-kr" aria-hidden="true" />
