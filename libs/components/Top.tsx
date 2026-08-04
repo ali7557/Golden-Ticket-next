@@ -14,7 +14,7 @@ import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { AdminPanelSettings, Check, Language, Logout, Person } from '@mui/icons-material';
+import { AddCircleOutline, AdminPanelSettings, Check, FavoriteBorder, Language, ListAlt, Logout, Person } from '@mui/icons-material';
 import { getMemberImageSrc } from '../utils';
 
 const languages = [
@@ -257,6 +257,24 @@ const Top = () => {
 					<MenuItem onClick={() => void navigateFromAccountMenu('/_admin/users')}>
 						<AdminPanelSettings fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
 						{t('Admin Dashboard')}
+					</MenuItem>
+				)}
+				{user.memberType === 'AGENT' && (
+					<>
+						<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=addProperty')}>
+							<AddCircleOutline fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+							{t('Add Scholarship')}
+						</MenuItem>
+						<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=myProperties')}>
+							<ListAlt fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+							{t('My Scholarships')}
+						</MenuItem>
+					</>
+				)}
+				{user.memberType === 'USER' && (
+					<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=myFavorites')}>
+						<FavoriteBorder fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+						{t('Saved Scholarships')}
 					</MenuItem>
 				)}
 				<MenuItem onClick={() => { closeAccountMenu(); logOut(); }}>

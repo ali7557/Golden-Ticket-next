@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
-import { Button, Stack, Typography } from '@mui/material';
-import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
+import { CircularProgress, Stack, Typography } from '@mui/material';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import MyProperties from '../../libs/components/mypage/MyProperties';
 import MyFavorites from '../../libs/components/mypage/MyFavorites';
 import RecentlyVisited from '../../libs/components/mypage/RecentlyVisited';
 import AddProperty from '../../libs/components/mypage/AddNewProperty';
 import MyProfile from '../../libs/components/mypage/MyProfile';
+import MyPageOverview from '../../libs/components/mypage/MyPageOverview';
 import MyArticles from '../../libs/components/mypage/MyArticles';
 import { useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -29,23 +29,15 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const MyPage: NextPage = () => {
-	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
-	const category: any = router.query?.category ?? 'myProfile';
+	const category: any = router.query?.category ?? 'overview';
 	const authReady = useRequireAuth();
-	const [greeting, setGreeting] = useState('Hello');
 
 	/** APOLLO REQUESTS **/
 	const [subscribe] = useMutation(SUBSCRIBE);
 	const [unsubscribe] = useMutation(UNSUBSCRIBE);
 	const [likeTargetMember] = useMutation(LIKE_TARGET_MEMBER);
-
-	/** LIFECYCLES **/
-	useEffect(() => {
-		const hour = new Date().getHours();
-		setGreeting(hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
-	}, []);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -109,31 +101,19 @@ const MyPage: NextPage = () => {
 		}
 	};
 
-	if (!authReady || !user._id) return null;
-
-	const displayName = user.memberFullName?.trim() || user.memberNick?.trim() || 'there';
+	if (!authReady || !user._id) return <div className="mypage-auth-loading"><CircularProgress size={28} /><Typography>Loading your workspace…</Typography></div>;
 
 	return (
 			<div id="my-page" style={{ position: 'relative' }}>
 				<div className="container">
 					<Stack className={'my-page'}>
-						<Stack component="header" className="dashboard-header">
-							<Stack className="dashboard-heading-copy">
-								<Typography component="h1">{greeting}, {displayName} <span aria-hidden="true">👋</span></Typography>
-								<Typography component="p">Manage your scholarships, profile and activity.</Typography>
-							</Stack>
-							{user.memberType === 'AGENT' && (
-								<Button className="dashboard-add-scholarship" variant="contained" onClick={() => router.push({ pathname: '/mypage', query: { category: 'addProperty' } })}>
-									+ Add Scholarship
-								</Button>
-							)}
-						</Stack>
 						<Stack className={'back-frame'}>
 							<Stack className={'left-config'}>
 								<MyMenu />
 							</Stack>
 							<Stack className="main-config">
 								<Stack className={'list-config'}>
+									{category === 'overview' && <MyPageOverview />}
 									{category === 'addProperty' && <AddProperty />}
 									{category === 'myProperties' && <MyProperties />}
 									{category === 'myFavorites' && <MyFavorites />}
