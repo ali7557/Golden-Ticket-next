@@ -8,9 +8,6 @@ $surface: #f6f7fa;
 #pc-wrap #top .navbar .navbar-main.scholarships-navbar {
 	height: 80px;
 	padding: 0;
-	border-bottom: 1px solid #ebeaf1;
-	background: #fff;
-	box-shadow: none;
 
 	.container {
 		width: min(1380px, calc(100% - 40px));
@@ -46,29 +43,12 @@ $surface: #f6f7fa;
 				align-items: center;
 				font-size: 13px;
 
-				&::after {
-					bottom: 1px;
-					width: 100%;
-					height: 2px;
-					background: $purple;
-				}
 			}
 
 			div {
-				min-height: 100%;
-				padding: 0 8px;
 				display: flex;
 				align-items: center;
-				border: 0;
-				border-radius: 0;
 				font-weight: 650;
-
-				&.is-active {
-					border: 0;
-					background: transparent;
-					box-shadow: none;
-					color: $purple;
-				}
 			}
 		}
 
@@ -78,36 +58,14 @@ $surface: #f6f7fa;
 			gap: 16px;
 			align-items: center;
 
-			.favorite-link {
-				width: 36px;
-				height: 36px;
-				border: 0;
-			}
-
 			.auth-links {
 				flex-direction: row;
 				align-items: center;
 				gap: 12px;
 
-				a {
-					border-radius: 8px;
-				}
-
-				.login-link {
-					height: 40px;
-					padding: 0 12px;
-					display: inline-flex;
-					align-items: center;
-					color: $ink;
-					font-size: 12px;
-					font-weight: 650;
-				}
-
 				.get-started-link {
 					height: 44px;
 					padding: 0 24px;
-					border-radius: 8px;
-					background: linear-gradient(135deg, $purple, #7754ef);
 					font-size: 12px;
 				}
 			}
@@ -115,8 +73,6 @@ $surface: #f6f7fa;
 			.lan-box .btn-lang.MuiButton-root {
 				height: 44px;
 				padding: 0 12px;
-				border: 0;
-				border-radius: 8px;
 				font-size: 11px;
 			}
 		}
@@ -1719,114 +1675,6 @@ $surface: #f6f7fa;
 	--luxury-line: var(--homepage-divider);
 }
 
-#pc-wrap:has(#property-list-page) #top .navbar .navbar-main.scholarships-navbar {
-	border-bottom-color: var(--homepage-divider);
-	background: #efedfa;
-	box-shadow: 0 1px 4px rgba(76, 29, 149, 0.035);
-
-	&.transparent {
-		background: #efedfa;
-	}
-
-	.container {
-		.router-box {
-			a {
-				color: var(--luxury-ink);
-			}
-
-			a div {
-				border-radius: 10px;
-				transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-
-				&:hover {
-					background: rgba(109, 40, 217, 0.045);
-					color: var(--luxury-violet-deep);
-				}
-
-				&.is-active {
-					background: rgba(109, 40, 217, 0.07);
-					box-shadow: inset 0 0 0 1px rgba(109, 40, 217, 0.08);
-					color: var(--luxury-violet-deep);
-				}
-			}
-		}
-
-		.user-box {
-			.favorite-link,
-			.auth-links .login-link,
-			.lan-box .btn-lang.MuiButton-root {
-				border-color: var(--homepage-divider);
-				background: var(--homepage-surface-card);
-				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(48, 30, 82, 0.035),
-					0 7px 16px rgba(76, 29, 149, 0.025);
-				color: var(--luxury-violet-deep);
-				transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease,
-					color 180ms ease, transform 180ms ease;
-
-				&:hover {
-					border-color: rgba(109, 69, 199, 0.22);
-					background: var(--homepage-surface-card);
-					box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 3px 8px rgba(48, 30, 82, 0.045),
-						0 9px 18px rgba(76, 29, 149, 0.03);
-					color: var(--luxury-violet);
-					transform: translateY(-1px);
-				}
-
-				&:active {
-					background: var(--homepage-surface-secondary);
-					box-shadow: inset 0 1px 2px rgba(76, 29, 149, 0.045), 0 1px 4px rgba(48, 30, 82, 0.025);
-					transform: none;
-				}
-			}
-
-			.auth-links .get-started-link {
-				background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
-				box-shadow: 0 10px 22px rgba(76, 29, 149, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-				transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
-
-				&:hover {
-					box-shadow: 0 14px 28px rgba(76, 29, 149, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-					transform: translateY(-1px);
-				}
-
-				&:active {
-					box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 5px rgba(76, 29, 149, 0.09);
-					transform: none;
-				}
-			}
-		}
-	}
-
-	a:focus-visible,
-	button:focus-visible {
-		outline: 3px solid rgba(126, 87, 194, 0.3);
-		outline-offset: 3px;
-	}
-}
-
-#mobile-wrap:has(#property-list-page) #top .top.scholarships-top {
-	border-color: var(--homepage-divider);
-	background: rgba(252, 251, 248, 0.9);
-	box-shadow: var(--homepage-card-shadow);
-
-	.mobile-top-row .btn-lang.MuiButton-root {
-		border-color: var(--homepage-divider);
-		background: var(--homepage-surface-card);
-		box-shadow: var(--homepage-card-shadow);
-		color: var(--luxury-ink);
-	}
-
-	.mobile-router a {
-		color: var(--luxury-ink);
-
-		div.is-active {
-			border-color: rgba(109, 40, 217, 0.1);
-			background: rgba(109, 40, 217, 0.06);
-			color: var(--luxury-violet-deep);
-		}
-	}
-}
-
 #property-list-page {
 	background: var(--homepage-surface-primary);
 
@@ -2156,15 +2004,21 @@ $surface: #f6f7fa;
 
 		h1 {
 			color: var(--luxury-ink);
-			font-family: var(--luxury-display);
+			font-family: var(--luxury-ui);
 			font-size: clamp(44px, 4vw, 58px);
-			font-weight: 500;
-			letter-spacing: -0.02em;
-			line-height: 1.02;
+			font-style: normal;
+			font-weight: 650;
+			letter-spacing: -0.038em;
+			line-height: 1.025;
 
 			span {
-				color: var(--luxury-violet-deep);
-				font-style: italic;
+				background: linear-gradient(110deg, #573b85 4%, #7352aa 52%, #9276be 96%);
+				background-clip: text;
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				font-family: var(--luxury-ui);
+				font-style: normal;
+				font-weight: 800;
 			}
 		}
 
@@ -2724,12 +2578,12 @@ $surface: #f6f7fa;
 	}
 
 	.hero-background {
-		opacity: 0.54;
-		filter: saturate(0.88) contrast(0.98);
+		opacity: 1;
+		filter: none;
 	}
 
 	.scholarship-hero::before {
-		background: linear-gradient(90deg, rgba(252, 251, 248, 0.98) 0%, rgba(252, 251, 248, 0.94) 34%, rgba(252, 251, 248, 0.7) 56%, rgba(252, 251, 248, 0.12) 82%, transparent 100%);
+		background: linear-gradient(90deg, rgba(244, 242, 246, 0.98) 0%, rgba(244, 242, 246, 0.9) 24%, rgba(244, 242, 246, 0.46) 38%, transparent 49%);
 	}
 
 	.hero-search {
@@ -2777,6 +2631,6 @@ $surface: #f6f7fa;
 
 @media (max-width: 600px) {
 	#property-list-page .scholarship-hero::before {
-		background: linear-gradient(90deg, rgba(252, 251, 248, 0.98) 0%, rgba(252, 251, 248, 0.91) 72%, rgba(252, 251, 248, 0.58) 100%);
+		background: linear-gradient(90deg, rgba(244, 242, 246, 0.98) 0%, rgba(244, 242, 246, 0.88) 38%, rgba(244, 242, 246, 0.42) 47%, transparent 58%);
 	}
 }
