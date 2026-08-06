@@ -33,6 +33,18 @@ const MyPage: NextPage = () => {
 	const router = useRouter();
 	const category: any = router.query?.category ?? 'overview';
 	const authReady = useRequireAuth();
+	const categoryHeaders: Record<string, { title: string; subtitle: string }> = {
+		myFavorites: { title: 'Saved Scholarships', subtitle: 'Review the scholarship opportunities you saved.' },
+		recentlyVisited: { title: 'Recently Visited', subtitle: 'Continue exploring scholarships you viewed recently.' },
+		followers: { title: 'Followers', subtitle: 'People following your activity.' },
+		followings: { title: 'Following', subtitle: 'People and contributors you follow.' },
+		myArticles: { title: 'Articles', subtitle: 'Manage your student stories and articles.' },
+		writeArticle: { title: 'Write Article', subtitle: 'Share your experience with the community.' },
+		myProfile: { title: 'My Profile', subtitle: 'Manage your personal details and profile image.' },
+		addProperty: { title: 'Add Scholarship', subtitle: 'Share an official scholarship opportunity with students.' },
+		myProperties: { title: 'My Scholarships', subtitle: 'Manage drafts, reviews, and published opportunities.' },
+	};
+	const categoryHeader = categoryHeaders[category];
 
 	/** APOLLO REQUESTS **/
 	const [subscribe] = useMutation(SUBSCRIBE);
@@ -104,16 +116,21 @@ const MyPage: NextPage = () => {
 	if (!authReady || !user._id) return <div className="mypage-auth-loading"><CircularProgress size={28} /><Typography>Loading your workspace…</Typography></div>;
 
 	return (
-			<div id="my-page" style={{ position: 'relative' }}>
-				<div className="container">
-					<Stack className={'my-page'}>
-						<Stack className={'back-frame'}>
-							<Stack className={'left-config'}>
-								<MyMenu />
-							</Stack>
-							<Stack className="main-config">
-								<Stack className={'list-config'}>
-									{category === 'overview' && <MyPageOverview />}
+		<div id="my-page">
+			<div className="mypage-shell">
+				<Stack className="back-frame">
+					<Stack className="left-config">
+						<MyMenu />
+					</Stack>
+					<main className="main-config">
+						<div className="list-config">
+							{category === 'overview' && <MyPageOverview />}
+							{category !== 'overview' && categoryHeader && <section className="mypage-category mypage-panel">
+								<header className="mypage-category-header mypage-panel-header">
+									<h1>{categoryHeader.title}</h1>
+									<p>{categoryHeader.subtitle}</p>
+								</header>
+								<div className="mypage-category-content mypage-panel-body">
 									{category === 'addProperty' && <AddProperty />}
 									{category === 'myProperties' && <MyProperties />}
 									{category === 'myFavorites' && <MyFavorites />}
@@ -137,13 +154,14 @@ const MyPage: NextPage = () => {
 											redirectToMemberPageHandler={redirectToMemberPageHandler}
 										/>
 									)}
-								</Stack>
-							</Stack>
-						</Stack>
-					</Stack>
-				</div>
+								</div>
+							</section>}
+						</div>
+					</main>
+				</Stack>
 			</div>
-		);
+		</div>
+	);
 };
 
 export default withLayoutBasic(MyPage);

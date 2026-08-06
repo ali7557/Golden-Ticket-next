@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Stack } from '@mui/material';
@@ -13,14 +13,14 @@ import {
 	GroupOutlined,
 	HistoryOutlined,
 	LogoutOutlined,
-	PendingActionsOutlined,
+	MenuOutlined,
+	CloseOutlined,
 	PersonOutline,
 	SchoolOutlined,
 } from '@mui/icons-material';
 import { useReactiveVar } from '@apollo/client';
 import { useTranslation } from 'next-i18next';
 import { userVar } from '../../../apollo/store';
-import { ScholarshipStatus } from '../../enums/property.enum';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert } from '../../sweetAlert';
 import { getMemberImageSrc } from '../../utils';
@@ -29,9 +29,7 @@ type MenuLink = {
 	label: string;
 	href: string;
 	category?: string;
-	status?: ScholarshipStatus;
 	icon: React.ReactNode;
-	indent?: boolean;
 	external?: boolean;
 };
 
@@ -39,8 +37,12 @@ const MyMenu = () => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const [menuOpen, setMenuOpen] = useState(false);
+
+	useEffect(() => {
+		setMenuOpen(false);
+	}, [router.asPath]);
 	const category = typeof router.query.category === 'string' ? router.query.category : 'overview';
-	const status = typeof router.query.status === 'string' ? router.query.status : undefined;
 
 	const logoutHandler = async () => {
 		try {
@@ -50,9 +52,9 @@ const MyMenu = () => {
 		}
 	};
 
-	const isActive = (item: MenuLink) => item.category === category && (!item.status || item.status === status);
+	const isActive = (item: MenuLink) => item.category === category;
 	const renderLink = (item: MenuLink) => (
-		<Link href={item.href} className={`mypage-menu-row${isActive(item) ? ' is-active' : ''}${item.indent ? ' is-indented' : ''}`} scroll={false} key={`${item.label}-${item.status ?? ''}`}>
+		<Link href={item.href} className={`mypage-menu-row${isActive(item) ? ' is-active' : ''}`} scroll={false} key={item.label}>
 			<span className="mypage-menu-icon">{item.icon}</span>
 			<span>{item.label}</span>
 		</Link>
@@ -62,8 +64,6 @@ const MyMenu = () => {
 		...(user.memberType === 'AGENT' ? [
 			{ label: 'Add Scholarship', href: '/mypage?category=addProperty', category: 'addProperty', icon: <AddCircleOutline /> },
 			{ label: 'My Scholarships', href: '/mypage?category=myProperties', category: 'myProperties', icon: <SchoolOutlined /> },
-			{ label: 'Drafts', href: `/mypage?category=myProperties&status=${ScholarshipStatus.DRAFT}`, category: 'myProperties', status: ScholarshipStatus.DRAFT, icon: <DescriptionOutlined />, indent: true },
-			{ label: 'Pending Review', href: `/mypage?category=myProperties&status=${ScholarshipStatus.PENDING_REVIEW}`, category: 'myProperties', status: ScholarshipStatus.PENDING_REVIEW, icon: <PendingActionsOutlined />, indent: true },
 		] as MenuLink[] : []),
 		{ label: 'Saved Scholarships', href: '/mypage?category=myFavorites', category: 'myFavorites', icon: <FavoriteBorderOutlined /> },
 		{ label: 'Recently Visited', href: '/mypage?category=recentlyVisited', category: 'recentlyVisited', icon: <HistoryOutlined /> },
@@ -77,12 +77,20 @@ const MyMenu = () => {
 	];
 
 	return (
-		<Stack className="mypage-sidebar">
-			<Link href="/mypage" className="mypage-sidebar-brand" aria-label="Golden Ticket dashboard">
-				<img src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
-				<span>Scholarship Platform</span>
-			</Link>
-
+		<>
+			<button
+				type="button"
+				className="mypage-menu-toggle"
+				aria-expanded={menuOpen}
+				aria-controls="mypage-sidebar-navigation"
+				onClick={() => setMenuOpen((open) => !open)}
+			>
+				<MenuOutlined />
+				<span>My Page menu</span>
+			</button>
+			{menuOpen && <button type="button" className="mypage-menu-backdrop" aria-label="Close My Page menu" onClick={() => setMenuOpen(false)} />}
+		<Stack id="mypage-sidebar-navigation" className={`mypage-sidebar${menuOpen ? ' is-open' : ''}`}>
+			<button type="button" className="mypage-menu-close" aria-label="Close My Page menu" onClick={() => setMenuOpen(false)}><CloseOutlined /></button>
 			<nav className="mypage-sidebar-nav" aria-label="My Page navigation">
 				<div className="mypage-menu-section">
 					<span className="mypage-menu-label">Primary</span>
@@ -109,6 +117,7 @@ const MyMenu = () => {
 				<div><strong>{user.memberFullName || user.memberNick}</strong><span>{user.memberType}</span></div>
 			</div>
 		</Stack>
+		</>
 	);
 };
 

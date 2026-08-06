@@ -1,81 +1,29 @@
-#pc-wrap {
-	#write-article-page {
-		width: 100%;
-		height: auto;
-		.main-title-box {
-			width: auto;
-			height: auto;
-			flex-direction: row;
-			justify-content: space-between;
-			.right-box {
-				width: 315px;
-				.main-title {
-					color: #181a20;
-					font-family: $font;
-					font-size: 30px;
-					font-style: normal;
-					font-weight: 600;
-					line-height: normal;
-					letter-spacing: 0.6px;
-					text-transform: capitalize;
-				}
-				.sub-title {
-					color: #181a20;
-					font-family: $font;
-					font-size: 14px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: 26px;
-				}
-			}
-		}
-		
-		.right-wrap {
-			width: 100%;
-			height: auto;
-			.cont_bd {
-				padding: 30px 0px;
-				.form_hd > div {
-					margin-bottom: 16px;
-				}
-			}
-			.flex-space {
-				.btn-next {
-					background: #87cdf9;
-					color: #000000;
-				}
-			}
-			.select {
-				width: 214px;
-				height: 40px;
-				font-size: 14px;
-			}
-			.input-tit {
-				font-size: 14px;
-				padding: 0 16px;
-				margin-top: 16px;
-				border: 1px solid #eee;
-				border-radius: 4px;
-			}
-			.btn-flex { margin-top: 40px; }
-		}
-		.css-guvl2y-MuiButtonBase-root-MuiButton-root {
-			background: #87cdf9;
-			svg {
-				fill: #000000;
-			}
-		}
-		.toastui-editor-popup-body { padding: 20px; }
-		.youtube-input {
-			padding: 8px 16px;
-			border: 1px solid #ddd;
-		}
-		.youtube-div {
-			display:flex;
-			flex-direction: column;
-		}
-		.toastui-editor-defaultUI button {
-			padding: 4px;
-		}
+#pc-wrap #my-page #write-article-page {
+	width: 100%; display: flex; flex-direction: column; gap: 20px;
+	.main-title-box { margin: 0; }
+	.right-box { width: 100%; }
+	.main-title { color: #2b2235; font: 750 26px/1.2 $font; letter-spacing: -.02em; }
+	.sub-title { margin-top: 5px; color: #7b7184; font: 400 14px/1.5 $font; }
+	.article-editor-card { padding: 24px; gap: 20px; border: 1px solid #e8e1ee; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(54,35,83,.05); }
+	.article-editor-fields { display: grid; grid-template-columns: minmax(180px,.65fr) minmax(260px,1.35fr); gap: 18px; }
+	.article-editor-field { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+	.article-editor-label { margin: 0; color: #3c3245; font: 700 12px/1.4 $font; }
+	.article-title-input, .article-title-input > div { width: 100%; background: #fff; }
+	.MuiInputBase-root { min-height: 52px; border-radius: 10px; }
+	.toastui-editor-defaultUI { overflow: hidden; border-color: #e3dce9; border-radius: 14px; }
+	.toastui-editor-toolbar { background: #faf8fc; }
+	.toastui-editor-defaultUI button { padding: 4px; }
+	.toastui-editor-popup-body { padding: 20px; }
+	.article-editor-actions { justify-content: flex-end; }
+	.article-register-button { min-width: 156px; min-height: 42px; margin: 0; border-radius: 11px; background: #6840ad; font-weight: 700; box-shadow: none; }
+	.article-register-button:hover { background: #563392; box-shadow: none; }
+}
+@media (max-width: 700px) {
+	#pc-wrap #my-page #write-article-page {
+		.main-title { font-size: 24px; }
+		.article-editor-card { padding: 16px; }
+		.article-editor-fields { grid-template-columns: 1fr; }
+		.toastui-editor-defaultUI { min-width: 0; }
+		.article-register-button { width: 100%; }
 	}
 }

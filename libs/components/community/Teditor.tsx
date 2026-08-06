@@ -116,10 +116,10 @@ const TuiEditor = () => {
 	};
 
 	return (
-		<Stack>
-			<Stack direction="row" style={{ margin: '40px' }} justifyContent="space-evenly">
-				<Box component={'div'} className={'form_row'} style={{ width: '300px' }}>
-					<Typography style={{ color: '#7f838d', margin: '10px' }} variant="h3">
+		<Stack className="article-editor-card">
+			<Stack direction="row" className="article-editor-fields">
+				<Box component={'div'} className={'form_row article-editor-field'}>
+					<Typography className="article-editor-label" variant="h3">
 						Category
 					</Typography>
 					<FormControl sx={{ width: '100%', background: 'white' }}>
@@ -138,15 +138,15 @@ const TuiEditor = () => {
 						</Select>
 					</FormControl>
 				</Box>
-				<Box component={'div'} style={{ width: '300px', flexDirection: 'column' }}>
-					<Typography style={{ color: '#7f838d', margin: '10px' }} variant="h3">
+				<Box component={'div'} className="article-editor-field">
+					<Typography className="article-editor-label" variant="h3">
 						Title
 					</Typography>
 					<TextField
 						onChange={articleTitleHandler}
 						id="filled-basic"
 						label="Type Title"
-						style={{ width: '300px', background: 'white' }}
+						className="article-title-input"
 					/>
 				</Box>
 			</Stack>
@@ -155,7 +155,7 @@ const TuiEditor = () => {
 				initialValue={'Type here'}
 				placeholder={'Type here'}
 				previewStyle={'vertical'}
-				height={'640px'}
+				height={'440px'}
 				// @ts-ignore
 				initialEditType={'WYSIWYG'}
 				toolbarItems={[
@@ -176,11 +176,11 @@ const TuiEditor = () => {
 				}}
 			/>
 
-			<Stack direction="row" justifyContent="center">
+			<Stack direction="row" className="article-editor-actions">
 				<Button
 					variant="contained"
 					color="primary"
-					style={{ margin: '30px', width: '250px', height: '45px' }}
+					className="article-register-button"
 					onClick={handleRegisterButton}
 				>
 					Register

@@ -5,7 +5,7 @@
 			height: auto;
 			display: flex;
 			flex-direction: column;
-			gap: 57px;
+			gap: 20px;
 			.state-box { min-height: 280px; align-items: center; justify-content: center; gap: 15px; }
 			.tab-name-box button { border: 0; background: transparent; }
 			.scholarship-management-card { align-items: center; gap: 18px; }
@@ -19,11 +19,11 @@
 				flex-direction: row;
 				justify-content: space-between;
 				.right-box {
-					width: 315px;
+					width: 100%;
 					.main-title {
 						color: #181a20;
 						font-family: $font;
-						font-size: 30px;
+						font-size: 26px;
 						font-style: normal;
 						font-weight: 600;
 						line-height: normal;
@@ -88,8 +88,8 @@
 			.list-box {
 				width: 100%;
 				height: auto;
-				min-height: 700px;
-				padding: 30px 28px;
+				min-height: 0;
+				padding: 24px;
 				border-radius: 0px 0px 12px 12px;
 				border: 1px solid rgba(196, 196, 196, 0.79);
 				border-top: none;
