@@ -47,25 +47,25 @@ export const GET_ALL_PROPERTIES_BY_ADMIN = gql`
 		getAllPropertiesByAdmin(input: $input) {
 			list {
 				_id
-				propertyType
-				propertyStatus
-				propertyLocation
-				propertyAddress
-				propertyTitle
-				propertyPrice
-				propertySquare
-				propertyBeds
-				propertyRooms
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				languageRequirement
+				eligibleNationalities
+				applicationDeadline
+				officialApplicationUrl
+				description
+				scholarshipImages
+				publicationStatus
+				adminReviewNote
+				featured
 				propertyViews
 				propertyLikes
-				propertyImages
-				propertyDesc
-				propertyBarter
-				propertyRent
 				memberId
-				soldAt
-				deletedAt
-				constructedAt
 				createdAt
 				updatedAt
 				memberData {

@@ -1,238 +1,284 @@
-import React from 'react';
-import Link from 'next/link';
+import React, { useMemo, useState } from 'react';
 import {
-	TableCell,
-	TableHead,
-	TableBody,
-	TableRow,
-	Table,
-	TableContainer,
+	Avatar,
+	Box,
 	Button,
-	Menu,
-	Fade,
-	MenuItem,
+	Chip,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	Divider,
+	Stack,
+	Table,
+	TableBody,
+	TableCell,
+	TableContainer,
+	TableHead,
+	TableRow,
+	TextField,
+	Typography,
 } from '@mui/material';
-import Avatar from '@mui/material/Avatar';
-import { Stack } from '@mui/material';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Property } from '../../../types/property/property';
-import { REACT_APP_API_URL } from '../../../config';
-import DeleteIcon from '@mui/icons-material/Delete';
-import Typography from '@mui/material/Typography';
-import { PropertyStatus } from '../../../enums/property.enum';
+import { ScholarshipStatus } from '../../../enums/property.enum';
 
-interface Data {
-	id: string;
-	title: string;
-	price: string;
-	agent: string;
-	location: string;
-	type: string;
-	status: string;
-}
+const apiOrigin = process.env.NEXT_PUBLIC_API_GRAPHQL_URL?.replace(/\/graphql\/?$/, '').replace(/\/$/, '') ?? '';
+const imageUrl = (path?: string) => (path && apiOrigin ? `${apiOrigin}/${path.replace(/^\/+/, '')}` : undefined);
+const titleCase = (value?: string) =>
+	value
+		? value
+				.toLowerCase()
+				.replace(/_/g, ' ')
+				.replace(/\b\w/g, (letter) => letter.toUpperCase())
+		: '—';
+const dateLabel = (value?: Date) =>
+	value ? new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value)) : '—';
+const countryName = (code?: string) => {
+	if (!code) return '—';
+	try {
+		const flag = String.fromCodePoint(...code.toUpperCase().split('').map((letter) => 127397 + letter.charCodeAt(0)));
+		return `${flag} ${new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code} / ${code}`;
+	} catch {
+		return code;
+	}
+};
+const reviewField = (label: string, value?: string) => (
+	<div>
+		<b>{label}</b>
+		<span>{value || '—'}</span>
+	</div>
+);
 
-type Order = 'asc' | 'desc';
-
-interface HeadCell {
-	disablePadding: boolean;
-	id: keyof Data;
-	label: string;
-	numeric: boolean;
-}
-
-const headCells: readonly HeadCell[] = [
-	{
-		id: 'id',
-		numeric: true,
-		disablePadding: false,
-		label: 'MB ID',
-	},
-	{
-		id: 'title',
-		numeric: true,
-		disablePadding: false,
-		label: 'TITLE',
-	},
-	{
-		id: 'price',
-		numeric: false,
-		disablePadding: false,
-		label: 'PRICE',
-	},
-	{
-		id: 'agent',
-		numeric: false,
-		disablePadding: false,
-		label: 'AGENT',
-	},
-	{
-		id: 'location',
-		numeric: false,
-		disablePadding: false,
-		label: 'LOCATION',
-	},
-	{
-		id: 'type',
-		numeric: false,
-		disablePadding: false,
-		label: 'TYPE',
-	},
-	{
-		id: 'status',
-		numeric: false,
-		disablePadding: false,
-		label: 'STATUS',
-	},
-];
-
-interface EnhancedTableProps {
-	numSelected: number;
-	onRequestSort: (event: React.MouseEvent<unknown>, property: keyof Data) => void;
-	onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-	order: Order;
-	orderBy: string;
-	rowCount: number;
-}
-
-function EnhancedTableHead(props: EnhancedTableProps) {
-	const { onSelectAllClick } = props;
-
-	return (
-		<TableHead>
-			<TableRow>
-				{headCells.map((headCell) => (
-					<TableCell
-						key={headCell.id}
-						align={headCell.numeric ? 'left' : 'center'}
-						padding={headCell.disablePadding ? 'none' : 'normal'}
-					>
-						{headCell.label}
-					</TableCell>
-				))}
-			</TableRow>
-		</TableHead>
-	);
-}
-
-interface PropertyPanelListType {
+interface Props {
 	properties: Property[];
-	anchorEl: any;
-	menuIconClickHandler: any;
-	menuIconCloseHandler: any;
-	updatePropertyHandler: any;
-	removePropertyHandler: any;
+	onUpdate: (input: {
+		_id: string;
+		publicationStatus?: ScholarshipStatus;
+		adminReviewNote?: string;
+		featured?: boolean;
+		applicationDeadline?: Date | string;
+	}) => Promise<void>;
 }
 
-export const PropertyPanelList = (props: PropertyPanelListType) => {
-	const {
-		properties,
-		anchorEl,
-		menuIconClickHandler,
-		menuIconCloseHandler,
-		updatePropertyHandler,
-		removePropertyHandler,
-	} = props;
+export const PropertyPanelList = ({ properties, onUpdate }: Props) => {
+	const [review, setReview] = useState<Property | null>(null);
+	const [rejecting, setRejecting] = useState<Property | null>(null);
+	const [reason, setReason] = useState('');
+	const [reasonError, setReasonError] = useState('');
+	const [busy, setBusy] = useState(false);
+	const reviewImages = useMemo(
+		() => (review?.scholarshipImages?.map(imageUrl).filter(Boolean) as string[]) ?? [],
+		[review],
+	);
+
+	const update = async (property: Property, publicationStatus?: ScholarshipStatus, extra = {}) => {
+		setBusy(true);
+		try {
+			await onUpdate({ _id: property._id, publicationStatus, ...extra });
+			setReview(null);
+		} finally {
+			setBusy(false);
+		}
+	};
+	const reject = async () => {
+		if (!rejecting) return;
+		if (!reason.trim()) return setReasonError('A review reason is required.');
+		await update(rejecting, ScholarshipStatus.REJECTED, { adminReviewNote: reason.trim() });
+		setRejecting(null);
+		setReason('');
+		setReasonError('');
+	};
+
+	const actions = (property: Property, showPreview = true) => {
+		const status = property.publicationStatus;
+		return (
+			<Stack className="scholarship-row-actions" direction="row">
+				{showPreview && (
+					<Button size="small" onClick={() => setReview(property)}>
+						Preview
+					</Button>
+				)}
+				{status === ScholarshipStatus.PENDING_REVIEW && (
+					<Button size="small" variant="contained" onClick={() => update(property, ScholarshipStatus.PUBLISHED)}>
+						Publish
+					</Button>
+				)}
+				{status === ScholarshipStatus.PENDING_REVIEW && (
+					<Button
+						size="small"
+						color="error"
+						onClick={() => {
+							setRejecting(property);
+							setReason('');
+							setReasonError('');
+						}}
+					>
+						Reject
+					</Button>
+				)}
+				{status === ScholarshipStatus.PUBLISHED && (
+					<Button size="small" onClick={() => update(property, ScholarshipStatus.ARCHIVED)}>
+						Archive
+					</Button>
+				)}
+			</Stack>
+		);
+	};
 
 	return (
-		<Stack>
-			<TableContainer>
-				<Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size={'medium'}>
-					{/*@ts-ignore*/}
-					<EnhancedTableHead />
+		<>
+			<TableContainer className="scholarship-review-table">
+				<Table size="small" sx={{ minWidth: 1320 }}>
+					<TableHead>
+						<TableRow>
+							{[
+								'ID',
+								'Scholarship',
+								'Provider',
+								'Country',
+								'Degree Level',
+								'Funding',
+								'Submitted By',
+								'Deadline',
+								'Status',
+								'Updated',
+								'Actions',
+							].map((label) => (
+								<TableCell key={label}>{label}</TableCell>
+							))}
+						</TableRow>
+					</TableHead>
 					<TableBody>
-						{properties.length === 0 && (
+						{!properties.length && (
 							<TableRow>
-								<TableCell align="center" colSpan={8}>
-									<span className={'no-data'}>data not found!</span>
+								<TableCell colSpan={11} align="center">
+									<span className="no-data">No scholarship submissions found.</span>
 								</TableCell>
 							</TableRow>
 						)}
-
-						{properties.length !== 0 &&
-							properties.map((property: Property, index: number) => {
-								const propertyImage = `${REACT_APP_API_URL}/${property?.propertyImages[0]}`;
-
-								return (
-									<TableRow hover key={property?._id} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-										<TableCell align="left">{property._id}</TableCell>
-										<TableCell align="left" className={'name'}>
-											{property.propertyStatus === PropertyStatus.ACTIVE ? (
-												<Stack direction={'row'}>
-													<Link href={`/property/detail?id=${property?._id}`}>
-														<div>
-															<Avatar alt="Remy Sharp" src={propertyImage} sx={{ ml: '2px', mr: '10px' }} />
-														</div>
-													</Link>
-													<Link href={`/property/detail?id=${property?._id}`}>
-														<div>{property.propertyTitle}</div>
-													</Link>
-												</Stack>
-											) : (
-												<Stack direction={'row'}>
-													<div>
-														<Avatar alt="Remy Sharp" src={propertyImage} sx={{ ml: '2px', mr: '10px' }} />
-													</div>
-													<div style={{ marginTop: '10px' }}>{property.propertyTitle}</div>
-												</Stack>
-											)}wq
-										</TableCell>
-										<TableCell align="center">{property.propertyPrice}</TableCell>
-										<TableCell align="center">{property.memberData?.memberNick}</TableCell>
-										<TableCell align="center">{property.propertyLocation}</TableCell>
-										<TableCell align="center">{property.propertyType}</TableCell>
-										<TableCell align="center">
-											{property.propertyStatus === PropertyStatus.DELETE && (
-												<Button
-													variant="outlined"
-													sx={{ p: '3px', border: 'none', ':hover': { border: '1px solid #000000' } }}
-													onClick={() => removePropertyHandler(property._id)}
-												>
-													<DeleteIcon fontSize="small" />
-												</Button>
-											)}
-
-											{property.propertyStatus === PropertyStatus.SOLD && (
-												<Button className={'badge warning'}>{property.propertyStatus}</Button>
-											)}
-
-											{property.propertyStatus === PropertyStatus.ACTIVE && (
-												<>
-													<Button onClick={(e: any) => menuIconClickHandler(e, index)} className={'badge success'}>
-														{property.propertyStatus}
-													</Button>
-
-													<Menu
-														className={'menu-modal'}
-														MenuListProps={{
-															'aria-labelledby': 'fade-button',
-														}}
-														anchorEl={anchorEl[index]}
-														open={Boolean(anchorEl[index])}
-														onClose={menuIconCloseHandler}
-														TransitionComponent={Fade}
-														sx={{ p: 1 }}
-													>
-														{Object.values(PropertyStatus)
-															.filter((ele) => ele !== property.propertyStatus)
-															.map((status: string) => (
-																<MenuItem
-																	onClick={() => updatePropertyHandler({ _id: property._id, propertyStatus: status })}
-																	key={status}
-																>
-																	<Typography variant={'subtitle1'} component={'span'}>
-																		{status}
-																	</Typography>
-																</MenuItem>
-															))}
-													</Menu>
-												</>
-											)}
-										</TableCell>
-									</TableRow>
-								);
-							})}
+						{properties.map((property) => (
+							<TableRow hover key={property._id}>
+								<TableCell>
+									<Typography className="record-id">{property._id.slice(-8)}</Typography>
+								</TableCell>
+								<TableCell>
+									<Stack direction="row" alignItems="center" gap={1.25}>
+										<Avatar variant="rounded" src={imageUrl(property.scholarshipImages?.[0])} />
+										<div>
+											<strong>{property.scholarshipTitle ?? '—'}</strong>
+											{property.featured && <Chip size="small" label="Featured" />}
+										</div>
+									</Stack>
+								</TableCell>
+								<TableCell>{property.providerName ?? '—'}</TableCell>
+								<TableCell>{countryName(property.hostCountry)}</TableCell>
+								<TableCell>{property.degreeLevels?.map(titleCase).join(', ') || '—'}</TableCell>
+								<TableCell>{titleCase(property.fundingCoverage)}</TableCell>
+								<TableCell>{property.memberData?.memberNick || property.memberData?.memberFullName || '—'}</TableCell>
+								<TableCell>{dateLabel(property.applicationDeadline)}</TableCell>
+								<TableCell>
+									<Chip
+										className={`status-pill status-${property.publicationStatus?.toLowerCase()}`}
+										size="small"
+										label={titleCase(property.publicationStatus)}
+									/>
+								</TableCell>
+								<TableCell>{dateLabel(property.updatedAt)}</TableCell>
+								<TableCell>{actions(property)}</TableCell>
+							</TableRow>
+						))}
 					</TableBody>
 				</Table>
 			</TableContainer>
-		</Stack>
+
+			<Dialog
+				open={Boolean(review)}
+				onClose={() => setReview(null)}
+				fullWidth
+				maxWidth="md"
+				className="scholarship-review-dialog"
+			>
+				{review && (
+					<>
+						<DialogTitle>{review.scholarshipTitle ?? 'Scholarship Review'}</DialogTitle>
+						<DialogContent dividers>
+							<Stack gap={2}>
+								<Stack direction="row" flexWrap="wrap" gap={1}>
+									{reviewImages.map((src, index) => (
+										<Box
+											component="img"
+											key={src}
+											src={src}
+											alt={`Scholarship ${index + 1}`}
+											className="review-image"
+										/>
+									))}
+								</Stack>
+								<div className="review-grid">
+									{reviewField('Provider', review.providerName)}
+									{reviewField('Country', countryName(review.hostCountry))}
+									{reviewField('Degree levels', review.degreeLevels?.map(titleCase).join(', '))}
+									{reviewField('Type', titleCase(review.scholarshipType))}
+									{reviewField('Funding', titleCase(review.fundingCoverage))}
+									{reviewField('Deadline', dateLabel(review.applicationDeadline))}
+									{reviewField('Fields of study', review.fieldOfStudy?.join(', '))}
+									{reviewField('Language', review.languageRequirement)}
+									{reviewField('Eligible nationalities', review.eligibleNationalities?.join(', '))}
+									{reviewField('Submitted by', review.memberData?.memberNick || review.memberData?.memberFullName)}
+									{reviewField('Status', titleCase(review.publicationStatus))}
+									{reviewField('Review note', review.adminReviewNote)}
+								</div>
+								<Divider />
+								<Typography sx={{ whiteSpace: 'pre-wrap' }}>{review.description ?? '—'}</Typography>
+								{review.officialApplicationUrl && (
+									<Button
+										component="a"
+										href={review.officialApplicationUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										endIcon={<OpenInNewIcon />}
+									>
+										Official application page
+									</Button>
+								)}
+							</Stack>
+						</DialogContent>
+						<DialogActions>
+							<Button onClick={() => setReview(null)}>Close</Button>
+							{actions(review, false)}
+						</DialogActions>
+					</>
+				)}
+			</Dialog>
+
+			<Dialog open={Boolean(rejecting)} onClose={() => !busy && setRejecting(null)} fullWidth maxWidth="sm">
+				<DialogTitle>Reject scholarship</DialogTitle>
+				<DialogContent>
+					<Typography mb={2}>Give the submitting agent a clear reason for rejection.</Typography>
+					<TextField
+						autoFocus
+						multiline
+						minRows={4}
+						fullWidth
+						value={reason}
+						error={Boolean(reasonError)}
+						helperText={reasonError}
+						onChange={(event) => {
+							setReason(event.target.value);
+							setReasonError('');
+						}}
+					/>
+				</DialogContent>
+				<DialogActions>
+					<Button disabled={busy} onClick={() => setRejecting(null)}>
+						Cancel
+					</Button>
+					<Button disabled={busy} color="error" variant="contained" onClick={reject}>
+						Reject
+					</Button>
+				</DialogActions>
+			</Dialog>
+		</>
 	);
 };

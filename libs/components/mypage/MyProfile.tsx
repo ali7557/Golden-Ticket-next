@@ -37,6 +37,8 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		try {
 			const image = e.target.files[0];
 			console.log('+image:', image);
+			const uploadUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL?.trim();
+			if (!uploadUrl) throw new Error('Profile upload endpoint is not configured.');
 
 			const formData = new FormData();
 			formData.append(
@@ -59,7 +61,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			);
 			formData.append('0', image);
 
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
+			const response = await axios.post(uploadUrl, formData, {
 				headers: {
 					'Content-Type': 'multipart/form-data',
 					'apollo-require-preflight': true,
@@ -73,8 +75,9 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			setUpdateData({ ...updateData });
 
 			return `${REACT_APP_API_URL}/${responseImage}`;
-		} catch (err) {
+		} catch (err: any) {
 			console.log('Error, uploadImage:', err);
+			await sweetErrorHandling(err);
 		}
 	};
 

@@ -1,4 +1,13 @@
-import { DegreeLevel, FundingCoverage, PropertyLocation, PropertyStatus, PropertyType, ScholarshipStatus, ScholarshipSubmissionAction, ScholarshipType } from '../../enums/property.enum';
+import {
+	DegreeLevel,
+	FundingCoverage,
+	PropertyLocation,
+	PropertyStatus,
+	PropertyType,
+	ScholarshipStatus,
+	ScholarshipSubmissionAction,
+	ScholarshipType,
+} from '../../enums/property.enum';
 import { Direction } from '../../enums/common.enum';
 
 export interface PropertyInput {
@@ -19,14 +28,54 @@ export interface PropertyInput {
 }
 
 interface PISearch {
-	memberId?: string; hostCountries?: string[]; degreeLevels?: DegreeLevel[]; scholarshipTypes?: ScholarshipType[];
-	fundingCoverages?: FundingCoverage[]; fieldsOfStudy?: string[]; languageRequirement?: string; eligibleNationality?: string;
-	deadlineBefore?: Date; deadlineAfter?: Date; providerName?: string; featured?: boolean; includeClosed?: boolean; text?: string;
-	locationList?: PropertyLocation[]; typeList?: PropertyType[];
-	roomsList?: Number[]; bedsList?: Number[]; options?: string[];
-	pricesRange?: { start: number; end: number }; squaresRange?: { start: number; end: number };
+	memberId?: string;
+	hostCountries?: string[];
+	degreeLevels?: DegreeLevel[];
+	scholarshipTypes?: ScholarshipType[];
+	fundingCoverages?: FundingCoverage[];
+	fieldsOfStudy?: string[];
+	languageRequirement?: string;
+	eligibleNationality?: string;
+	deadlineBefore?: Date;
+	deadlineAfter?: Date;
+	providerName?: string;
+	featured?: boolean;
+	includeClosed?: boolean;
+	text?: string;
+	locationList?: PropertyLocation[];
+	typeList?: PropertyType[];
+	roomsList?: Number[];
+	bedsList?: Number[];
+	options?: string[];
+	pricesRange?: { start: number; end: number };
+	squaresRange?: { start: number; end: number };
 	periodsRange?: { start: Date | number; end: Date | number };
 }
-export interface PropertiesInquiry { page: number; limit: number; sort?: string; direction?: Direction; search: PISearch; }
-export interface AgentPropertiesInquiry { page: number; limit: number; sort?: string; direction?: Direction; search: { publicationStatus?: ScholarshipStatus; text?: string; propertyStatus?: PropertyStatus }; }
-export interface AllPropertiesInquiry { page: number; limit: number; sort?: string; direction?: Direction; search: { publicationStatus?: ScholarshipStatus; memberId?: string; providerName?: string; hostCountries?: string[]; featured?: boolean; propertyStatus?: PropertyStatus; propertyLocationList?: PropertyLocation[] }; }
+export interface PropertiesInquiry {
+	page: number;
+	limit: number;
+	sort?: string;
+	direction?: Direction;
+	search: PISearch;
+}
+export interface AgentPropertiesInquiry {
+	page: number;
+	limit: number;
+	sort?: string;
+	direction?: Direction;
+	search: { publicationStatus?: ScholarshipStatus; text?: string; propertyStatus?: PropertyStatus };
+}
+export interface AllPropertiesInquiry {
+	page: number;
+	limit: number;
+	sort?: string;
+	direction?: Direction;
+	search: {
+		publicationStatus?: ScholarshipStatus;
+		memberId?: string;
+		providerName?: string;
+		hostCountries?: string[];
+		featured?: boolean;
+		text?: string;
+	};
+}

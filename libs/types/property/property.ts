@@ -1,17 +1,64 @@
-import { DegreeLevel, FundingCoverage, PropertyLocation, PropertyStatus, PropertyType, ScholarshipStatus, ScholarshipType } from '../../enums/property.enum';
+import {
+	DegreeLevel,
+	FundingCoverage,
+	PropertyLocation,
+	PropertyStatus,
+	PropertyType,
+	ScholarshipStatus,
+	ScholarshipType,
+} from '../../enums/property.enum';
 import { Member } from '../member/member';
 
-export interface MeLiked { memberId: string; likeRefId: string; myFavorite: boolean; }
-export interface TotalCounter { total: number; }
-export interface Property {
-	_id: string; scholarshipTitle?: string; providerName?: string; hostCountry?: string; degreeLevels?: DegreeLevel[];
-	scholarshipType?: ScholarshipType; fundingCoverage?: FundingCoverage; fieldOfStudy?: string[]; languageRequirement?: string;
-	eligibleNationalities?: string[]; applicationDeadline?: Date; officialApplicationUrl?: string; description?: string;
-	scholarshipImages?: string[]; publicationStatus?: ScholarshipStatus; featured: boolean;
-	propertyType: PropertyType; propertyStatus: PropertyStatus; propertyLocation: PropertyLocation; propertyAddress: string;
-	propertyTitle: string; propertyPrice: number; propertySquare: number; propertyBeds: number; propertyRooms: number;
-	propertyImages: string[]; propertyDesc?: string; propertyBarter: boolean; propertyRent: boolean;
-	propertyViews: number; propertyLikes: number; propertyComments: number; propertyRank: number; memberId: string;
-	createdAt: Date; updatedAt: Date; meLiked?: MeLiked[]; memberData?: Member;
+export interface MeLiked {
+	memberId: string;
+	likeRefId: string;
+	myFavorite: boolean;
 }
-export interface Properties { list: Property[]; metaCounter: TotalCounter[]; }
+export interface TotalCounter {
+	total: number;
+}
+export interface Property {
+	_id: string;
+	scholarshipTitle?: string;
+	providerName?: string;
+	hostCountry?: string;
+	degreeLevels?: DegreeLevel[];
+	scholarshipType?: ScholarshipType;
+	fundingCoverage?: FundingCoverage;
+	fieldOfStudy?: string[];
+	languageRequirement?: string;
+	eligibleNationalities?: string[];
+	applicationDeadline?: Date;
+	officialApplicationUrl?: string;
+	description?: string;
+	scholarshipImages?: string[];
+	publicationStatus?: ScholarshipStatus;
+	adminReviewNote?: string;
+	featured: boolean;
+	propertyType: PropertyType;
+	propertyStatus: PropertyStatus;
+	propertyLocation: PropertyLocation;
+	propertyAddress: string;
+	propertyTitle: string;
+	propertyPrice: number;
+	propertySquare: number;
+	propertyBeds: number;
+	propertyRooms: number;
+	propertyImages: string[];
+	propertyDesc?: string;
+	propertyBarter: boolean;
+	propertyRent: boolean;
+	propertyViews: number;
+	propertyLikes: number;
+	propertyComments: number;
+	propertyRank: number;
+	memberId: string;
+	createdAt: Date;
+	updatedAt: Date;
+	meLiked?: MeLiked[];
+	memberData?: Member;
+}
+export interface Properties {
+	list: Property[];
+	metaCounter: TotalCounter[];
+}
