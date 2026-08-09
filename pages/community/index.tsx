@@ -4,10 +4,7 @@ import { useRouter } from 'next/router';
 import {
 	Button,
 	IconButton,
-	MenuItem,
 	Pagination,
-	Select,
-	SelectChangeEvent,
 	Skeleton,
 	Stack,
 	Typography,
@@ -18,7 +15,6 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import CommunityCard from '../../libs/components/common/CommunityCard';
-import StorySpotlight from '../../libs/components/community/StorySpotlight';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { T } from '../../libs/types/common';
@@ -40,7 +36,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const categoryValues = Object.values(BoardArticleCategory);
 
 const communityTopics: Record<BoardArticleCategory, string> = {
-	[BoardArticleCategory.FREE]: 'Free Board',
+	[BoardArticleCategory.FREE]: 'Free',
 	[BoardArticleCategory.RECOMMEND]: 'Recommendation',
 	[BoardArticleCategory.NEWS]: 'News',
 	[BoardArticleCategory.HUMOR]: 'Humor',
@@ -393,9 +389,8 @@ const Community: NextPage = ({ initialInput }: T) => {
 	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
 	const selectedScholarshipContent =
 		scholarshipCategories.find((category) => category.id === selectedScholarship) ?? scholarshipCategories[0];
-	const selectedTopic = searchCommunity.search.articleCategory;
-	const spotlightArticle = boardArticles[0];
-	const gridArticles = boardArticles.slice(1);
+	let selectedTopic: BoardArticleCategory | '' = '';
+	if (searchCommunity.search.articleCategory) selectedTopic = searchCommunity.search.articleCategory;
 	const isProgrammePreview = selectedScholarship !== 'all';
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
@@ -414,13 +409,9 @@ const Community: NextPage = ({ initialInput }: T) => {
 		if (!router.isReady) return;
 
 		if (!routeCategory || !categoryValues.includes(routeCategory)) {
-			router
-				.replace(
-					{ pathname: router.pathname, query: { articleCategory: BoardArticleCategory.FREE } },
-					router.pathname,
-					{ shallow: true },
-				)
-				.then();
+			if (searchCommunity.search.articleCategory) {
+				setSearchCommunity((current) => ({ ...current, page: 1, search: {} as BoardArticlesInquiry['search'] }));
+			}
 			return;
 		}
 
@@ -453,15 +444,18 @@ const Community: NextPage = ({ initialInput }: T) => {
 		});
 	};
 
-	const communityTopicChangeHandler = (event: SelectChangeEvent<BoardArticleCategory>) => {
-		const value = event.target.value as BoardArticleCategory;
+	const communityTopicChangeHandler = (value: BoardArticleCategory | '') => {
 		setSearchCommunity((current) => ({
 			...current,
 			page: 1,
-			search: { articleCategory: value },
+			search: value ? { articleCategory: value } : ({} as BoardArticlesInquiry['search']),
 		}));
 		router
-			.push({ pathname: '/community', query: { articleCategory: value } }, router.pathname, { shallow: true })
+			.push(
+				value ? { pathname: '/community', query: { articleCategory: value } } : { pathname: '/community' },
+				router.pathname,
+				{ shallow: true },
+			)
 			.then();
 	};
 
@@ -502,16 +496,6 @@ const Community: NextPage = ({ initialInput }: T) => {
 				</section>
 			</div>
 
-			<div className="story-spotlight-bridge">
-				<div className="story-spotlight-wrap">
-					<StorySpotlight
-						article={spotlightArticle}
-						loading={loading && boardArticles.length === 0}
-						error={Boolean(error)}
-					/>
-				</div>
-			</div>
-
 			<div className="container stories-container">
 				<main className="stories-content" id="community-stories">
 					<header className="stories-heading" ref={storiesHeadingRef}>
@@ -522,30 +506,10 @@ const Community: NextPage = ({ initialInput }: T) => {
 							<Typography component="h2">{selectedScholarshipContent.title}</Typography>
 							<Typography>{selectedScholarshipContent.description}</Typography>
 						</Stack>
-						<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
-							Write a Story
-						</Button>
 					</header>
 
 					<div className="story-browsing-zone">
 						<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
-
-						<div className="story-toolbar">
-							<label htmlFor="community-topic-select">Community topics</label>
-							<Select
-								id="community-topic-select"
-								value={selectedTopic}
-								onChange={communityTopicChangeHandler}
-								size="small"
-								inputProps={{ 'aria-label': 'Community topics' }}
-							>
-								{categoryValues.map((category) => (
-									<MenuItem key={category} value={category}>
-										{communityTopics[category]}
-									</MenuItem>
-								))}
-							</Select>
-						</div>
 					</div>
 
 					{isProgrammePreview && (
@@ -558,15 +522,49 @@ const Community: NextPage = ({ initialInput }: T) => {
 					)}
 
 					<div className="community-results-heading">
-						<Typography component="h3">Community Stories</Typography>
-						{isProgrammePreview && (
-							<Typography>Unfiltered stories from the currently selected community topic.</Typography>
-						)}
+						<Stack className="community-results-copy">
+							<Typography component="h3">Community Stories</Typography>
+							<Typography>Real experiences, practical advice, and inspiring journeys from students around the world.</Typography>
+						</Stack>
+						<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
+							Write a Story
+						</Button>
+					</div>
+
+					<div className="story-filter-bar" aria-label="Community story filters">
+						<div className="story-category-pills">
+							<button
+								type="button"
+								className={selectedTopic === '' ? 'is-selected' : ''}
+								onClick={() => communityTopicChangeHandler('')}
+							>
+								All Stories
+							</button>
+							{[
+								BoardArticleCategory.RECOMMEND,
+								BoardArticleCategory.NEWS,
+								BoardArticleCategory.FREE,
+								BoardArticleCategory.HUMOR,
+							].map((category) => (
+								<button
+									type="button"
+									className={selectedTopic === category ? 'is-selected' : ''}
+									onClick={() => communityTopicChangeHandler(category)}
+									key={category}
+								>
+									{communityTopics[category]}
+								</button>
+							))}
+						</div>
+						<div className="story-sort-control" aria-label="Story sorting: Latest">
+							<span>Sort by</span>
+							<strong>Latest</strong>
+						</div>
 					</div>
 
 					{loading && boardArticles.length === 0 ? (
 						<div className="stories-grid" aria-label="Loading student stories">
-							{Array.from({ length: Math.max(searchCommunity.limit - 1, 0) }).map((_, index) => (
+							{Array.from({ length: searchCommunity.limit }).map((_, index) => (
 								<Stack className="story-card-skeleton" key={index}>
 									<Skeleton variant="rectangular" className="skeleton-image" />
 									<Stack className="skeleton-copy">
@@ -587,20 +585,23 @@ const Community: NextPage = ({ initialInput }: T) => {
 								Try again
 							</Button>
 						</Stack>
-					) : gridArticles.length > 0 ? (
+					) : boardArticles.length > 0 ? (
 						<div className="stories-grid">
-							{gridArticles.map((boardArticle) => (
-								<CommunityCard
-									boardArticle={boardArticle}
+							{boardArticles.map((boardArticle) => (
+								<div
+									className={`story-feed-item category-${boardArticle.articleCategory.toLowerCase()}${
+										boardArticle.articleImage?.trim() ? '' : ' is-image-placeholder'
+									}`}
 									key={boardArticle._id}
-									likeArticleHandler={likeArticleHandler}
-								/>
+								>
+									<CommunityCard boardArticle={boardArticle} likeArticleHandler={likeArticleHandler} />
+								</div>
 							))}
 						</div>
 					) : boardArticles.length === 0 ? (
 						<Stack className="stories-state stories-empty">
 							<img src="/img/icons/icoAlert.svg" alt="" />
-							<Typography component="h3">No stories yet</Typography>
+							<Typography component="h3">No stories found for this category yet.</Typography>
 							<Typography>Be the first to share your government scholarship journey.</Typography>
 							<Button onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
 								Write a Story
@@ -633,10 +634,8 @@ Community.defaultProps = {
 		page: 1,
 		limit: 6,
 		sort: 'createdAt',
-		direction: 'ASC',
-		search: {
-			articleCategory: BoardArticleCategory.FREE,
-		},
+		direction: 'DESC',
+		search: {},
 	},
 };
 

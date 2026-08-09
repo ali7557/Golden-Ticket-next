@@ -133,6 +133,7 @@ const withLayoutBasic = (Component: any) => {
 							router.pathname !== '/property' &&
 							router.pathname !== '/agent' &&
 							router.pathname !== '/community' &&
+							router.pathname !== '/community/detail' &&
 							router.pathname !== '/cs' && (
 								<Stack
 									className={`header-basic ${authHeader && 'auth'}`}

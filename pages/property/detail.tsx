@@ -6,7 +6,6 @@ import { NextPage } from 'next';
 import Review from '../../libs/components/property/Review';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import SwiperCore, { Autoplay, Navigation, Pagination } from 'swiper';
-import PropertyBigCard from '../../libs/components/common/PropertyBigCard';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import WestIcon from '@mui/icons-material/West';
@@ -24,6 +23,9 @@ import { CommentGroup } from '../../libs/enums/comment.enum';
 import { Pagination as MuiPagination } from '@mui/material';
 import Link from 'next/link';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { GET_PROPERTIES, GET_PROPERTY } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
@@ -73,7 +75,7 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			if (data?.getProperty) setProperty(data?.getProperty);
-			if (data?.getProperty) setSlideImage(data?.getProperty?.propertyImages[0]);
+			if (data?.getProperty) setSlideImage(data?.getProperty?.scholarshipImages?.[0] ?? data?.getProperty?.propertyImages?.[0]);
 		},
 	});
 
@@ -146,6 +148,20 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 		setSlideImage(image);
 	};
 
+	const openOfficialWebsite = () => {
+		if (property?.officialApplicationUrl) window.open(property.officialApplicationUrl, '_blank', 'noopener,noreferrer');
+	};
+
+	const shareScholarship = async () => {
+		if (typeof window === 'undefined') return;
+		if (navigator.share) {
+			await navigator.share({ title: property?.scholarshipTitle ?? property?.propertyTitle, url: window.location.href });
+		} else {
+			await navigator.clipboard.writeText(window.location.href);
+			await sweetTopSmallSuccessAlert('Link copied', 800);
+		}
+	};
+
 	const likePropertyHandler = async (user: T, id: string) => {
 		try {
 			if (!id) return;
@@ -161,7 +177,7 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 					sort: 'createdAt',
 					direction: Direction.DESC,
 					search: {
-						locationList: [property?.propertyLocation],
+						locationList: property?.propertyLocation ? [property.propertyLocation] : [],
 					},
 				},
 			});
@@ -190,6 +206,15 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 		}
 	};
 
+	const scholarshipImages = property?.scholarshipImages ?? property?.propertyImages ?? [];
+	const scholarshipTitle = (property?.scholarshipTitle ?? property?.propertyTitle ?? '').toLowerCase();
+	const isGksScholarship = scholarshipTitle.includes('gks') || scholarshipTitle.includes('global korea scholarship');
+	const heroImageSrc = isGksScholarship
+		? '/img/viewdetails/gks.jpg'
+		: slideImage
+			? `${REACT_APP_API_URL}/${slideImage}`
+			: '/img/property/bigImage.png';
+
 	if (getPropertyLoading) {
 		return (
 			<Stack sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '1080px' }}>
@@ -206,6 +231,53 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 				<div className={'container'}>
 					<Stack className={'property-detail-config'}>
 						<Stack className={'property-info-config'}>
+							<Stack className={'scholarship-hero'}>
+								<Stack className={'hero-gallery'}>
+									<Stack className={'hero-main-image'}>
+										<img
+											src={heroImageSrc}
+											alt={property?.scholarshipTitle ?? property?.propertyTitle}
+										/>
+									</Stack>
+									{!isGksScholarship && scholarshipImages.length > 1 && (
+										<Stack className={'hero-thumbnails'}>
+											{scholarshipImages.slice(0, 4).map((image: string) => (
+												<button
+													className={slideImage === image ? 'active' : ''}
+													onClick={() => changeImageHandler(image)}
+													key={image}
+													type="button"
+												>
+													<img src={`${REACT_APP_API_URL}/${image}`} alt="Scholarship gallery" />
+												</button>
+											))}
+										</Stack>
+									)}
+								</Stack>
+
+								<Stack className={'scholarship-heading'}>
+									<Stack className={'scholarship-eyebrow'}>
+										<Typography>{property?.providerName}</Typography>
+										<Typography>{property?.hostCountry}</Typography>
+									</Stack>
+									<Typography className={'scholarship-title'}>{property?.scholarshipTitle ?? property?.propertyTitle}</Typography>
+									<Stack className={'scholarship-badges'}>
+										{property?.fundingCoverage && <span className="funding">{property.fundingCoverage}</span>}
+										{property?.degreeLevels?.map((degree) => <span key={degree}>{degree}</span>)}
+										{property?.applicationDeadline && <span>{moment(property.applicationDeadline).format('MMM D, YYYY')}</span>}
+										{property?.publicationStatus && <span className="status">{property.publicationStatus}</span>}
+									</Stack>
+									<Stack className={'scholarship-actions'}>
+										<Button className="official" disabled={!property?.officialApplicationUrl} onClick={openOfficialWebsite}>
+											Official Website <OpenInNewIcon />
+										</Button>
+										<Button className="secondary" onClick={() => likePropertyHandler(user, property?._id as string)}>
+											{property?.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />} Save Scholarship
+										</Button>
+										<Button className="secondary" onClick={shareScholarship}><ShareOutlinedIcon /> Share</Button>
+									</Stack>
+								</Stack>
+							</Stack>
 							<Stack className={'info'}>
 								<Stack className={'left-box'}>
 									<Typography className={'title-main'}>{property?.propertyTitle}</Typography>
@@ -310,6 +382,21 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 						</Stack>
 						<Stack className={'property-desc-config'}>
 							<Stack className={'left-config'}>
+								<Stack className={'scholarship-quick-facts'}>
+									{[
+										['Degree', property?.degreeLevels?.join(', ')],
+										['Funding', property?.fundingCoverage],
+										['Country', property?.hostCountry],
+										['Provider', property?.providerName],
+										['Deadline', property?.applicationDeadline && moment(property.applicationDeadline).format('MMM D, YYYY')],
+										['Scholarship Type', property?.scholarshipType],
+									].map(([label, value]) => (
+										<Stack className={'quick-fact'} key={label as string}>
+											<Typography className={'fact-label'}>{label}</Typography>
+											<Typography className={'fact-value'}>{value}</Typography>
+										</Stack>
+									))}
+								</Stack>
 								<Stack className={'options-config'}>
 									<Stack className={'option'}>
 										<Stack className={'svg-box'}>
@@ -396,6 +483,68 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 										</Stack>
 									</Stack>
 								</Stack>
+								{(property?.description || property?.propertyDesc) && (
+									<Stack component="section" className={'scholarship-content-card scholarship-overview'}>
+										<Stack className={'section-heading'}>
+											<Typography className={'section-kicker'}>About the scholarship</Typography>
+											<Typography component="h2">Overview</Typography>
+										</Stack>
+										<Typography className={'overview-copy'}>{property?.description ?? property?.propertyDesc}</Typography>
+									</Stack>
+								)}
+
+								{Boolean(
+									property?.eligibleNationalities?.length ||
+									property?.languageRequirement ||
+									property?.degreeLevels?.length ||
+									property?.fieldOfStudy?.length,
+								) && (
+									<Stack component="section" className={'scholarship-content-card scholarship-eligibility'}>
+										<Stack className={'section-heading'}>
+											<Typography className={'section-kicker'}>Who can apply</Typography>
+											<Typography component="h2">Eligibility &amp; Requirements</Typography>
+										</Stack>
+										<Stack className={'eligibility-grid'}>
+											{[
+												['Eligible Nationalities', property?.eligibleNationalities?.join(', ')],
+												['Language Requirement', property?.languageRequirement],
+												['Degree Level', property?.degreeLevels?.join(', ')],
+												['Field of Study', property?.fieldOfStudy?.join(', ')],
+											].filter(([, value]) => Boolean(value)).map(([label, value]) => (
+												<Stack className={'eligibility-item'} key={label as string}>
+													<CheckCircleOutlineIcon />
+													<Stack>
+														<Typography className={'eligibility-label'}>{label}</Typography>
+														<Typography className={'eligibility-value'}>{value}</Typography>
+													</Stack>
+												</Stack>
+											))}
+										</Stack>
+									</Stack>
+								)}
+
+								{(property?.applicationDeadline || property?.officialApplicationUrl) && (
+									<Stack component="section" className={'scholarship-content-card scholarship-timeline'}>
+										<Stack className={'section-heading'}>
+											<Typography className={'section-kicker'}>Important steps</Typography>
+											<Typography component="h2">Application Details</Typography>
+										</Stack>
+										<Stack className={'timeline-list'}>
+											{property?.applicationDeadline && (
+												<Stack className={'timeline-item'}>
+													<span className={'timeline-marker'} />
+													<Stack><Typography className={'timeline-label'}>Deadline</Typography><Typography className={'timeline-value'}>{moment(property.applicationDeadline).format('MMM D, YYYY')}</Typography></Stack>
+												</Stack>
+											)}
+											{property?.officialApplicationUrl && (
+												<Stack className={'timeline-item'}>
+													<span className={'timeline-marker'} />
+													<Stack><Typography className={'timeline-label'}>Official Application</Typography><Button onClick={openOfficialWebsite}>Visit official website <OpenInNewIcon /></Button></Stack>
+												</Stack>
+											)}
+										</Stack>
+									</Stack>
+								)}
 								<Stack className={'prop-desc-config'}>
 									<Stack className={'top'}>
 									<Typography className={'title'}>Scholarship Description</Typography>
@@ -531,6 +680,35 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 								</Stack>
 							</Stack>
 							<Stack className={'right-config'}>
+								<Stack className={'scholarship-apply-card'}>
+									<Typography className={'apply-kicker'}>Scholarship application</Typography>
+									<Typography className={'apply-title'}>Ready to apply?</Typography>
+									<Button className={'apply-button'} disabled={!property?.officialApplicationUrl} onClick={openOfficialWebsite}>
+										Apply Now <OpenInNewIcon />
+									</Button>
+									<Button className={'website-button'} disabled={!property?.officialApplicationUrl} onClick={openOfficialWebsite}>
+										Official Website
+									</Button>
+									<Stack className={'apply-facts'}>
+										{[
+											['Funding', property?.fundingCoverage],
+											['Degree', property?.degreeLevels?.join(', ')],
+											['Deadline', property?.applicationDeadline && moment(property.applicationDeadline).format('MMM D, YYYY')],
+											['Country', property?.hostCountry],
+											['Provider', property?.providerName],
+										].map(([label, value]) => (
+											<Stack className={'apply-fact'} key={label as string}>
+												<Typography>{label}</Typography><Typography>{value}</Typography>
+											</Stack>
+										))}
+									</Stack>
+									<Stack className={'apply-actions'}>
+										<Button onClick={() => likePropertyHandler(user, property?._id as string)}>
+											{property?.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />} Save
+										</Button>
+										<Button onClick={shareScholarship}><ShareOutlinedIcon /> Share</Button>
+									</Stack>
+								</Stack>
 								<Stack className={'info-box'}>
 									<Typography className={'main-title'}>Get More Information</Typography>
 									<Stack className={'image-info'}>
@@ -598,24 +776,27 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 								</Stack>
 							</Stack>
 						</Stack>
-						{destinationProperties.length !== 0 && (
-							<Stack className={'similar-properties-config'}>
+						<Stack className={'similar-properties-config related-scholarships'}>
 								<Stack className={'title-pagination-box'}>
 									<Stack className={'title-box'}>
-									<Typography className={'main-title'}>Featured Scholarships</Typography>
-										<Typography className={'sub-title'}>Aliquam lacinia diam quis lacus euismod</Typography>
+										<Typography className={'main-title'}>Related Scholarships</Typography>
+										<Typography className={'sub-title'}>Explore similar scholarship opportunities.</Typography>
 									</Stack>
-									<Stack className={'pagination-box'}>
+									{destinationProperties.length > 3 && <Stack className={'pagination-box'}>
 										<WestIcon className={'swiper-similar-prev'} />
 										<div className={'swiper-similar-pagination'}></div>
 										<EastIcon className={'swiper-similar-next'} />
-									</Stack>
+									</Stack>}
 								</Stack>
 								<Stack className={'cards-box'}>
+									{destinationProperties.length === 0 ? (
+										<Typography className={'related-empty'}>No related scholarships available yet.</Typography>
+									) : (
 									<Swiper
-										className={'similar-homes-swiper'}
-										slidesPerView={'auto'}
-										spaceBetween={35}
+										className={'similar-homes-swiper related-scholarships-swiper'}
+										slidesPerView={3}
+										spaceBetween={22}
+										breakpoints={{ 0: { slidesPerView: 1 }, 700: { slidesPerView: 2 }, 1100: { slidesPerView: 3 } }}
 										modules={[Autoplay, Navigation, Pagination]}
 										navigation={{
 											nextEl: '.swiper-similar-next',
@@ -625,21 +806,43 @@ const PropertyDetail: NextPage = ({ initialComment, ...props }: any) => {
 											el: '.swiper-similar-pagination',
 										}}
 									>
-										{destinationProperties.map((property: Property) => {
+										{destinationProperties.map((scholarship: Property) => {
 											return (
-												<SwiperSlide className={'similar-homes-slide'} key={property.propertyTitle}>
-													<PropertyBigCard
-														property={property}
-														likePropertyHandler={likePropertyHandler}
-														key={property?._id}
-													/>
+												<SwiperSlide className={'similar-homes-slide'} key={scholarship._id}>
+													<Stack className={'related-scholarship-card'}>
+														<Link href={`/property/detail?id=${scholarship._id}`} className={'related-card-image'}>
+															<img
+																src={(scholarship.scholarshipImages?.[0] ?? scholarship.propertyImages?.[0]) ? `${REACT_APP_API_URL}/${scholarship.scholarshipImages?.[0] ?? scholarship.propertyImages?.[0]}` : '/img/property/bigImage.png'}
+																alt={scholarship.scholarshipTitle ?? scholarship.propertyTitle}
+															/>
+															{scholarship.publicationStatus && <span className={'related-status'}>{scholarship.publicationStatus}</span>}
+														</Link>
+														<Stack className={'related-card-content'}>
+															<Link href={`/property/detail?id=${scholarship._id}`} className={'related-card-title'}>{scholarship.scholarshipTitle ?? scholarship.propertyTitle}</Link>
+															{(scholarship.providerName || scholarship.hostCountry) && <Typography className={'related-provider'}>{[scholarship.providerName, scholarship.hostCountry].filter(Boolean).join(' · ')}</Typography>}
+															<Stack className={'related-badges'}>
+																{scholarship.degreeLevels?.map((degree) => <span key={degree}>{degree}</span>)}
+																{scholarship.fundingCoverage && <span className={'funding'}>{scholarship.fundingCoverage}</span>}
+															</Stack>
+															{scholarship.applicationDeadline && <Stack className={'related-deadline'}><Typography>Deadline</Typography><Typography>{moment(scholarship.applicationDeadline).format('MMM D, YYYY')}</Typography></Stack>}
+															<Stack className={'related-card-footer'}>
+																<Stack className={'related-card-metrics'}>
+																	<RemoveRedEyeIcon /><Typography>{scholarship.propertyViews}</Typography>
+																	<Button aria-label="Save scholarship" onClick={() => likePropertyHandler(user, scholarship._id)}>
+																		{scholarship.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+																	</Button>
+																</Stack>
+																<Link href={`/property/detail?id=${scholarship._id}`} className={'related-view-button'}>View Scholarship</Link>
+															</Stack>
+														</Stack>
+													</Stack>
 												</SwiperSlide>
 											);
 										})}
 									</Swiper>
+									)}
 								</Stack>
 							</Stack>
-						)}
 					</Stack>
 				</div>
 			</div>

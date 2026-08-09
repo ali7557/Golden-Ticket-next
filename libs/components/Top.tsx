@@ -182,7 +182,7 @@ const Top = () => {
 		{ href: '/', pathname: '/', label: 'Home' },
 		{ href: '/property', pathname: '/property', label: 'Scholarships' },
 		{ href: '/agent', pathname: '/agent', label: 'Mentors' },
-		{ href: '/community?articleCategory=FREE', pathname: '/community', label: 'Student Stories' },
+		{ href: '/community', pathname: '/community', label: 'Student Stories' },
 		{ href: '/cs', pathname: '/cs', label: 'Help Center' },
 	];
 	const languageSelector = (

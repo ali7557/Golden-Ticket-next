@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Box, Button, FormControl, MenuItem, Stack, Typography, Select, TextField } from '@mui/material';
 import { BoardArticleCategory } from '../../enums/board-article.enum';
 import { Editor } from '@toast-ui/react-editor';
@@ -11,24 +11,18 @@ import '@toast-ui/editor/dist/toastui-editor.css';
 import { useMutation } from '@apollo/client';
 import { CREATE_BOARD_ARTICLE } from '../../../apollo/user/mutation';
 import { sweetErrorHandling, sweetTopSmallSuccessAlert } from '../../sweetAlert';
-import { Message } from '../../enums/common.enum';
 
 const TuiEditor = () => {
 	const editorRef = useRef<Editor>(null),
 		token = getJwtToken(),
 		router = useRouter();
-	const [articleCategory, setArticleCategory] = useState<BoardArticleCategory>(BoardArticleCategory.FREE);
+	const [articleCategory, setArticleCategory] = useState<BoardArticleCategory | ''>(BoardArticleCategory.FREE);
+	const [articleTitle, setArticleTitle] = useState('');
+	const [articleContent, setArticleContent] = useState('');
+	const [articleImage, setArticleImage] = useState('');
 
 	/** APOLLO REQUESTS **/
 	const [createboardArticle] = useMutation(CREATE_BOARD_ARTICLE);
-
-	const memoizedValues = useMemo(() => {
-		const articleTitle = '',
-			articleContent = '',
-			articleImage = '';
-
-		return { articleTitle, articleContent, articleImage };
-	}, []);
 
 	/** HANDLERS **/
 	const uploadImage = async (image: any) => {
@@ -64,7 +58,7 @@ const TuiEditor = () => {
 
 			const responseImage = response.data.data.imageUploader;
 			console.log('=responseImage: ', responseImage);
-			memoizedValues.articleImage = responseImage;
+			setArticleImage(responseImage);
 
 			return `${REACT_APP_API_URL}/${responseImage}`;
 		} catch (err) {
@@ -73,27 +67,30 @@ const TuiEditor = () => {
 	};
 
 	const changeCategoryHandler = (e: any) => {
-		setArticleCategory(e.target.value);
+		setArticleCategory(e.target.value as BoardArticleCategory);
 	};
 
 	const articleTitleHandler = (e: T) => {
-		console.log(e.target.value);
-		memoizedValues.articleTitle = e.target.value;
+		setArticleTitle(e.target.value);
+	};
+
+	const syncArticleContent = () => {
+		setArticleContent(editorRef.current?.getInstance().getHTML() ?? '');
 	};
 
 	const handleRegisterButton = async () => {
 		try {
-			const editor = editorRef.current;
-			const articleContent = editor?.getInstance().getHTML() as string;
-			memoizedValues.articleContent = articleContent;
+			const currentTitle = articleTitle.trim();
+			const currentContent = editorRef.current?.getInstance().getHTML() ?? articleContent;
+			const currentContentText = currentContent.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
 
-			if (memoizedValues.articleContent === '' && memoizedValues.articleTitle === '') {
-				throw new Error(Message.INSERT_ALL_INPUTS);
-			}
+			if (!articleCategory) throw new Error('Please select a category.');
+			if (!currentTitle) throw new Error('Please enter a title.');
+			if (!currentContentText) throw new Error('Please write your article.');
 
 			await createboardArticle({
 				variables: {
-					input: { ...memoizedValues, articleCategory },
+					input: { articleCategory, articleTitle: currentTitle, articleContent: currentContent, articleImage },
 				},
 			});
 			await sweetTopSmallSuccessAlert('Article is created successfully', 700);
@@ -105,13 +102,7 @@ const TuiEditor = () => {
 			});
 		} catch (err: any) {
 			console.log(err);
-			sweetErrorHandling(new Error(Message.INSERT_ALL_INPUTS)).then();
-		}
-	};
-
-	const doDisabledCheck = () => {
-		if (memoizedValues.articleContent === '' || memoizedValues.articleTitle === '') {
-			return true;
+			sweetErrorHandling(err).then();
 		}
 	};
 
@@ -144,6 +135,7 @@ const TuiEditor = () => {
 					</Typography>
 					<TextField
 						onChange={articleTitleHandler}
+						value={articleTitle}
 						id="filled-basic"
 						label="Type Title"
 						className="article-title-input"
@@ -173,6 +165,7 @@ const TuiEditor = () => {
 				}}
 				events={{
 					load: function (param: any) {},
+					change: syncArticleContent,
 				}}
 			/>
 
