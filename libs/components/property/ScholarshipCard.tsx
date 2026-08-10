@@ -7,7 +7,7 @@ import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import { REACT_APP_API_URL } from '../../config';
+import { BACKEND_STATIC_BASE_URL, REACT_APP_API_URL } from '../../config';
 import { Property } from '../../types/property/property';
 
 export type ScholarshipCardViewModel = {
@@ -71,16 +71,34 @@ const destinationImage = (country?: string) =>
 
 const scholarshipLogo = (title?: string, provider?: string) => {
 	const identity = `${title || ''} ${provider || ''}`.toLowerCase();
-	if (/global korea|\bgks(?:-|\b)/.test(identity)) return '/img/schoolarship/gks.jpg';
-	if (/\bdaad\b/.test(identity)) return '/img/schoolarship/daad.jpg';
+	if (/el-yurt umidi|el yurt umidi|el-yurt umidi foundation|\bel-yurt\b/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/75ee047a-35fc-4fad-9804-8a9208888099.jpg`;
+	}
+	if (/maec-aecid|\baecid\b|spanish agency for international development cooperation/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/3512432f-6448-4b54-b269-945dbd73aa77.png`;
+	}
+	if (/\biccr\b|indian council for cultural relations/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/c3c3336b-fe04-4bf4-b733-e2e590708803.png`;
+	}
+	if (/france excellence eiffel|eiffel scholarship|campus france/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/b9bf0df7-6e6c-4e85-850a-d36f7e97fb2d.jpg`;
+	}
+	if (/commonwealth (?:master'?s )?scholarships?|commonwealth scholarship commission/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/a3423e6a-b68d-4780-85f1-41443e3d30b6.jpg`;
+	}
+	if (/president.?s scholarship.*palestine|palestinian students scholarship fund|\bpssf\b/.test(identity)) {
+		return `${BACKEND_STATIC_BASE_URL}/uploads/property/972710dd-e23b-4e15-afe9-33d67730fff8.jpg`;
+	}
+	if (/global korea scholarship|\bgks(?:-|\b)|\bniied\b|national institute for international education/.test(identity)) return '/img/schoolarship/gks.jpg';
+	if (/\bdaad\b|german academic exchange service|\bepos\b|helmut-schmidt/.test(identity)) return '/img/schoolarship/daad.jpg';
 	if (/chevening/.test(identity)) return '/img/schoolarship/chevening.jpg';
-	if (/chinese government|\bcsc\b/.test(identity)) return '/img/schoolarship/china scholarshi[p.jpg';
-	if (/australia awards/.test(identity)) return '/img/schoolarship/australia.jpg';
+	if (/chinese government scholarship|china scholarship council|\bcsc\b/.test(identity)) return '/img/schoolarship/china scholarshi[p.jpg';
+	if (/australia awards|\bdfat\b/.test(identity)) return '/img/schoolarship/australia.jpg';
 	if (/erasmus mundus|\berasmus\b/.test(identity)) return '/img/schoolarship/erasmus.jpg';
 	if (/fulbright/.test(identity)) return '/img/schoolarship/fulbright.jpg';
 	if (/stipendium hungaricum|hungary/.test(identity)) return '/img/schoolarship/hungary.jpg';
-	if (/\bmext\b/.test(identity)) return '/img/schoolarship/mext.png';
-	if (/türkiye scholarships|turkiye scholarships|turkey scholarships/.test(identity)) return '/img/schoolarship/turkiye.jpg';
+	if (/\bmext\b|japanese government scholarship|ministry of education.*culture.*sports.*science.*technology/.test(identity)) return '/img/schoolarship/mext.png';
+	if (/türkiye scholarships|turkiye scholarships|turkey scholarships|türkiye bursları|turkiye burslari|\bytb\b/.test(identity)) return '/img/schoolarship/turkiye.jpg';
 	return undefined;
 };
 
