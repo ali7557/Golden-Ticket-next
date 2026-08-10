@@ -104,7 +104,7 @@ const descriptionExcerpt = (description?: string) => {
 
 export const toScholarshipCardViewModel = (property: Property): ScholarshipCardViewModel => {
 	const localDestinationImage = destinationImage(property.hostCountry);
-	const scholarshipImage = property.scholarshipImages?.[0] || property.propertyImages?.[0];
+	const scholarshipImage = property.scholarshipImages?.[0];
 
 	return {
 		id: property._id,
