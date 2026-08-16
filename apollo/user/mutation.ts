@@ -1,5 +1,84 @@
 import { gql } from '@apollo/client';
 
+const PROVIDER_PROFILE_MUTATION_FIELDS = gql`
+	fragment ProviderProfileMutationFields on ProviderProfile {
+		_id memberId organizationName organizationType officialWebsite country officialEmail
+		organizationDescription contactPersonName contactPersonTitle contactPhone organizationLogo
+		verificationStatus rejectionReason reviewedAt createdAt updatedAt
+	}
+`;
+
+export const APPLY_FOR_PROVIDER = gql`
+	mutation ApplyForProvider($input: ProviderApplicationInput!) {
+		applyForProvider(input: $input) { ...ProviderProfileMutationFields }
+	}
+	${PROVIDER_PROFILE_MUTATION_FIELDS}
+`;
+
+export const UPDATE_MY_PROVIDER_APPLICATION = gql`
+	mutation UpdateMyProviderApplication($input: ProviderApplicationUpdate!) {
+		updateMyProviderApplication(input: $input) { ...ProviderProfileMutationFields }
+	}
+	${PROVIDER_PROFILE_MUTATION_FIELDS}
+`;
+
+const MENTOR_PROFILE_MUTATION_FIELDS = gql`
+	fragment MentorProfileMutationFields on MentorProfile {
+		_id memberId homeCountry biography expertise languages availableForMentoring
+		verificationStatus mentorStatus rejectionReason createdAt updatedAt
+	}
+`;
+
+const MENTOR_EXPERIENCE_MUTATION_FIELDS = gql`
+	fragment MentorExperienceMutationFields on MentorScholarshipExperience {
+		_id memberId scholarshipId universityName hostCountry degreeLevel fieldOfStudy awardYear
+		studyStartYear studyEndYear currentStatus experienceTitle experienceSummary applicationTips
+		interviewTips advice experienceImages verificationStatus rejectionReason createdAt updatedAt
+	}
+`;
+
+export const START_MENTOR_ONBOARDING = gql`
+	mutation StartMentorOnboarding {
+		startMentorOnboarding { ...MentorProfileMutationFields }
+	}
+	${MENTOR_PROFILE_MUTATION_FIELDS}
+`;
+
+export const APPLY_FOR_MENTOR = gql`
+	mutation ApplyForMentor($input: MentorProfileInput!) {
+		applyForMentor(input: $input) { ...MentorProfileMutationFields }
+	}
+	${MENTOR_PROFILE_MUTATION_FIELDS}
+`;
+
+export const UPDATE_MY_MENTOR_PROFILE = gql`
+	mutation UpdateMyMentorProfile($input: MentorProfileUpdate!) {
+		updateMyMentorProfile(input: $input) { ...MentorProfileMutationFields }
+	}
+	${MENTOR_PROFILE_MUTATION_FIELDS}
+`;
+
+export const CREATE_MENTOR_SCHOLARSHIP_EXPERIENCE = gql`
+	mutation CreateMentorScholarshipExperience($input: MentorScholarshipExperienceInput!) {
+		createMentorScholarshipExperience(input: $input) { ...MentorExperienceMutationFields }
+	}
+	${MENTOR_EXPERIENCE_MUTATION_FIELDS}
+`;
+
+export const UPDATE_MENTOR_SCHOLARSHIP_EXPERIENCE = gql`
+	mutation UpdateMentorScholarshipExperience($input: MentorScholarshipExperienceUpdate!) {
+		updateMentorScholarshipExperience(input: $input) { ...MentorExperienceMutationFields }
+	}
+	${MENTOR_EXPERIENCE_MUTATION_FIELDS}
+`;
+
+export const REMOVE_MENTOR_SCHOLARSHIP_EXPERIENCE = gql`
+	mutation RemoveMentorScholarshipExperience($experienceId: String!) {
+		removeMentorScholarshipExperience(experienceId: $experienceId) { ...MentorExperienceMutationFields }
+	}
+	${MENTOR_EXPERIENCE_MUTATION_FIELDS}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/

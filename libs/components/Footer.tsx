@@ -43,6 +43,7 @@ const footerColumns: { title: string; links: FooterLinkItem[] }[] = [
 		links: [
 			{ label: 'About', href: '/about' },
 			{ label: 'Blog', href: '/community' },
+			{ label: 'Partner with Golden Ticket', href: '/mypage?category=myProfile&section=provider' },
 			{ label: 'Privacy Policy' },
 			{ label: 'Terms' },
 			{ label: 'Careers' },

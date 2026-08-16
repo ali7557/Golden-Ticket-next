@@ -173,7 +173,8 @@ const Join: NextPage = () => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const device = useDeviceDetect();
-	const [input, setInput] = useState({ nick: '', password: '', phone: '', type: 'USER' });
+	const [input, setInput] = useState({ nick: '', password: '', phone: '' });
+	const [signupIntent, setSignupIntent] = useState<'student' | 'mentor'>('student');
 	const [loginView, setLoginView] = useState<boolean>(true);
 	const [authTransitioning, setAuthTransitioning] = useState(false);
 	const [googleScriptReady, setGoogleScriptReady] = useState(false);
@@ -238,12 +239,16 @@ const Join: NextPage = () => {
 
 	const doSignUp = useCallback(async () => {
 		try {
-			await signUp(input.nick, input.password, input.phone, input.type);
-			await router.push(getSafeRedirectTarget(router.query.referrer));
+			await signUp(input.nick, input.password, input.phone, 'USER');
+			await router.push(
+				signupIntent === 'mentor'
+					? '/mypage?category=myProfile&section=mentor'
+					: getSafeRedirectTarget(router.query.referrer),
+			);
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
 		}
-	}, [input, router]);
+	}, [input, router, signupIntent]);
 
 	const loginSubmitHandler = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -559,23 +564,23 @@ const Join: NextPage = () => {
 
 							<fieldset className={'member-type-selector'}>
 								<legend>Join as</legend>
-								<label className={input.type === 'USER' ? 'selected' : ''}>
+								<label className={signupIntent === 'student' ? 'selected' : ''}>
 									<input
 										type="radio"
-										name="memberType"
-										value="USER"
-										checked={input.type === 'USER'}
-										onChange={(event) => handleInput('type', event.target.value)}
+										name="signupIntent"
+										value="student"
+										checked={signupIntent === 'student'}
+										onChange={() => setSignupIntent('student')}
 									/>
-									User
+									Student
 								</label>
-								<label className={input.type === 'AGENT' ? 'selected' : ''}>
+								<label className={signupIntent === 'mentor' ? 'selected' : ''}>
 									<input
 										type="radio"
-										name="memberType"
-										value="AGENT"
-										checked={input.type === 'AGENT'}
-										onChange={(event) => handleInput('type', event.target.value)}
+										name="signupIntent"
+										value="mentor"
+										checked={signupIntent === 'mentor'}
+										onChange={() => setSignupIntent('mentor')}
 									/>
 									Mentor
 								</label>
@@ -584,7 +589,7 @@ const Join: NextPage = () => {
 							<Button
 								className={'auth-submit'}
 								type="submit"
-								disabled={input.nick === '' || input.password === '' || input.phone === '' || input.type === ''}
+								disabled={input.nick === '' || input.password === '' || input.phone === ''}
 							>
 								{t('Register')}
 							</Button>

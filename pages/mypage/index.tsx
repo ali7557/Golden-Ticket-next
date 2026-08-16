@@ -10,7 +10,7 @@ import AddProperty from '../../libs/components/mypage/AddNewProperty';
 import MyProfile from '../../libs/components/mypage/MyProfile';
 import MyPageOverview from '../../libs/components/mypage/MyPageOverview';
 import MyArticles from '../../libs/components/mypage/MyArticles';
-import { useMutation, useReactiveVar } from '@apollo/client';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import MyMenu from '../../libs/components/mypage/MyMenu';
 import WriteArticle from '../../libs/components/mypage/WriteArticle';
@@ -21,6 +21,8 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
 import { Messages } from '../../libs/config';
 import { useRequireAuth } from '../../libs/hooks/useRequireAuth';
+import { GET_MY_MENTOR_PROFILE } from '../../apollo/user/query';
+import { MentorProfile } from '../../libs/types/mentor/mentor';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -31,7 +33,8 @@ export const getStaticProps = async ({ locale }: any) => ({
 const MyPage: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
-	const category: any = router.query?.category ?? 'overview';
+	const requestedCategory: any = router.query?.category ?? 'overview';
+	const category: any = requestedCategory === 'mentorProfile' ? 'myProfile' : requestedCategory;
 	const authReady = useRequireAuth();
 	const categoryHeaders: Record<string, { title: string; subtitle: string }> = {
 		myFavorites: { title: 'Saved Scholarships', subtitle: 'Review the scholarship opportunities you saved.' },
@@ -45,6 +48,14 @@ const MyPage: NextPage = () => {
 		myProperties: { title: 'My Scholarships', subtitle: 'Manage drafts, reviews, and published opportunities.' },
 	};
 	const categoryHeader = categoryHeaders[category];
+	const mentorProfileQuery = useQuery<{ getMyMentorProfile: MentorProfile }>(GET_MY_MENTOR_PROFILE, {
+		fetchPolicy: 'network-only', errorPolicy: 'all', skip: !authReady || !user._id,
+	});
+
+	React.useEffect(() => {
+		if (!router.isReady || requestedCategory !== 'mentorProfile') return;
+		router.replace({ pathname: '/mypage', query: { ...router.query, category: 'myProfile' } }, undefined, { shallow: true }).then();
+	}, [requestedCategory, router.isReady]);
 
 	/** APOLLO REQUESTS **/
 	const [subscribe] = useMutation(SUBSCRIBE);
@@ -117,15 +128,16 @@ const MyPage: NextPage = () => {
 
 	return (
 		<div id="my-page">
-			<div className="mypage-shell">
+			<div className={`mypage-shell${category === 'myProfile' ? ' is-profile-page' : ''}`}>
 				<Stack className="back-frame">
 					<Stack className="left-config">
-						<MyMenu />
+						<MyMenu mentorProfile={mentorProfileQuery.data?.getMyMentorProfile} />
 					</Stack>
-					<main className="main-config">
+					<main className={`main-config${category === 'myProfile' ? ' is-profile-workspace' : ''}`}>
 						<div className="list-config">
 							{category === 'overview' && <MyPageOverview />}
-							{category !== 'overview' && categoryHeader && <section className="mypage-category mypage-panel">
+							{category === 'myProfile' && <section className="mypage-profile-workspace"><MyProfile mentorProfileQuery={mentorProfileQuery} /></section>}
+							{category !== 'overview' && category !== 'myProfile' && categoryHeader && <section className="mypage-category mypage-panel">
 								<header className="mypage-category-header mypage-panel-header">
 									<h1>{categoryHeader.title}</h1>
 									<p>{categoryHeader.subtitle}</p>
@@ -137,7 +149,6 @@ const MyPage: NextPage = () => {
 									{category === 'recentlyVisited' && <RecentlyVisited />}
 									{category === 'myArticles' && <MyArticles />}
 									{category === 'writeArticle' && <WriteArticle />}
-									{category === 'myProfile' && <MyProfile />}
 									{category === 'followers' && (
 										<MemberFollowers
 											subscribeHandler={subscribeHandler}

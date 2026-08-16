@@ -1,0 +1,21 @@
+export enum ProviderOrganizationType {
+	GOVERNMENT = 'GOVERNMENT',
+	UNIVERSITY = 'UNIVERSITY',
+	FOUNDATION = 'FOUNDATION',
+	NONPROFIT = 'NONPROFIT',
+	PRIVATE_ORGANIZATION = 'PRIVATE_ORGANIZATION',
+	OTHER = 'OTHER',
+}
+
+export enum ProviderVerificationStatus {
+	PENDING = 'PENDING',
+	VERIFIED = 'VERIFIED',
+	REJECTED = 'REJECTED',
+	SUSPENDED = 'SUSPENDED',
+}
+
+export enum ProviderReviewAction {
+	APPROVE = 'APPROVE',
+	REJECT = 'REJECT',
+	SUSPEND = 'SUSPEND',
+}

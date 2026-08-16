@@ -26,11 +26,11 @@ const TopAgentCard = (props: TopAgentProps) => {
 			className="top-agent-card"
 			role="link"
 			tabIndex={0}
-			onClick={() => router.push(`/agent/detail?id=${agent?._id}`)}
+			onClick={() => router.push(`/agent/detail?agentId=${agent?._id}`)}
 			onKeyDown={(event) => {
 				if (event.key === 'Enter' || event.key === ' ') {
 					event.preventDefault();
-					router.push(`/agent/detail?id=${agent?._id}`);
+					router.push(`/agent/detail?agentId=${agent?._id}`);
 				}
 			}}
 		>

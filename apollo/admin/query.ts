@@ -1,5 +1,62 @@
 import { gql } from '@apollo/client';
 
+export const GET_MENTOR_APPLICATIONS_BY_ADMIN = gql`
+	query GetMentorApplicationsByAdmin($input: MentorApplicationsInquiry!) {
+		getMentorApplicationsByAdmin(input: $input) {
+			list {
+				_id
+				memberId
+				homeCountry
+				biography
+				expertise
+				languages
+				availableForMentoring
+				verificationStatus
+				mentorStatus
+				reviewedByMemberId
+				reviewedAt
+				rejectionReason
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
+export const GET_PROVIDER_APPLICATIONS_BY_ADMIN = gql`
+	query GetProviderApplicationsByAdmin($input: ProviderApplicationsInquiry!) {
+		getProviderApplicationsByAdmin(input: $input) {
+			list {
+				_id
+				memberId
+				organizationName
+				organizationType
+				officialWebsite
+				country
+				officialEmail
+				organizationDescription
+				contactPersonName
+				contactPersonTitle
+				contactPhone
+				organizationLogo
+				verificationDocuments
+				verificationStatus
+				reviewedByMemberId
+				reviewedAt
+				rejectionReason
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/

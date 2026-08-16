@@ -29,8 +29,10 @@ const AdminMenuList = (props: any) => {
 	useEffect(() => {
 		if (device === 'mobile') setMobileLayout(true);
 
-		switch (pathnames[1]) {
+			switch (pathnames[1]) {
 			case 'properties':
+			case 'mentor-applications':
+			case 'provider-applications':
 				setClickMenu(['Scholarships']);
 				break;
 			case 'community':
@@ -44,7 +46,11 @@ const AdminMenuList = (props: any) => {
 				break;
 		}
 
-		switch (pathnames[2]) {
+		if (pathnames[1] === 'mentor-applications') {
+			setClickSubMenu('Mentor Applications');
+		} else if (pathnames[1] === 'provider-applications') {
+			setClickSubMenu('Provider Applications');
+		} else switch (pathnames[2]) {
 			case 'logs':
 				setClickSubMenu('Logs');
 				break;
@@ -102,7 +108,11 @@ const AdminMenuList = (props: any) => {
 
 	const sub_menu_set: any = {
 		Users: [{ title: 'List', url: '/_admin/users' }],
-		Scholarships: [{ title: 'Submissions', url: '/_admin/properties' }],
+		Scholarships: [
+			{ title: 'Submissions', url: '/_admin/properties' },
+			{ title: 'Mentor Applications', url: '/_admin/mentor-applications' },
+			{ title: 'Provider Applications', url: '/_admin/provider-applications' },
+		],
 		Community: [{ title: 'List', url: '/_admin/community' }],
 		Cs: [
 			{ title: 'FAQ', url: '/_admin/cs/faq' },

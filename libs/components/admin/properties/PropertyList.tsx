@@ -255,7 +255,7 @@ export const PropertyPanelList = ({ properties, onUpdate }: Props) => {
 			<Dialog open={Boolean(rejecting)} onClose={() => !busy && setRejecting(null)} fullWidth maxWidth="sm">
 				<DialogTitle>Reject scholarship</DialogTitle>
 				<DialogContent>
-					<Typography mb={2}>Give the submitting agent a clear reason for rejection.</Typography>
+					<Typography mb={2}>Give the scholarship submitter a clear reason for rejection.</Typography>
 					<TextField
 						autoFocus
 						multiline

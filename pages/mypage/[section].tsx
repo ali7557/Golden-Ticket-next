@@ -7,6 +7,7 @@ const sectionCategories: Record<string, string> = {
 	profile: 'myProfile',
 	scholarships: 'myProperties',
 	articles: 'myArticles',
+	mentor: 'myProfile',
 };
 
 const MyPageSectionRedirect: NextPage = () => {

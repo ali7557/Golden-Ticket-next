@@ -687,6 +687,53 @@
 	}
 }
 
+.provider-applications-page {
+	.provider-applications-identity {
+		min-width: 230px;
+		.MuiAvatar-root { flex: 0 0 auto; }
+		strong { display: block; }
+	}
+	.provider-applications-table td { vertical-align: middle; }
+	.status-pending { color: #b54708; background: #fffaeb; }
+	.status-verified { color: #027a48; background: #ecfdf3; }
+	.status-rejected { color: #b42318; background: #fef3f2; }
+	.status-suspended { color: #475467; background: #f2f4f7; }
+}
+
+.provider-applications-dialog {
+	.provider-applications-dialog-identity {
+		.MuiAvatar-root { width: 72px; height: 72px; }
+	}
+	.provider-applications-description {
+		margin-top: 6px;
+		white-space: pre-wrap;
+	}
+	.provider-applications-documents {
+		margin-top: 10px;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		a, .provider-applications-invalid-document {
+			min-width: 0;
+			padding: 10px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			border: 1px solid #eaecf0;
+			border-radius: 10px;
+			color: #6941c6;
+			background: #fff;
+			text-decoration: none;
+			word-break: break-word;
+		}
+		a:hover { border-color: #b9a5e8; background: #faf8ff; }
+		img { width: 100%; height: 96px; border-radius: 7px; object-fit: cover; background: #f2f4f7; }
+		span { display: flex; align-items: center; gap: 5px; }
+		svg { width: 16px; height: 16px; }
+		.provider-applications-invalid-document { color: #667085; background: #f9fafb; }
+	}
+}
+
 @media (max-width: 900px) {
 	.scholarship-admin-page .scholarship-admin-filters {
 		align-items: stretch;
@@ -696,6 +743,9 @@
 		flex-basis: auto;
 	}
 	.scholarship-review-dialog .review-grid {
+		grid-template-columns: 1fr;
+	}
+	.provider-applications-dialog .provider-applications-documents {
 		grid-template-columns: 1fr;
 	}
 }

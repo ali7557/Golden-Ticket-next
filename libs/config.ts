@@ -1,7 +1,10 @@
-export const REACT_APP_API_URL = `${process.env.REACT_APP_API_URL}`;
+export const BACKEND_STATIC_BASE_URL = (
+	process.env.REACT_APP_API_URL ||
+	process.env.NEXT_PUBLIC_API_GRAPHQL_URL?.replace(/\/graphql\/?$/, '') ||
+	''
+).replace(/\/+$/, '');
 
-export const BACKEND_STATIC_BASE_URL =
-	process.env.REACT_APP_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL?.replace(/\/graphql\/?$/, '') || '';
+export const REACT_APP_API_URL = BACKEND_STATIC_BASE_URL;
 
 export const availableOptions = ['propertyBarter', 'propertyRent'];
 

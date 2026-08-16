@@ -1,5 +1,161 @@
 import { gql } from '@apollo/client';
 
+const PROVIDER_PROFILE_FIELDS = gql`
+	fragment ProviderProfileFields on ProviderProfile {
+		_id memberId organizationName organizationType officialWebsite country officialEmail
+		organizationDescription contactPersonName contactPersonTitle contactPhone organizationLogo
+		verificationStatus rejectionReason reviewedAt createdAt updatedAt
+	}
+`;
+
+export const GET_MY_PROVIDER_APPLICATION = gql`
+	query GetMyProviderApplication {
+		getMyProviderApplication { ...ProviderProfileFields }
+	}
+	${PROVIDER_PROFILE_FIELDS}
+`;
+
+const MENTOR_PROFILE_FIELDS = gql`
+	fragment MentorProfileFields on MentorProfile {
+		_id
+		memberId
+		homeCountry
+		biography
+		expertise
+		languages
+		availableForMentoring
+		verificationStatus
+		mentorStatus
+		rejectionReason
+		createdAt
+		updatedAt
+	}
+`;
+
+const MENTOR_EXPERIENCE_FIELDS = gql`
+	fragment MentorExperienceFields on MentorScholarshipExperience {
+		_id
+		memberId
+		scholarshipId
+		universityName
+		hostCountry
+		degreeLevel
+		fieldOfStudy
+		awardYear
+		studyStartYear
+		studyEndYear
+		currentStatus
+		experienceTitle
+		experienceSummary
+		applicationTips
+		interviewTips
+		advice
+		experienceImages
+		verificationStatus
+		rejectionReason
+		createdAt
+		updatedAt
+		scholarship {
+			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			scholarshipImages
+			publicationStatus
+		}
+	}
+`;
+
+export const GET_MY_MENTOR_PROFILE = gql`
+	query GetMyMentorProfile {
+		getMyMentorProfile {
+			...MentorProfileFields
+		}
+	}
+	${MENTOR_PROFILE_FIELDS}
+`;
+
+export const GET_MY_MENTOR_SCHOLARSHIP_EXPERIENCES = gql`
+	query GetMyMentorScholarshipExperiences($input: MentorExperiencesInquiry!) {
+		getMyMentorScholarshipExperiences(input: $input) {
+			list { ...MentorExperienceFields }
+			metaCounter { total }
+		}
+	}
+	${MENTOR_EXPERIENCE_FIELDS}
+`;
+
+export const GET_MENTORS = gql`
+	query GetMentors($input: MentorProfilesInquiry!) {
+		getMentors(input: $input) {
+			list {
+				_id
+				memberId
+				homeCountry
+				biography
+				expertise
+				languages
+				availableForMentoring
+				member {
+					_id
+					memberNick
+					memberFullName
+					memberImage
+				}
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
+export const GET_MENTOR_DETAIL = gql`
+	query GetMentorDetail($memberId: String!) {
+		getMentorDetail(memberId: $memberId) {
+			_id
+			memberId
+			homeCountry
+			biography
+			expertise
+			languages
+			availableForMentoring
+			member {
+				_id
+				memberNick
+				memberFullName
+				memberImage
+			}
+			createdAt
+			updatedAt
+			experiences {
+				_id
+				universityName
+				hostCountry
+				degreeLevel
+				fieldOfStudy
+				awardYear
+				studyStartYear
+				studyEndYear
+				currentStatus
+				experienceTitle
+				experienceSummary
+				experienceImages
+				scholarship {
+					_id
+					scholarshipTitle
+					providerName
+					hostCountry
+					scholarshipImages
+					publicationStatus
+				}
+			}
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/

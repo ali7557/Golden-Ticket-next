@@ -1288,6 +1288,7 @@
 	#my-profile-page .small-input-box { display: grid; grid-template-columns: 1fr; gap: 16px; }
 	#my-profile-page .input-box, #my-profile-page .address-box { width: 100%; gap: 8px; }
 	#my-profile-page input { width: 100%; height: 52px; padding: 0 14px; border: 1px solid #ddd6e7; border-radius: 10px; outline: none; }
+	#my-profile-page.unified-profile-workspace .profile-field-grid input { height: 46px; padding: 0 13px; }
 	#my-profile-page .about-me-box { align-items: flex-end; }
 	#my-profile-page .update-button { width: 160px; height: 42px; margin-top: 4px; border-radius: 11px; background: linear-gradient(135deg,#7650c7,#4f2d93); }
 }

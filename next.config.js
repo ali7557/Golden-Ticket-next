@@ -1,10 +1,16 @@
 /** @type {import('next').NextConfig} */
+const graphqlUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || '';
+const backendStaticBaseUrl = (process.env.REACT_APP_API_URL || graphqlUrl.replace(/\/graphql\/?$/, '')).replace(
+	/\/+$/,
+	'',
+);
+
 const nextConfig = {
 	reactStrictMode: true,
 	env: {
-		REACT_APP_API_URL: process.env.REACT_APP_API_URL,
-		REACT_APP_API_GRAPHQL_URL: process.env.REACT_APP_API_GRAPHQL_URL,
-		REACT_APP_API_WS: process.env.REACT_APP_API_WS,
+		REACT_APP_API_URL: backendStaticBaseUrl,
+		REACT_APP_API_GRAPHQL_URL: graphqlUrl,
+		REACT_APP_API_WS: process.env.REACT_APP_API_WS || process.env.NEXT_PUBLIC_API_WS || '',
 	},
 };
 
