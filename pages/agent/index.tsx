@@ -3,19 +3,21 @@ import { NextPage } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { Alert, AlertTitle, Button, Pagination, Snackbar, Tooltip } from '@mui/material';
+import { Alert, AlertTitle, Pagination, Snackbar } from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
-import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ManageSearchRoundedIcon from '@mui/icons-material/ManageSearchRounded';
-import PublicOutlinedIcon from '@mui/icons-material/PublicOutlined';
-import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
 import PsychologyOutlinedIcon from '@mui/icons-material/PsychologyOutlined';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
+import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import FlightTakeoffOutlinedIcon from '@mui/icons-material/FlightTakeoffOutlined';
+import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import TranslateOutlinedIcon from '@mui/icons-material/TranslateOutlined';
+import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined';
 import { useQuery } from '@apollo/client';
 import AgentCard from '../../libs/components/common/AgentCard';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -30,38 +32,19 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const unavailableMentorMetadata =
-	'This mentor profile filter will be available when structured mentor metadata is added.';
-
-const discoveryCards = [
-	{ title: 'Study Level', copy: 'Bachelor’s · Master’s · PhD', icon: SchoolOutlinedIcon },
-	{ title: 'Country', copy: 'Where mentors have studied or lived', icon: PublicOutlinedIcon },
-	{ title: 'Guidance Area', copy: 'Admissions · Research · Language · Career', icon: PsychologyOutlinedIcon },
-];
-const presentationPills = [
-	'Bachelor’s',
-	'Master’s',
-	'PhD',
-	'USA',
-	'UK',
-	'Japan',
-	'Australia',
-	'Engineering',
-	'Business',
-	'Research',
-];
-
-const trustIndicators = [
-	{ label: 'Real experience', icon: AutoStoriesOutlinedIcon },
-	{ label: 'Human connection', icon: Diversity3OutlinedIcon },
-	{ label: 'Personal guidance', icon: PsychologyOutlinedIcon },
+const discoveryTopics = [
+	{ label: 'Studying Abroad', icon: FlightTakeoffOutlinedIcon },
+	{ label: 'Admissions', icon: SchoolOutlinedIcon },
+	{ label: 'Language', icon: TranslateOutlinedIcon },
+	{ label: 'Career', icon: WorkOutlineOutlinedIcon },
+	{ label: 'Research', icon: ScienceOutlinedIcon },
 ];
 
 const mentorValues = [
-	{ title: 'Real experience', icon: AutoStoriesOutlinedIcon },
-	{ title: 'Diverse expertise', icon: Diversity3OutlinedIcon },
-	{ title: 'Personalised guidance', icon: HandshakeOutlinedIcon },
-	{ title: 'Safe and respectful', icon: LockOutlinedIcon },
+	{ title: 'Real experience', copy: 'From real people', icon: AutoStoriesOutlinedIcon },
+	{ title: 'Diverse expertise', copy: 'Across many fields', icon: Diversity3OutlinedIcon },
+	{ title: 'Personalised guidance', copy: 'Tailored to you', icon: HandshakeOutlinedIcon },
+	{ title: 'Safe & respectful', copy: 'A trusted community', icon: LockOutlinedIcon },
 ];
 
 interface MentorListingInquiry {
@@ -144,9 +127,9 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 	};
 
 	const totalPages = Math.ceil(total / searchFilter.limit);
-	const networkAvatarSources = Array.from({ length: 6 }, (_, index) =>
-		getMemberImageSrc(mentors[index]?.member.memberImage),
-	);
+	const networkAvatarSources = mentors
+		.slice(0, 5)
+		.map((mentor) => getMemberImageSrc(mentor.member.memberImage));
 
 	return (
 		<main className="mentors-page">
@@ -161,21 +144,8 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 							<span aria-hidden="true">/</span>
 							<span>Mentors</span>
 						</nav>
-						<span className="mentors-hero-eyebrow">Mentor Network</span>
-						<h1 id="mentors-page-title">Guidance from people who’ve already taken the journey.</h1>
-						<p>
-							Discover students, graduates and professionals who can share practical experience and help you move
-							forward.
-						</p>
-
-						<div className="mentor-trust-list" aria-label="Mentor guidance values">
-							{trustIndicators.map(({ label, icon: Icon }) => (
-								<span key={label}>
-									<Icon aria-hidden="true" />
-									{label}
-								</span>
-							))}
-						</div>
+						<h1 id="mentors-page-title">Mentor Directory</h1>
+						<p>Learn from people who have already walked the path.</p>
 					</div>
 				</section>
 
@@ -199,74 +169,15 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 
 				<section className="mentor-discovery-board" id="mentor-discovery" aria-labelledby="mentor-discovery-title">
 					<div className="mentor-discovery-heading">
-						<div>
+						<div className="mentor-discovery-copy">
 							<span>Discover your fit</span>
 							<h2 id="mentor-discovery-title">Find the right mentor</h2>
+							<p>Connect with mentors who’ve been there and achieved what you aim for.</p>
 						</div>
-						<p>Search real mentor profiles or explore the kinds of guidance coming as profile data grows.</p>
+						<p className="mentor-search-note"><AutoAwesomeOutlinedIcon aria-hidden="true" />Mentor search is coming soon.</p>
 					</div>
-
-					<div className="mentor-discovery-cards" aria-label="Upcoming mentor discovery filters">
-						{discoveryCards.map(({ title, copy, icon: Icon }) => (
-							<Tooltip title={unavailableMentorMetadata} arrow key={title}>
-								<article
-									className="mentor-discovery-card"
-									aria-disabled="true"
-									aria-label={`${title}. ${copy}. ${unavailableMentorMetadata}`}
-									tabIndex={0}
-								>
-									<span aria-hidden="true">
-										<Icon />
-									</span>
-									<div>
-										<strong>{title}</strong>
-										<p>{copy}</p>
-									</div>
-								</article>
-							</Tooltip>
-						))}
-					</div>
-
-					<form className="mentor-discovery-toolbar" onSubmit={(event) => event.preventDefault()}>
-						<Tooltip title="Mentor keyword search will be available when the public mentor API supports it." arrow>
-							<label className="mentor-keyword-field" aria-disabled="true">
-								<span className="sr-only">Search mentors</span>
-								<SearchRoundedIcon aria-hidden="true" />
-								<input
-									type="search"
-									value=""
-									placeholder="Search mentors by name or keyword"
-									disabled
-								/>
-							</label>
-						</Tooltip>
-						<div className="mentor-sort-control">
-							<span>Sort by</span>
-							<Tooltip title="Mentor sorting will be available when the public mentor API supports it." arrow>
-								<span>
-									<Button disabled>Recent</Button>
-								</span>
-							</Tooltip>
-						</div>
-						<button className="mentor-search-button" type="submit" disabled aria-disabled="true">
-							<SearchRoundedIcon aria-hidden="true" />
-							Search
-						</button>
-					</form>
-
-					<div className="mentor-editorial-categories" aria-label="Upcoming mentor categories">
-						{presentationPills.map((pill) => (
-							<Tooltip title={unavailableMentorMetadata} arrow key={pill}>
-								<span
-									className="mentor-editorial-category"
-									aria-disabled="true"
-									aria-label={`${pill}. ${unavailableMentorMetadata}`}
-									tabIndex={0}
-								>
-									{pill}
-								</span>
-							</Tooltip>
-						))}
+					<div className="mentor-discovery-topics" aria-label="Mentor guidance topics">
+						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" />{label}</span>)}
 					</div>
 				</section>
 
@@ -338,7 +249,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 						</span>
 						<div>
 							<h2 id="mentor-matching-title">Can’t find the right mentor?</h2>
-							<p>Send a request and we’ll help match you with someone suited to your goals.</p>
+							<p>Tell us what guidance you need and we’ll help you find the right match.</p>
 						</div>
 					</div>
 					<button type="button" onClick={() => setMatchingNoticeOpen(true)}>
@@ -348,10 +259,10 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 				</section>
 
 				<section className="mentor-value-strip" aria-label="Golden Ticket mentoring values">
-					{mentorValues.map(({ title, icon: Icon }) => (
+					{mentorValues.map(({ title, copy, icon: Icon }) => (
 						<div key={title}>
 							<Icon aria-hidden="true" />
-							<strong>{title}</strong>
+							<span><strong>{title}</strong><small>{copy}</small></span>
 						</div>
 					))}
 				</section>

@@ -1,11 +1,9 @@
 import React, { ChangeEvent, useEffect, useState } from 'react';
-import { Box, Button, Pagination, Stack, Typography } from '@mui/material';
+import { Alert, Button, CircularProgress, Pagination, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/router';
-import { FollowInquiry } from '../../types/follow/follow.input';
 import { useQuery, useReactiveVar } from '@apollo/client';
+import { FollowInquiry } from '../../types/follow/follow.input';
 import { Follower } from '../../types/follow/follow';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { userVar } from '../../../apollo/store';
 import { T } from '../../types/common';
 import { GET_MEMBER_FOLLOWERS } from '../../../apollo/user/query';
@@ -19,167 +17,74 @@ interface MemberFollowsProps {
 	redirectToMemberPageHandler: any;
 }
 
-const MemberFollowers = (props: MemberFollowsProps) => {
-	const { initialInput, subscribeHandler, unsubscribeHandler, likeMemberHandler, redirectToMemberPageHandler } = props;
+const MemberFollowers = ({ initialInput, subscribeHandler, unsubscribeHandler, redirectToMemberPageHandler }: MemberFollowsProps) => {
 	const router = useRouter();
-	const [total, setTotal] = useState<number>(0);
-	const category: any = router.query?.category ?? 'properties';
+	const user = useReactiveVar(userVar);
+	const [total, setTotal] = useState(0);
 	const [followInquiry, setFollowInquiry] = useState<FollowInquiry>(initialInput);
 	const [memberFollowers, setMemberFollowers] = useState<Follower[]>([]);
-	const user = useReactiveVar(userVar);
-
-	/** APOLLO REQUESTS **/
-	const {
-		loading: getMemberFollowersLoading,
-		data: getMemberFollowersData,
-		error: getMemberFollowersError,
-		refetch: getMemberFollowersRefetch,
-	} = useQuery(GET_MEMBER_FOLLOWERS, {
+	const { loading, error, refetch } = useQuery(GET_MEMBER_FOLLOWERS, {
 		fetchPolicy: 'network-only',
 		variables: { input: followInquiry },
 		skip: !followInquiry?.search?.followingId,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
-			setMemberFollowers(data?.getMemberFollowers?.list);
-			setTotal(data?.getMemberFollowers?.metaCounter?.[0]?.total);
+			setMemberFollowers(data?.getMemberFollowers?.list ?? []);
+			setTotal(data?.getMemberFollowers?.metaCounter?.[0]?.total ?? 0);
 		},
 	});
 
-	/** LIFECYCLES **/
 	useEffect(() => {
-		if (router.query.memberId)
-			setFollowInquiry({ ...followInquiry, search: { followingId: router.query.memberId as string } });
-		else setFollowInquiry({ ...followInquiry, search: { followingId: user?._id } });
-	}, [router]);
+		const followingId = typeof router.query.memberId === 'string' ? router.query.memberId : user?._id;
+		setFollowInquiry((current) => ({ ...current, page: 1, search: { followingId } }));
+	}, [router.query.memberId, user?._id]);
 
-	useEffect(() => {
-		getMemberFollowersRefetch({ input: followInquiry }).then();
-	}, [followInquiry]);
-
-	/** HANDLERS **/
-	const paginationHandler = async (event: ChangeEvent<unknown>, value: number) => {
-		followInquiry.page = value;
-		setFollowInquiry({ ...followInquiry });
-	};
+	const paginationHandler = (_event: ChangeEvent<unknown>, page: number) =>
+		setFollowInquiry((current) => ({ ...current, page }));
 
 	return (
-			<div id="member-follows-page">
-				<Stack className="main-title-box">
-					<Stack className="right-box">
-						<Typography className="main-title">{category === 'followers' ? 'Followers' : 'Followings'}</Typography>
-					</Stack>
-				</Stack>
-				<Stack className="follows-list-box">
-					<Stack className="listing-title-box">
-						<Typography className="title-text">Name</Typography>
-						<Typography className="title-text">Details</Typography>
-						<Typography className="title-text">Subscription</Typography>
-					</Stack>
-					{memberFollowers?.length === 0 && (
-						<div className={'no-data'}>
-							<img src="/img/icons/icoAlert.svg" alt="" />
-							<p>No Followers yet!</p>
-						</div>
-					)}
-					{memberFollowers.map((follower: Follower) => {
-						const imagePath = getMemberImageSrc(follower?.followerData?.memberImage);
-						return (
-							<Stack className="follows-card-box" key={follower._id}>
-								<Stack className={'info'} onClick={() => redirectToMemberPageHandler(follower?.followerData?._id)}>
-									<Stack className="image-box">
-										<img src={imagePath} alt="" />
-									</Stack>
-									<Stack className="information-box">
-										<Typography className="name">{follower?.followerData?.memberNick}</Typography>
-									</Stack>
-								</Stack>
-								<Stack className={'details-box'}>
-									<Box className={'info-box'} component={'div'}>
-										<p>Followers</p>
-										<span>({follower?.followerData?.memberFollowers})</span>
-									</Box>
-									<Box className={'info-box'} component={'div'}>
-										<p>Followings</p>
-										<span>({follower?.followerData?.memberFollowings})</span>
-									</Box>
-									<Box className={'info-box'} component={'div'}>
-										{follower?.meLiked && follower?.meLiked[0]?.myFavorite ? (
-											<FavoriteIcon
-												color="primary"
-												onClick={() =>
-													likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
-												}
-											/>
-										) : (
-											<FavoriteBorderIcon
-												onClick={() =>
-													likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
-												}
-											/>
-										)}
-										<span>({follower?.followerData?.memberLikes})</span>
-									</Box>
-								</Stack>
-								{user?._id !== follower?.followerId && (
-									<Stack className="action-box">
-										{follower.meFollowed && follower.meFollowed[0]?.myFollowing ? (
-											<>
-												<Typography>Following</Typography>
-												<Button
-													variant="outlined"
-													sx={{ background: '#ed5858', ':hover': { background: '#ee7171' } }}
-													onClick={() =>
-														unsubscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
-													}
-												>
-													Unfollow
-												</Button>
-											</>
-										) : (
-											<Button
-												variant="contained"
-												sx={{ background: '#60eb60d4', ':hover': { background: '#60eb60d4' } }}
-												onClick={() =>
-													subscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
-												}
-											>
-												Follow
-											</Button>
-										)}
-									</Stack>
-								)}
-							</Stack>
-						);
-					})}
-				</Stack>
-				{memberFollowers.length !== 0 && (
-					<Stack className="pagination-config">
-						<Stack className="pagination-box">
-							<Pagination
-								page={followInquiry.page}
-								count={Math.ceil(total / followInquiry.limit)}
-								onChange={paginationHandler}
-								shape="circular"
-								color="primary"
-							/>
-						</Stack>
-						<Stack className="total-result">
-							<Typography>{total} followers</Typography>
-						</Stack>
-					</Stack>
+		<div id="member-follows-page">
+			<Stack className="main-title-box"><Typography className="main-title">Followers</Typography></Stack>
+			<Stack className="follows-list-box">
+				{loading && memberFollowers.length === 0 && <div className="network-state"><CircularProgress size={28} /></div>}
+				{error && <Alert severity="error">Followers could not be loaded.</Alert>}
+				{!loading && !error && memberFollowers.length === 0 && (
+					<div className="network-state no-data"><strong>No followers yet</strong><p>When people follow your profile, they'll appear here.</p></div>
 				)}
-			</div>
+				{memberFollowers.map((follower) => {
+					const member = follower.followerData;
+					const isFollowing = Boolean(follower.meFollowed?.[0]?.myFollowing);
+					return (
+						<Stack className="follows-card-box" key={follower._id}>
+							<Stack className="info" onClick={() => redirectToMemberPageHandler(member?._id)}>
+								<span className="image-box"><img src={getMemberImageSrc(member?.memberImage)} alt={member?.memberFullName || member?.memberNick || 'Member'} /></span>
+								<Stack className="information-box">
+									<Typography className="name">{member?.memberFullName?.trim() || member?.memberNick}</Typography>
+									{member?.memberAddress && <Typography className="member-meta">{member.memberAddress}</Typography>}
+								</Stack>
+							</Stack>
+							{user?._id !== follower.followerId && (
+								<Stack className="action-box">
+									{isFollowing ? (
+										<Button className="network-action is-following" variant="outlined" onClick={() => unsubscribeHandler(member?._id, refetch, followInquiry)}>Following &#10003;</Button>
+									) : (
+										<Button className="network-action" variant="contained" onClick={() => subscribeHandler(member?._id, refetch, followInquiry)}>+ Follow Back</Button>
+									)}
+								</Stack>
+							)}
+						</Stack>
+					);
+				})}
+			</Stack>
+			{memberFollowers.length !== 0 && (
+				<Stack className="pagination-config">
+					<Pagination page={followInquiry.page} count={Math.ceil(total / followInquiry.limit)} onChange={paginationHandler} shape="circular" color="primary" />
+					<Typography>{total} {total === 1 ? 'follower' : 'followers'}</Typography>
+				</Stack>
+			)}
+		</div>
 	);
 };
 
-MemberFollowers.defaultProps = {
-	initialInput: {
-		page: 1,
-		limit: 5,
-		search: {
-			followingId: '',
-		},
-	},
-};
-
+MemberFollowers.defaultProps = { initialInput: { page: 1, limit: 5, search: { followingId: '' } } };
 export default MemberFollowers;

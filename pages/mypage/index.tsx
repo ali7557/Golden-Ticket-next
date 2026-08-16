@@ -36,11 +36,11 @@ const MyPage: NextPage = () => {
 	const requestedCategory: any = router.query?.category ?? 'overview';
 	const category: any = requestedCategory === 'mentorProfile' ? 'myProfile' : requestedCategory;
 	const authReady = useRequireAuth();
-	const categoryHeaders: Record<string, { title: string; subtitle: string }> = {
+	const categoryHeaders: Record<string, { title: string; subtitle: string; eyebrow?: string }> = {
 		myFavorites: { title: 'Saved Scholarships', subtitle: 'Review the scholarship opportunities you saved.' },
 		recentlyVisited: { title: 'Recently Visited', subtitle: 'Continue exploring scholarships you viewed recently.' },
-		followers: { title: 'Followers', subtitle: 'People following your activity.' },
-		followings: { title: 'Following', subtitle: 'People and contributors you follow.' },
+		followers: { eyebrow: 'NETWORK', title: 'Followers', subtitle: 'People who follow your Golden Ticket profile.' },
+		followings: { eyebrow: 'NETWORK', title: 'Following', subtitle: 'People and mentors you follow on Golden Ticket.' },
 		myArticles: { title: 'Articles', subtitle: 'Manage your student stories and articles.' },
 		writeArticle: { title: 'Write Article', subtitle: 'Share your experience with the community.' },
 		myProfile: { title: 'My Profile', subtitle: 'Manage your personal details and profile image.' },
@@ -139,6 +139,7 @@ const MyPage: NextPage = () => {
 							{category === 'myProfile' && <section className="mypage-profile-workspace"><MyProfile mentorProfileQuery={mentorProfileQuery} /></section>}
 							{category !== 'overview' && category !== 'myProfile' && categoryHeader && <section className="mypage-category mypage-panel">
 								<header className="mypage-category-header mypage-panel-header">
+									{categoryHeader.eyebrow && <span className="panel-kicker">{categoryHeader.eyebrow}</span>}
 									<h1>{categoryHeader.title}</h1>
 									<p>{categoryHeader.subtitle}</p>
 								</header>

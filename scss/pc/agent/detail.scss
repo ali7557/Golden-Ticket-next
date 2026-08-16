@@ -387,48 +387,48 @@
 
 /* Premium public mentor detail composition */
 #pc-wrap .agent-detail-page {
-	padding: 0 0 80px;
+	padding: 0 0 72px;
 	display: block;
 	background: #fbfafd;
-	.mentor-detail-hero { position: relative; min-height: 320px; display: flex; align-items: flex-end; overflow: hidden; background: url('/img/hero/detail.jpg') center 46% / cover no-repeat; }
+	.mentor-detail-hero { position: relative; min-height: 480px; display: flex; align-items: flex-end; overflow: hidden; background: url('/img/hero/detail.jpg') center 43% / cover no-repeat; }
 	.mentor-detail-hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,18,35,.88) 0%, rgba(40,27,57,.72) 43%, rgba(40,27,57,.25) 78%, rgba(40,27,57,.12) 100%); }
-	.mentor-detail-hero-content { position: relative; z-index: 1; width: 100%; padding: 56px 0 48px; align-items: flex-start; color: #fff; }
-	.mentor-hero-kicker { color: #e5d6fb; font-family: $font; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-	.mentor-detail-hero h1 { max-width: 680px; margin: 8px 0 0; color: #fff; font-family: $font; font-size: clamp(34px, 4vw, 52px); font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
-	.mentor-hero-meta { margin-top: 16px; gap: 8px; }
-	.mentor-hero-meta .MuiChip-root { height: 28px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.13); color: #fff; font-family: $font; backdrop-filter: blur(8px); }
-	.mentor-hero-meta .mentor-hero-availability { border-color: rgba(178,230,201,.48); background: rgba(72,145,104,.32); }
-	.mentor-hero-summary { max-width: 660px; margin-top: 16px; color: rgba(255,255,255,.9); font-family: $font; font-size: 15px; line-height: 1.65; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-	.mentor-hero-tags { margin-top: 17px; gap: 7px; }
-	.mentor-hero-tags span { padding: 5px 9px; border-radius: 999px; background: rgba(225,208,249,.16); color: #f0e6fc; font-family: $font; font-size: 10px; }
-	.mentor-detail-content { width: 100%; align-items: stretch; }
-	.container .agent-info.mentor-profile-card { margin: 52px 0 0; padding: 30px; display: grid; grid-template-columns: minmax(220px, 30%) minmax(0, 1fr); align-items: stretch; gap: 34px; }
-	.container .mentor-profile-identity { min-width: 0; padding: 4px 30px 4px 4px; display: flex; align-items: flex-start; flex-direction: column; border-right: 1px solid #ece6f0; cursor: pointer; }
-	.container .mentor-profile-identity img { width: 152px; height: 152px; margin: 0 0 18px; border: 4px solid #f1ebf7; border-radius: 22px; object-fit: cover; }
+	.mentor-detail-hero-content { position: relative; z-index: 1; width: 100%; max-width: 1300px; padding: 64px 0 58px; align-items: flex-start; color: #fff; }
+	.mentor-detail-hero h1 { margin: 0; color: #fff; font-family: $font; font-size: clamp(38px, 4vw, 54px); font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
+	.mentor-hero-breadcrumb { margin-top: 10px; color: rgba(255,255,255,.76); font-family: $font; font-size: 12px; letter-spacing: .025em; }
+	.mentor-detail-content { width: 100%; max-width: 1300px; align-items: stretch; }
+	.container .agent-info.mentor-profile-card { margin: 64px 0 0; padding: 24px; display: grid; grid-template-columns: minmax(210px, 27%) minmax(0, 1fr); align-items: start; gap: 28px; }
+	.container .mentor-profile-identity { min-width: 0; padding: 0 24px 0 0; display: flex; align-items: flex-start; flex-direction: column; border-right: 1px solid #ece6f0; cursor: pointer; }
+	.container .mentor-profile-identity img { width: 132px; height: 132px; margin: 0 0 14px; border: 4px solid #f1ebf7; border-radius: 20px; object-fit: cover; }
 	.mentor-profile-identity strong { color: #2b2235; font-family: $font; font-size: 24px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
 	.mentor-profile-identity > p { margin-top: 5px; color: #7b7184; font-family: $font; font-size: 13px; }
-	.mentor-profile-identity .mentor-availability-chip { margin-top: 14px; border: 1px solid #c9e5d7; background: #edf8f2; color: #28704f; }
-	.mentor-profile-info { min-width: 0; padding: 3px 4px; }
+	.mentor-profile-identity .mentor-availability-chip { margin-top: 10px; border: 1px solid #c9e5d7; background: #edf8f2; color: #28704f; }
+	.mentor-profile-identity .mentor-follow-button { min-width: 94px; min-height: 34px; margin-top: 12px; padding: 6px 14px; border-radius: 9px; background: #6840ad; color: #fff; font-family: $font; font-size: 11px; font-weight: 700; text-transform: none; }
+	.mentor-profile-identity .mentor-follow-button:hover { background: #593493; }
+	.mentor-profile-identity .mentor-follow-button.is-following { border: 1px solid #d9c9e9; background: #f5effa; color: #6840ad; }
+	.mentor-profile-identity .mentor-follow-button.is-following:hover { background: #eee4f6; }
+	.mentor-profile-identity .mentor-follow-button.Mui-disabled { background: #eee9f2; color: #9a8da5; }
+	.mentor-profile-info { min-width: 0; padding: 1px 2px; }
 	.mentor-profile-info > h2 { margin: 0; color: #342a3d; font-family: $font; font-size: 20px; font-weight: 650; }
 	.mentor-profile-info .mentor-biography { max-width: 760px; margin-top: 12px; color: #62596b; font-family: $font; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
-	.mentor-profile-field { margin-top: 20px; }
+	.mentor-profile-field { margin-top: 16px; }
 	.mentor-profile-field > h3 { margin: 0 0 8px; color: #514658; font-family: $font; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 	.mentor-profile-field .MuiStack-root { gap: 7px; }
 	.mentor-profile-field .MuiChip-root { height: 27px; border: 1px solid #e0d5eb; background: #f7f3fb; color: #654497; font-family: $font; font-size: 11px; }
-	.container .agent-home-list { margin-top: 72px; padding: 0 0 34px; border: 1px solid #e8e2ed; border-radius: 18px; box-shadow: 0 8px 24px rgba(54,35,83,.045); }
-	.container .agent-home-list .mentor-section-heading { padding: 30px 32px 0; }
-	.container .agent-home-list .mentor-experience-list { margin-top: 24px; padding: 0 32px; }
-	.container .mentor-experience-card { padding: 26px 28px 22px; border-radius: 16px; background: #fff; }
+	.container .agent-home-list { margin-top: 64px; padding: 0 0 24px; border: 1px solid #e8e2ed; border-radius: 18px; box-shadow: 0 8px 24px rgba(54,35,83,.045); }
+	.container .agent-home-list .mentor-section-heading { padding: 24px 26px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+	.container .agent-home-list .mentor-experience-list { margin-top: 18px; padding: 0 26px; }
+	.container .mentor-experience-card { padding: 22px 24px 20px; border-radius: 16px; background: #fff; }
 	.mentor-experience-heading h6 { max-width: 850px; font-size: 21px; }
-	.mentor-experience-content { margin-top: 19px; padding-top: 18px; border-top: 1px solid #eee9f2; }
-	.mentor-experience-content.has-images { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 30px; }
-	.mentor-experience-content .mentor-experience-story { max-width: 680px; margin: 0; padding: 0; border: 0; }
-	.mentor-experience-content .mentor-experience-gallery { max-width: 380px; margin: 0; display: grid; grid-template-columns: repeat(2, 170px); gap: 9px; }
+	.mentor-experience-content { margin: 0; padding: 0; border: 0; }
+	.mentor-experience-card.has-images .mentor-experience-content { display: grid; grid-template-columns: minmax(0, 1.86fr) minmax(360px, 1fr); align-items: start; gap: 28px; }
+	.mentor-experience-copy { min-width: 0; }
+	.mentor-experience-content .mentor-experience-story { max-width: 760px; margin-top: 16px; padding-top: 15px; border-top: 1px solid #eee9f2; }
+	.mentor-experience-content .mentor-experience-gallery { width: 100%; max-width: 420px; margin: 0 0 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 	.mentor-experience-content .mentor-experience-gallery.is-single { display: block; }
-	.mentor-experience-content .mentor-experience-gallery img { width: 170px; height: 112px; border-radius: 12px; }
-	.mentor-experience-content .mentor-experience-gallery.is-single img { width: 270px; height: 176px; border-radius: 14px; }
-	.mentor-experience-provider { margin-top: 19px; }
-	.container .review-box { width: 100%; margin-top: 72px; padding: 30px 32px; border: 1px solid #e8e2ed; border-radius: 18px; background: #f8f5fb; }
+	.mentor-experience-content .mentor-experience-gallery img { width: 100%; height: 126px; border: 1px solid #e7dfee; border-radius: 14px; object-fit: cover; }
+	.mentor-experience-content .mentor-experience-gallery.is-single img { width: 100%; max-width: 400px; height: 276px; border-radius: 16px; }
+	.mentor-experience-provider { margin-top: 16px; padding-top: 10px; border-top: 1px solid #f0ebf3; }
+	.container .review-box { width: 100%; margin-top: 64px; padding: 24px 26px; border: 1px solid #e8e2ed; border-radius: 18px; background: #f8f5fb; }
 	.review-box .main-intro span { color: #2b2235; font-family: $font; font-size: 24px; font-weight: 650; letter-spacing: 0; }
 	.review-box .main-intro p { margin-top: 5px; color: #746a7c; font-family: $font; font-size: 13px; line-height: 1.5; }
 	.review-box .review-wrap { margin-top: 22px; padding: 0; background: transparent; box-shadow: none; }
@@ -441,23 +441,25 @@
 	.mentor-review-card span { margin-top: 3px; color: #948a9b; font-size: 10px; }
 	.mentor-review-card > p { margin-top: 11px; color: #62596b; font-family: $font; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 	.review-box .pagination-box { margin-top: 17px; }
-	.review-box .leave-review-config { margin-top: 22px; padding: 21px 22px; border: 1px solid #e6deeb; border-radius: 14px; box-shadow: none; }
+	.review-box .leave-review-config { margin-top: 18px; padding: 18px 20px; border: 1px solid #e6deeb; border-radius: 14px; box-shadow: none; }
 	.review-box .leave-review-config .main-title { color: #342a3d; font-family: $font; font-size: 16px; font-weight: 650; }
 	.review-box .leave-review-config .review-title { margin-top: 4px; color: #817789; font-family: $font; font-size: 12px; font-weight: 400; }
-	.review-box .leave-review-config textarea { min-height: 96px; height: 96px; margin-top: 13px; padding: 13px 14px; border: 1px solid #ddd5e4; border-radius: 10px; color: #4f4557; line-height: 1.55; resize: vertical; }
-	.review-box .leave-review-config .submit-review { width: auto; min-width: 150px; min-height: 42px; margin-top: 14px; padding: 8px 20px; border: 0; background: #6840ad; color: #fff; }
+	.review-box .leave-review-config textarea { min-height: 120px; height: 120px; margin-top: 11px; padding: 13px 14px; border: 1px solid #ddd5e4; border-radius: 10px; color: #4f4557; line-height: 1.55; resize: vertical; }
+	.review-box .leave-review-config .submit-review { width: auto; min-width: 150px; min-height: 42px; margin-top: 11px; padding: 8px 20px; border: 0; background: #6840ad; color: #fff; }
 	.review-box .leave-review-config .submit-review .title { color: #fff; font-size: 12px; }
 }
 
 @media (max-width: 1024px) {
 	#pc-wrap .agent-detail-page {
 		padding: 0 24px 64px;
-		.mentor-detail-hero { width: calc(100% + 48px); min-height: 300px; margin-left: -24px; }
-		.mentor-detail-hero-content { padding: 48px 24px 42px; }
-		.container .agent-info.mentor-profile-card { margin-top: 42px; grid-template-columns: minmax(190px, 32%) minmax(0, 1fr); gap: 26px; }
-		.mentor-experience-content.has-images { grid-template-columns: minmax(0, 1fr) 230px; gap: 22px; }
+		.mentor-detail-hero { width: calc(100% + 48px); min-height: 380px; margin-left: -24px; background-position: center 46%; }
+		.mentor-detail-hero-content { padding: 52px 24px 46px; }
+		.container .agent-info.mentor-profile-card { margin-top: 48px; grid-template-columns: minmax(180px, 29%) minmax(0, 1fr); gap: 24px; }
+		.container .agent-home-list, .container .review-box { margin-top: 52px; }
+		.mentor-experience-card.has-images .mentor-experience-content { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
 		.mentor-experience-content .mentor-experience-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-		.mentor-experience-content .mentor-experience-gallery img, .mentor-experience-content .mentor-experience-gallery.is-single img { width: 100%; height: 112px; }
+		.mentor-experience-content .mentor-experience-gallery img { width: 100%; height: 104px; }
+		.mentor-experience-content .mentor-experience-gallery.is-single img { width: 100%; height: 220px; }
 	}
 }
 
@@ -465,26 +467,23 @@
 	#pc-wrap .agent-detail-page {
 		.container .agent-info.mentor-profile-card { display: flex; gap: 24px; }
 		.container .mentor-profile-identity { width: 100%; padding: 0 0 22px; border-right: 0; border-bottom: 1px solid #ece6f0; }
-		.mentor-experience-content.has-images { display: block; }
+		.container .agent-home-list .mentor-section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+		.mentor-experience-card.has-images .mentor-experience-content { display: block; }
 		.mentor-experience-content .mentor-experience-gallery { max-width: none; margin-top: 18px; }
+		.mentor-experience-content .mentor-experience-gallery.is-single img { max-width: none; height: 220px; }
 	}
 }
 
 #mobile-wrap .agent-detail-page {
 	padding: 0 0 48px;
 	background: #fbfafd;
-	.mentor-detail-hero { position: relative; min-height: 260px; padding: 0 16px; display: flex; align-items: flex-end; overflow: hidden; background: url('/img/hero/detail.jpg') center / cover no-repeat; }
+	.mentor-detail-hero { position: relative; min-height: 280px; padding: 0 16px; display: flex; align-items: flex-end; overflow: hidden; background: url('/img/hero/detail.jpg') center 48% / cover no-repeat; }
 	.mentor-detail-hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,18,35,.87), rgba(40,27,57,.42)); }
 	.mentor-detail-hero-content { position: relative; z-index: 1; width: 100%; padding: 38px 0 30px; color: #fff; }
-	.mentor-hero-kicker { color: #e5d6fb; font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-	.mentor-detail-hero h1 { margin: 7px 0 0; color: #fff; font-size: 32px; font-weight: 650; line-height: 1.1; }
-	.mentor-hero-meta { margin-top: 13px; gap: 6px; }
-	.mentor-hero-meta .MuiChip-root { height: 26px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.14); color: #fff; font-size: 10px; }
-	.mentor-hero-summary { margin-top: 13px; color: rgba(255,255,255,.9); font-size: 12px; line-height: 1.55; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-	.mentor-hero-tags { margin-top: 13px; gap: 6px; }
-	.mentor-hero-tags span { padding: 4px 8px; border-radius: 999px; background: rgba(225,208,249,.16); color: #f0e6fc; font-size: 9px; }
+	.mentor-detail-hero h1 { margin: 0; color: #fff; font-size: 34px; font-weight: 650; line-height: 1.1; }
+	.mentor-hero-breadcrumb { margin-top: 8px; color: rgba(255,255,255,.76); font-size: 11px; }
 	.mentor-detail-content { padding: 0 16px; }
-	.mentor-profile-card { margin-top: 28px; }
+	.mentor-profile-card { margin-top: 36px; }
 	.mentor-profile-identity { width: 100%; padding-bottom: 20px; display: flex; align-items: flex-start; flex-direction: column; border-bottom: 1px solid #ece6f0; }
 	.mentor-profile-identity .mentor-profile-avatar { width: 112px; height: 112px; margin-bottom: 15px; border: 3px solid #f1ebf7; border-radius: 18px; }
 	.mentor-profile-identity strong { color: #2b2235; font-size: 22px; font-weight: 650; }
@@ -496,14 +495,14 @@
 	.mentor-profile-field > h3 { margin-bottom: 7px; color: #514658; font-size: 10px; font-weight: 750; text-transform: uppercase; }
 	.mentor-profile-field .MuiStack-root { gap: 6px; }
 	.mentor-profile-field .MuiChip-root { height: 26px; font-size: 10px; }
-	.agent-home-list { margin-top: 48px; }
+	.agent-home-list { margin-top: 44px; }
 	.mentor-experience-content { margin-top: 15px; padding-top: 14px; border-top: 1px solid #eee9f2; }
-	.mentor-experience-content.has-images { display: block; }
+	.mentor-experience-card.has-images .mentor-experience-content { display: block; }
 	.mentor-experience-content .mentor-experience-story { margin: 0; padding: 0; border: 0; }
 	.mentor-experience-content .mentor-experience-gallery { max-width: none; margin-top: 16px; }
 	.mentor-experience-content .mentor-experience-gallery.is-single { display: block; }
-	.mentor-experience-content .mentor-experience-gallery.is-single img { width: min(100%, 280px); height: 174px; }
-	.container .review-box { margin-top: 48px; padding: 23px 16px; background: #f8f5fb; }
+	.mentor-experience-content .mentor-experience-gallery.is-single img { width: 100%; max-width: none; height: 220px; }
+	.container .review-box { margin-top: 44px; padding: 21px 16px; background: #f8f5fb; }
 	.mentor-review-count { color: #514658; font-size: 11px; font-weight: 700; }
 	.mentor-review-card { margin-top: 9px; padding: 15px; border: 1px solid #e7e0eb; border-radius: 12px; background: #fff; }
 	.mentor-review-card > .MuiStack-root { gap: 9px; }

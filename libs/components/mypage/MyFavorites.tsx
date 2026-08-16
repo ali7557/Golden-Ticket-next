@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import { Pagination, Stack, Typography } from '@mui/material';
-import PropertyCard from '../property/PropertyCard';
+import ScholarshipCard, { toScholarshipCardViewModel } from '../property/ScholarshipCard';
 import { Property } from '../../types/property/property';
 import { T } from '../../types/common';
 import { useMutation, useQuery } from '@apollo/client';
@@ -63,7 +63,8 @@ const MyFavorites: NextPage = () => {
 				<Stack className="favorites-list-box">
 					{myFavorites?.length ? (
 						myFavorites?.map((property: Property) => {
-							return <PropertyCard property={property} likePropertyHandler={likePropertyHandler} myFavorites={true} />;
+							const scholarship = toScholarshipCardViewModel(property);
+							return <ScholarshipCard scholarship={scholarship} likePropertyHandler={likePropertyHandler} key={scholarship.id} />;
 						})
 					) : (
 						<div className={'no-data'}>
@@ -84,9 +85,7 @@ const MyFavorites: NextPage = () => {
 							/>
 						</Stack>
 						<Stack className="total-result">
-							<Typography>
-								Total {total} favorite propert{total > 1 ? 'ies' : 'y'}
-							</Typography>
+							<Typography>{total} saved scholarship{total === 1 ? '' : 's'}</Typography>
 						</Stack>
 					</Stack>
 				) : null}

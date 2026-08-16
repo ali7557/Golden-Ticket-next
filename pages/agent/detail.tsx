@@ -13,8 +13,8 @@ import { PublicMentorDetail, PublicMentorExperience } from '../../libs/types/men
 import { BACKEND_STATIC_BASE_URL, Messages } from '../../libs/config';
 import { sweetErrorHandling } from '../../libs/sweetAlert';
 import { userVar } from '../../apollo/store';
-import { CREATE_COMMENT } from '../../apollo/user/mutation';
-import { GET_COMMENTS, GET_MENTOR_DETAIL } from '../../apollo/user/query';
+import { CREATE_COMMENT, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
+import { GET_COMMENTS, GET_MEMBER, GET_MENTOR_DETAIL } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
 import { getMemberImageSrc } from '../../libs/utils';
 
@@ -54,6 +54,8 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 	});
 
 	const [createComment] = useMutation(CREATE_COMMENT);
+	const [subscribe, { loading: subscribeLoading }] = useMutation(SUBSCRIBE);
+	const [unsubscribe, { loading: unsubscribeLoading }] = useMutation(UNSUBSCRIBE);
 	const mentorQuery = useQuery(GET_MENTOR_DETAIL, {
 		fetchPolicy: 'network-only', variables: { memberId: agentId }, skip: !agentId,
 		onCompleted: (data: T) => {
@@ -73,6 +75,20 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 			setCommentTotal(data?.getComments?.metaCounter?.[0]?.total ?? 0);
 		},
 	});
+
+	const memberQuery = useQuery(GET_MEMBER, {
+		fetchPolicy: 'network-only', variables: { input: mentor?.member?._id ?? '' }, skip: !mentor?.member?._id,
+	});
+
+	const followHandler = async () => {
+		try {
+			if (!user?._id) throw new Error(Messages.error2);
+			if (!mentor?.member?._id) throw new Error(Messages.error1);
+			const mutation = memberQuery.data?.getMember?.meFollowed?.[0]?.myFollowing ? unsubscribe : subscribe;
+			await mutation({ variables: { input: mentor.member._id } });
+			await memberQuery.refetch({ input: mentor.member._id });
+		} catch (error) { await sweetErrorHandling(error); }
+	};
 
 	const redirectToMemberPageHandler = async (memberId: string) => {
 		try {
@@ -101,22 +117,15 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 	const mentorName = mentor.member.memberFullName?.trim() || mentor.member.memberNick;
 	const countryName = mentor.homeCountry ? regionNames?.of(mentor.homeCountry) ?? mentor.homeCountry : '';
 	const experiences = (mentor.experiences ?? []) as PublicMentorExperienceWithImages[];
+	const isFollowing = Boolean(memberQuery.data?.getMember?.meFollowed?.[0]?.myFollowing);
+	const followLoading = subscribeLoading || unsubscribeLoading || memberQuery.loading;
 	return (
 		<Stack className="agent-detail-page">
 			<Box component="section" className="mentor-detail-hero">
 				<div className="mentor-detail-hero-overlay" />
 				<Stack className="container mentor-detail-hero-content">
-					<Typography className="mentor-hero-kicker">Mentor Profile</Typography>
-					<Typography component="h1">{mentorName}</Typography>
-					<Stack className="mentor-hero-meta" direction="row" flexWrap="wrap">
-						{countryName && <Chip size="small" label={countryName} />}
-						<Chip size="small" className="mentor-hero-availability" label={mentor.availableForMentoring ? 'Available for mentoring' : 'Currently unavailable'} />
-					</Stack>
-					{mentor.biography && <Typography className="mentor-hero-summary">{mentor.biography}</Typography>}
-					<Stack className="mentor-hero-tags" direction="row" flexWrap="wrap">
-						{mentor.expertise?.slice(0, 2).map((item) => <span key={item}>{item}</span>)}
-						{mentor.languages?.slice(0, 2).map((item) => <span key={item}>{item}</span>)}
-					</Stack>
+					<Typography component="h1">Mentor Profile</Typography>
+					<Typography className="mentor-hero-breadcrumb">Home / Mentors</Typography>
 				</Stack>
 			</Box>
 
@@ -127,6 +136,11 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 					<strong>{mentorName}</strong>
 					{countryName && <Typography>{countryName}</Typography>}
 					<Chip className="mentor-availability-chip" size="small" color={mentor.availableForMentoring ? 'success' : 'default'} label={mentor.availableForMentoring ? 'Available for mentoring' : 'Currently unavailable'} />
+					{user?._id !== mentor.member._id && <Button
+						className={`mentor-follow-button${isFollowing ? ' is-following' : ''}`}
+						disabled={followLoading}
+						onClick={(event) => { event.stopPropagation(); void followHandler(); }}
+					>{isFollowing ? 'Following' : '+ Follow'}</Button>}
 				</Box>
 				<Box component="div" className="mentor-profile-info">
 					<Typography component="h2">About this mentor</Typography>
@@ -139,15 +153,17 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 			<Stack className="agent-home-list">
 				<Box component="div" className="mentor-section-heading"><Typography variant="h5">Scholarship Experience</Typography><Typography variant="body2">Scholarship journeys and advice shared by this mentor.</Typography></Box>
 				<Stack className="card-wrap mentor-experience-list">
-					{experiences.map((experience) => <Box component="div" className="mentor-experience-card" key={experience._id}>
-						<Stack className="mentor-experience-context" direction="row" justifyContent="space-between"><Typography>{experience.experienceTitle}</Typography><Chip size="small" label={formatEnum(experience.currentStatus)} /></Stack>
-						<Box component="div" className="mentor-experience-heading"><Typography variant="h6">{experience.scholarship?.scholarshipTitle || experience.experienceTitle}</Typography><Typography variant="body2">{experience.universityName}{experience.hostCountry ? ` · ${experience.hostCountry}` : ''}</Typography></Box>
-						<Stack className="mentor-experience-meta" direction="row" flexWrap="wrap"><span>{formatEnum(experience.degreeLevel)}</span><span>{experience.fieldOfStudy}</span><span>{yearLabel(experience)}</span></Stack>
-						<Box component="div" className={`mentor-experience-content${experience.experienceImages?.length ? ' has-images' : ''}`}>
-							<Box component="div" className="mentor-experience-story"><Typography component="h3">My Experience</Typography><Typography className="mentor-experience-summary">{experience.experienceSummary}</Typography></Box>
+					{experiences.map((experience) => <Box component="div" className={`mentor-experience-card${experience.experienceImages?.length ? ' has-images' : ''}`} key={experience._id}>
+						<Box component="div" className="mentor-experience-content">
+							<Box component="div" className="mentor-experience-copy">
+								<Stack className="mentor-experience-context" direction="row" justifyContent="space-between"><Typography>{experience.experienceTitle}</Typography><Chip size="small" label={formatEnum(experience.currentStatus)} /></Stack>
+								<Box component="div" className="mentor-experience-heading"><Typography variant="h6">{experience.scholarship?.scholarshipTitle || experience.experienceTitle}</Typography><Typography variant="body2">{experience.universityName}{experience.hostCountry ? ` · ${experience.hostCountry}` : ''}</Typography></Box>
+								<Stack className="mentor-experience-meta" direction="row" flexWrap="wrap"><span>{formatEnum(experience.degreeLevel)}</span><span>{experience.fieldOfStudy}</span><span>{yearLabel(experience)}</span></Stack>
+								<Box component="div" className="mentor-experience-story"><Typography component="h3">My Experience</Typography><Typography className="mentor-experience-summary">{experience.experienceSummary}</Typography></Box>
+								{experience.scholarship?.providerName && <Typography className="mentor-experience-provider" variant="caption">Scholarship provided by {experience.scholarship.providerName}</Typography>}
+							</Box>
 							{Boolean(experience.experienceImages?.length) && <Box component="div" className={`mentor-experience-gallery${experience.experienceImages!.length === 1 ? ' is-single' : ''}`}>{experience.experienceImages!.map((image, index) => <img key={`${image}-${index}`} src={experienceImageUrl(image)} alt={`${experience.experienceTitle} image ${index + 1}`} />)}</Box>}
 						</Box>
-						{experience.scholarship?.providerName && <Typography className="mentor-experience-provider" variant="caption">Scholarship provided by {experience.scholarship.providerName}</Typography>}
 					</Box>)}
 				</Stack>
 				{experiences.length === 0 && <Stack className="pagination mentor-experience-empty"><div className="no-data"><img src="/img/icons/icoAlert.svg" alt="" /><p>No verified scholarship experiences have been shared yet.</p></div></Stack>}

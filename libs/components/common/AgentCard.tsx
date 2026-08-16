@@ -1,9 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
-import PsychologyOutlinedIcon from '@mui/icons-material/PsychologyOutlined';
 import { PublicMentorProfile } from '../../types/mentor/mentor';
 import { getMemberImageSrc } from '../../utils';
 
@@ -17,8 +15,9 @@ const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 	const mentorName = mentor.member.memberFullName?.trim() || mentor.member.memberNick;
 	const address = mentor.homeCountry?.trim();
 	const description = mentor.biography?.trim();
-	const expertiseCount = mentor.expertise?.length || 0;
-	const languageCount = mentor.languages?.length || 0;
+	const profileTags = [...(mentor.expertise || []), ...(mentor.languages || [])];
+	const visibleTags = profileTags.slice(0, 2);
+	const hiddenTagCount = Math.max(profileTags.length - visibleTags.length, 0);
 	const profileHref = {
 		pathname: '/agent/detail',
 		query: { agentId: mentor.member._id },
@@ -29,6 +28,9 @@ const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 			<Link href={profileHref} className="mentor-card-image-link" aria-label={`View ${mentorName}'s profile`}>
 				<img className="mentor-card-image" src={imagePath} alt="" loading="lazy" />
 				<span className="mentor-card-image-shade" aria-hidden="true" />
+				<span className={`mentor-card-image-status${mentor.availableForMentoring ? ' is-available' : ''}`}>
+					{mentor.availableForMentoring ? 'Available' : 'Unavailable'}
+				</span>
 			</Link>
 
 			<div className="mentor-card-content">
@@ -41,29 +43,17 @@ const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 					</div>
 				</div>
 
-				{address && (
-					<p className="mentor-card-location">
-						<PlaceOutlinedIcon aria-hidden="true" />
-						{address}
-					</p>
-				)}
+				<div className="mentor-card-meta">
+					{address && <span className="mentor-card-location"><PlaceOutlinedIcon aria-hidden="true" />{address}</span>}
+				</div>
 
 				{description && <p className="mentor-card-description">{description}</p>}
+				{visibleTags.length > 0 && <div className="mentor-card-tags">
+					{visibleTags.map((tag, tagIndex) => <span key={`${tag}-${tagIndex}`}>{tag}</span>)}
+					{hiddenTagCount > 0 && <span>+{hiddenTagCount}</span>}
+				</div>}
 
 				<div className="mentor-card-footer">
-					<div
-						className="mentor-card-metrics"
-						aria-label={`${expertiseCount} expertise areas and ${languageCount} languages`}
-					>
-						<span>
-							<PsychologyOutlinedIcon aria-hidden="true" />
-							{expertiseCount}
-						</span>
-						<span>
-							<LanguageOutlinedIcon aria-hidden="true" />
-							{languageCount}
-						</span>
-					</div>
 					<Link href={profileHref} className="mentor-profile-link">
 						View Profile
 						<ArrowForwardRoundedIcon aria-hidden="true" />
