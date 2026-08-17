@@ -10,17 +10,17 @@
 			.right-box {
 				width: 100%;
 				.main-title {
-					color: #181a20;
+					color: #2b2235;
 					font-family: $font;
 					font-size: 26px;
 					font-style: normal;
-					font-weight: 600;
+					font-weight: 750;
 					line-height: normal;
-					letter-spacing: 0.6px;
+					letter-spacing: -.02em;
 					text-transform: capitalize;
 				}
 				.sub-title {
-					color: #181a20;
+					color: #7b7184;
 					font-family: $font;
 					font-size: 14px;
 					font-style: normal;
@@ -32,21 +32,21 @@
 		.article-list-box {
 			width: 100%;
 			height: auto;
-			flex-direction: row;
-			flex-wrap: wrap;
-			gap: 25px;
-			margin-top: 20px;
-			margin-bottom: 32px;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 16px;
+			margin: 0 0 24px;
 		}
 		.pagination-conf {
 			width: 100%;
 			height: auto;
 			justify-content: center;
 			align-items: center;
-			margin-top: 30px;
+			gap: 8px;
+			margin-top: 8px;
 			.total {
 				p {
-					color: #181a20;
+					color: #2b2235;
 					font-size: 14px;
 					text-align: center;
 					font-family: $font;
@@ -56,8 +56,14 @@
 				}
 			}
 		}
+		.community-general-card-config.story-card { border-color: #e8e2ed; border-radius: 16px; box-shadow: 0 7px 22px rgba(54,35,83,.045); }
+		.community-general-card-config.story-card:hover { border-color: #d9cce7; box-shadow: 0 10px 26px rgba(54,35,83,.08); transform: translateY(-2px); }
+		.community-general-card-config.story-card .story-image-box { min-height: 150px; max-height: 170px; }
+		.community-general-card-config.story-card .story-card-copy { padding: 0 16px 14px; }
+		.community-general-card-config.story-card .story-title { font-size: 17px; }
 	}
 }
 
-#pc-wrap #my-page #my-articles-page .no-data { width: 100%; min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px solid #e8e1ee; border-radius: 18px; background: #fff; }
-@media (max-width: 700px) { #pc-wrap #my-page #my-articles-page { .main-title-box .right-box .main-title { font-size: 24px; } .article-list-box { display: grid; grid-template-columns: 1fr; gap: 14px; } .no-data { min-height: 300px; } } }
+#pc-wrap #my-page #my-articles-page .no-data { width: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px solid #e8e1ee; border-radius: 18px; background: #faf8fc; }
+@media (max-width: 900px) { #pc-wrap #my-page #my-articles-page .article-list-box { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { #pc-wrap #my-page #my-articles-page { .main-title-box .right-box .main-title { font-size: 24px; } .article-list-box { gap: 14px; } .no-data { min-height: 200px; } } }

@@ -1,60 +1,55 @@
 #pc-wrap {
 	#member-page {
-		background: #f6f6f6;
+		background: #f5f3fa;
+		font-family: 'Plus Jakarta Sans', $font;
 		.container {
+			width: min(1240px, calc(100% - 48px)); max-width: none; margin-inline: auto;
 			.member-page {
 				position: relative;
 				width: 100%;
-				flex-direction: row;
+				flex-direction: column;
 				gap: 25px;
-				padding-top: 96px;
+				padding: 104px 0 72px;
 				.back-frame {
-					width: 1260px;
+					width: 100%;
 					height: auto;
 					display: flex;
-					flex-direction: row;
-					margin: 100px 0 200px 0;
-					border-radius: 12px;
-					border: 1px solid #c4c4c4;
-					background: #fff;
-					box-shadow: 0px 1px 4px 0px rgba(24, 26, 32, 0.07);
+					flex-direction: column;
+					margin: 0;
+					background: transparent;
 					.left-config {
 						position: relative;
-						padding: 0 0 0 0;
-						width: 266px;
-						height: 700px;
-						border-radius: 12px;
-						background: #fff;
-						border: 1px solid rgba(196, 196, 196, 0.79);
-						box-shadow: 0px 1px 4px 0px rgba(24, 26, 32, 0.07);
-						margin: 180px 20px 40px 20px;
+						width: 100%;
+						height: auto;
+						margin: 0;
+						background: transparent;
+						.member-profile-shell { width: 100%; padding: 24px 28px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; border: 1px solid #e5ddec; border-radius: 18px; background: #fff; box-shadow: 0 9px 26px rgba(54,35,83,.055); }
 						.profile {
-							margin-top: 5px;
 							position: relative;
 							display: flex;
 							flex-direction: row;
+							align-items: center;
+							gap: 18px;
 							.profile-img {
 								img {
-									width: 79px;
-									height: 79px;
+									width: 96px; box-shadow: 0 0 0 3px #eee7f6;
+									height: 96px;
 									border-radius: 50%;
-									right: 30px;
-									bottom: 12px;
 									object-fit: cover;
 								}
 							}
 							.user-info {
-								margin-left: 20px;
 								display: flex;
 								flex-direction: column;
 								.user-name {
 									color: #181a20;
 									font-family: $font;
-									font-size: 15px;
+									font-size: 26px;
 									font-style: normal;
-									font-weight: 600;
+									font-weight: 750;
 									line-height: normal;
 								}
+								.member-nickname { color: #7353a3; font-size: 12px; font-weight: 700; }.member-address { color: #756b7e; font-size: 13px; }
 								.user-phone {
 									display: flex;
 									flex-direction: row;
@@ -74,14 +69,15 @@
 							}
 						}
 						.follow-button-box {
-							height: 35px;
+							height: auto;
 							flex-direction: row;
 							gap: 10px;
 							align-items: center;
-							margin-top: 15px;
+							margin: 0;
 							button {
-								border: 1px solid #b9b9b9;
-								color: #181a20;
+								border: 1px solid #d7c9e6;
+								background: #6840ad;
+								color: #fff;
 								font-family: $font;
 								font-size: 14px;
 								font-style: normal;
@@ -98,33 +94,30 @@
 							}
 						}
 						.sections {
+							grid-column: 1 / -1;
 							height: auto;
-							margin-top: 30px;
+							margin-top: 4px;
+							display: flex;
+							flex-direction: row;
 							.section {
 								height: auto;
-								.title {
-									font-family: $font;
-									font-size: 15px;
-									font-style: normal;
-									font-weight: 400;
-									line-height: 28px;
-								}
+								.title { display: none; }
 								.sub-section {
-									width: 230px;
+									width: auto;
 									height: auto;
 									display: flex;
-									flex-direction: column;
+									flex-direction: row;
 									align-items: center;
 									cursor: pointer;
-									padding: 0 5px 0 5px;
+									padding: 0;
 									li {
-										height: 33px;
-										margin-bottom: 6px;
-										border-radius: 4px;
+										height: 42px;
+										margin: 0;
+										border-radius: 10px;
 									}
 									.focus {
-										height: 50px;
-										background: #000000;
+										height: 42px;
+										background: #6840ad;
 										border-radius: 10px;
 										p {
 											font-size: 14px;
@@ -140,10 +133,10 @@
 											display: flex;
 											flex-direction: row;
 											justify-content: flex-end;
-											margin-left: 11px;
+											margin-left: 6px;
 										}
 										p {
-											width: 40%;
+											width: auto;
 											font-size: 14px;
 										}
 									}
@@ -181,17 +174,17 @@
 					}
 					.main-config {
 						position: relative;
-						width: 936px;
-						margin-top: 52px;
-						align-items: center;
-						gap: 109px;
+						width: 100%;
+						margin-top: 20px;
+						align-items: stretch;
+						gap: 25px;
 						.list-config {
 							display: flex;
 							width: 100%;
 							height: auto;
-							flex-direction: row;
-							flex-wrap: wrap;
-							gap: 22px;
+							min-width: 0;
+							flex-direction: column;
+							gap: 18px;
 						}
 					}
 				}
@@ -199,3 +192,7 @@
 		}
 	}
 }
+
+@media (max-width: 1024px) { #pc-wrap #member-page .container { width: calc(100% - 40px); } #pc-wrap #member-page .container .member-page { padding-top: 72px; } }
+@media (max-width: 768px) { #pc-wrap #member-page .container .member-page .back-frame .left-config { .member-profile-shell { grid-template-columns: 1fr; padding: 22px 20px 0; }.follow-button-box { justify-content: flex-start; }.sections { overflow-x: auto; }.sections .section { flex: 0 0 auto; } } }
+@media (max-width: 560px) { #pc-wrap #member-page .container { width: calc(100% - 24px); } #pc-wrap #member-page .container .member-page { padding: 32px 0 48px; } #pc-wrap #member-page .container .member-page .back-frame .left-config { .member-profile-shell { padding: 18px 16px 0; gap: 16px; }.profile { align-items: flex-start; }.profile .profile-img img { width: 88px; height: 88px; }.profile .user-info .user-name { font-size: 22px; }.follow-button-box, .follow-button-box button { width: 100%; }.sections { margin-inline: -16px; padding-inline: 10px; } } #pc-wrap #member-page .container .member-page .back-frame .main-config { margin-top: 14px; } }

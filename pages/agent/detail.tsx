@@ -140,7 +140,7 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 						className={`mentor-follow-button${isFollowing ? ' is-following' : ''}`}
 						disabled={followLoading}
 						onClick={(event) => { event.stopPropagation(); void followHandler(); }}
-					>{isFollowing ? 'Following' : '+ Follow'}</Button>}
+					>{isFollowing ? '✓ Following' : '+ Follow'}</Button>}
 				</Box>
 				<Box component="div" className="mentor-profile-info">
 					<Typography component="h2">About this mentor</Typography>

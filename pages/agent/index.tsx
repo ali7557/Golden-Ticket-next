@@ -136,7 +136,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 			<section className="mentors-shell">
 				<section className="mentors-hero" aria-labelledby="mentors-page-title">
 					<div className="mentors-hero-visual">
-						<img src="/img/hero/photo0.jpg" alt="" />
+						<img src="/img/hero/mentorhero-wide.jpg" alt="" />
 					</div>
 					<div className="mentors-hero-copy">
 						<nav className="mentors-breadcrumb" aria-label="Breadcrumb">
@@ -174,7 +174,14 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 							<h2 id="mentor-discovery-title">Find the right mentor</h2>
 							<p>Connect with mentors who’ve been there and achieved what you aim for.</p>
 						</div>
-						<p className="mentor-search-note"><AutoAwesomeOutlinedIcon aria-hidden="true" />Mentor search is coming soon.</p>
+						<aside className="mentor-search-note" aria-label="Mentor search availability">
+							<span className="mentor-search-note-icon" aria-hidden="true"><AutoAwesomeOutlinedIcon /></span>
+							<div>
+								<strong>Mentor search is coming soon</strong>
+								<p>We’re preparing a faster way to find mentors by experience, study goals, language, and field.</p>
+							</div>
+							<span className="mentor-search-status">Coming soon</span>
+						</aside>
 					</div>
 					<div className="mentor-discovery-topics" aria-label="Mentor guidance topics">
 						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" />{label}</span>)}

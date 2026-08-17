@@ -4,16 +4,23 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import { PublicMentorProfile } from '../../types/mentor/mentor';
 import { getMemberImageSrc } from '../../utils';
+import { isCountryCode } from '../../constants/countries';
 
 interface AgentCardProps {
 	mentor: PublicMentorProfile;
 	index?: number;
 }
 
+const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
+	? new Intl.DisplayNames(['en'], { type: 'region' })
+	: null;
+
 const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 	const imagePath = getMemberImageSrc(mentor.member.memberImage);
 	const mentorName = mentor.member.memberFullName?.trim() || mentor.member.memberNick;
 	const address = mentor.homeCountry?.trim();
+	const countryCode = address && isCountryCode(address.toUpperCase()) ? address.toUpperCase() : undefined;
+	const locationName = countryCode ? regionNames?.of(countryCode) ?? countryCode : address;
 	const description = mentor.biography?.trim();
 	const profileTags = [...(mentor.expertise || []), ...(mentor.languages || [])];
 	const visibleTags = profileTags.slice(0, 2);
@@ -44,7 +51,12 @@ const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 				</div>
 
 				<div className="mentor-card-meta">
-					{address && <span className="mentor-card-location"><PlaceOutlinedIcon aria-hidden="true" />{address}</span>}
+					{locationName && <span className="mentor-card-location">
+						{countryCode
+							? <span className={`mentor-country-flag fi fi-${countryCode.toLowerCase()}`} aria-hidden="true" />
+							: <PlaceOutlinedIcon aria-hidden="true" />}
+						{locationName}
+					</span>}
 				</div>
 
 				{description && <p className="mentor-card-description">{description}</p>}

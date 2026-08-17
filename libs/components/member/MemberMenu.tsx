@@ -1,26 +1,27 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Typography, Box, List, ListItem, Button } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { Member } from '../../types/member/member';
 import { GET_MEMBER } from '../../../apollo/user/query';
-import { useQuery } from '@apollo/client';
+import { useQuery, useReactiveVar } from '@apollo/client';
 import { T } from '../../types/common';
 import { getMemberImageSrc } from '../../utils';
+import { userVar } from '../../../apollo/store';
 
 interface MemberMenuProps {
 	subscribeHandler: any;
 	unsubscribeHandler: any;
+	mutationLoading: boolean;
 }
 
 const MemberMenu = (props: MemberMenuProps) => {
-	const { subscribeHandler, unsubscribeHandler } = props;
-	const device = useDeviceDetect();
+	const { subscribeHandler, unsubscribeHandler, mutationLoading } = props;
 	const router = useRouter();
 	const category: any = router.query?.category;
 	const [member, setMember] = useState<Member | null>(null);
 	const { memberId } = router.query;
+	const user = useReactiveVar(userVar);
 
 	/** APOLLO REQUESTS **/
 	const {
@@ -38,11 +39,12 @@ const MemberMenu = (props: MemberMenuProps) => {
 		},
 	});
 
-	if (device === 'mobile') {
-		return <div>MEMBER MENU MOBILE</div>;
-	} else {
-		return (
-			<Stack width={'100%'} padding={'30px 24px'}>
+	const displayName = member?.memberFullName?.trim() || member?.memberNick || 'Member';
+	const showNickname = Boolean(member?.memberNick && member.memberNick !== displayName);
+	const isSelf = Boolean(user?._id && member?._id === user._id);
+
+	return (
+		<Stack className={'member-profile-shell'}>
 				<Stack className={'profile'}>
 					<Box component={'div'} className={'profile-img'}>
 						<img
@@ -51,35 +53,17 @@ const MemberMenu = (props: MemberMenuProps) => {
 						/>
 					</Box>
 					<Stack className={'user-info'}>
-						<Typography className={'user-name'}>{member?.memberNick}</Typography>
-						<Box component={'div'} className={'user-phone'}>
-							<img src={'/img/icons/call.svg'} alt={'icon'} />
-							<Typography className={'p-number'}>{member?.memberPhone}</Typography>
-						</Box>
-						<Typography className={'view-list'}>{member?.memberType}</Typography>
+						<Typography className={'user-name'}>{displayName}</Typography>
+						{showNickname && <Typography className="member-nickname">@{member?.memberNick}</Typography>}
+						{member?.memberAddress && <Typography className="member-address">{member.memberAddress}</Typography>}
 					</Stack>
 				</Stack>
 				<Stack className="follow-button-box">
-					{member?.meFollowed && member?.meFollowed[0]?.myFollowing ? (
-						<>
-							<Button
-								variant="outlined"
-								sx={{ background: '#b9b9b9' }}
-								onClick={() => unsubscribeHandler(member?._id, getMemberRefetch, memberId)}
-							>
-								Unfollow
-							</Button>
-							<Typography>Following</Typography>
-						</>
+					{!isSelf && member?._id && (member?.meFollowed?.[0]?.myFollowing ? (
+						<Button variant="outlined" disabled={mutationLoading} onClick={() => unsubscribeHandler(member._id, getMemberRefetch, memberId)}>Following &#10003;</Button>
 					) : (
-						<Button
-							variant="contained"
-							sx={{ background: '#ff5d18', ':hover': { background: '#ff5d18' } }}
-							onClick={() => subscribeHandler(member?._id, getMemberRefetch, memberId)}
-						>
-							Follow
-						</Button>
-					)}
+						<Button variant="contained" disabled={mutationLoading} onClick={() => subscribeHandler(member._id, getMemberRefetch, memberId)}>+ Follow</Button>
+					))}
 				</Stack>
 				<Stack className={'sections'}>
 					<Stack className={'section'}>
@@ -207,7 +191,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 											</g>
 										</svg>
 										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Followings
+											Following
 										</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberFollowings}
@@ -253,8 +237,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 					</Stack>
 				</Stack>
 			</Stack>
-		);
-	}
+	);
 };
 
 export default MemberMenu;

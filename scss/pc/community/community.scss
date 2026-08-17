@@ -18,7 +18,8 @@
 	.stories-hero {
 		position: relative;
 		width: calc(100% - 32px);
-		height: 510px;
+		max-width: 1300px;
+		height: 480px;
 		margin: 0 auto;
 		overflow: hidden;
 		border: 1px solid rgba(52, 45, 38, 0.12);
@@ -62,7 +63,7 @@
 			position: absolute;
 			z-index: 2;
 			left: clamp(54px, 6vw, 88px);
-			bottom: 74px;
+			bottom: 58px;
 			width: min(620px, calc(100% - 176px));
 			margin: 0;
 			padding: 0;
@@ -1086,7 +1087,7 @@
 @media (max-width: 1100px) {
 	#community-list-page {
 		.stories-hero {
-			height: 485px;
+			height: 440px;
 			border-radius: 18px;
 
 			.stories-hero-visual img {
@@ -1095,7 +1096,7 @@
 
 			.stories-hero-content {
 				left: 58px;
-				bottom: 70px;
+				bottom: 54px;
 				width: min(630px, calc(100% - 116px));
 			}
 		}
@@ -1363,7 +1364,7 @@
 @media (max-width: 640px) {
 	#mobile-wrap #community-list-page {
 		.stories-hero {
-			height: 520px;
+			height: 340px;
 			border-radius: 16px;
 
 			.stories-hero-visual img {
@@ -1376,7 +1377,7 @@
 
 			.stories-hero-content {
 				left: 22px;
-				bottom: 66px;
+				bottom: 36px;
 				width: calc(100% - 44px);
 			}
 		}
@@ -1454,3 +1455,16 @@
 		}
 	}
 }
+
+/* Phase 1N: approved Mentor Directory frame geometry. */
+#pc-wrap #community-list-page { padding-top: 80px; }
+#community-list-page .stories-hero { width: 100vw; max-width: none; height: 510px; min-height: 510px; margin-left: calc(50% - 50vw); overflow: hidden; border: 1px solid rgba(31, 24, 52, .09); border-radius: 14px; box-shadow: 0 14px 36px rgba(28, 20, 48, .08); }
+@media (max-width: 1600px) { #community-list-page .stories-hero { height: 500px; min-height: 500px; } }
+@media (max-width: 1440px) { #community-list-page .stories-hero { height: 490px; min-height: 490px; } }
+@media (max-width: 1439px) { #community-list-page .stories-hero { height: 475px; min-height: 475px; } }
+@media (max-width: 1279px) { #pc-wrap #community-list-page { padding-top: 90px; } }
+@media (max-width: 1100px) { #community-list-page .stories-hero { width: calc(100% - 32px); height: 420px; min-height: 420px; margin: 0 auto; border-radius: 12px; } }
+@media (max-width: 1023px) { #community-list-page .stories-hero { height: 350px; min-height: 350px; } }
+@media (max-width: 767px) { #community-list-page .stories-hero { height: 270px; min-height: 270px; } }
+@media (max-width: 640px) { #community-list-page .stories-hero { width: calc(100% - 16px); border-radius: 10px; } }
+@media (max-width: 559px) { #community-list-page .stories-hero { height: 230px; min-height: 230px; } }

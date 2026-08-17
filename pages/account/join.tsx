@@ -31,7 +31,7 @@ type AuthEditorialMediaConfig = { kind: 'image'; src: string } | { kind: 'video'
 
 const AUTH_EDITORIAL_MEDIA: AuthEditorialMediaConfig = {
 	kind: 'image',
-	src: '/img/events/university-fair-editorial.webp',
+	src: '/img/hero/photo7.jpg',
 };
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';

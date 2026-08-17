@@ -13,8 +13,9 @@
 	.story-detail-hero {
 		position: relative;
 		width: calc(100% - 32px);
+		max-width: 1300px;
 		height: auto;
-		min-height: 510px;
+		min-height: 440px;
 		margin: 0 auto;
 		overflow: hidden;
 		border: 1px solid rgba(52, 45, 38, 0.12);
@@ -53,7 +54,7 @@
 		position: absolute;
 		z-index: 2;
 		left: clamp(54px, 6vw, 88px);
-		bottom: 74px;
+		bottom: 54px;
 		width: min(620px, calc(100% - 176px));
 		height: auto;
 		margin: 0;
@@ -102,11 +103,11 @@
 	}
 
 	.story-detail-workspace {
-		width: min(1440px, calc(100% - 40px));
-		max-width: 1440px;
-		margin: 26px auto 0;
+		width: min(1300px, calc(100% - 40px));
+		max-width: 1300px;
+		margin: 52px auto 0;
 		display: grid;
-		grid-template-columns: 240px minmax(0, 1fr) 280px;
+		grid-template-columns: 190px minmax(0, 1fr) 250px;
 		grid-template-areas: 'left main right';
 		align-items: start;
 		gap: 22px;
@@ -120,7 +121,7 @@
 	.article-card,
 	.comments-card {
 		border: 1px solid var(--detail-border);
-		border-radius: 16px;
+		border-radius: 18px;
 		background: var(--detail-surface);
 		box-shadow: 0 10px 30px rgba(40, 28, 54, 0.055);
 	}
@@ -402,7 +403,7 @@
 @media (max-width: 1100px) {
 	#community-detail-page {
 		.story-detail-hero {
-			min-height: 485px;
+			min-height: 400px;
 			border-radius: 18px;
 		}
 
@@ -414,7 +415,7 @@
 
 @media (max-width: 1180px) {
 	#community-detail-page {
-		.story-detail-workspace { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: 'left main' 'right main'; }
+		.story-detail-workspace { grid-template-columns: 190px minmax(0, 1fr); grid-template-areas: 'left main' 'right main'; }
 		.story-detail-right { grid-template-columns: 1fr; }
 	}
 }
@@ -423,7 +424,7 @@
 	#community-detail-page {
 		.story-detail-hero {
 			width: calc(100% - 28px);
-			min-height: 485px;
+			min-height: 400px;
 		}
 
 		.story-detail-hero-overlay {
@@ -432,9 +433,11 @@
 
 		.story-detail-hero-content {
 			left: 58px;
-			bottom: 70px;
+			bottom: 48px;
 			width: min(630px, calc(100% - 116px));
 		}
+
+		.story-detail-workspace { margin-top: 40px; }
 	}
 }
 
@@ -454,7 +457,7 @@
 		.story-detail-hero {
 			width: calc(100% - 28px);
 			height: auto;
-			min-height: 520px;
+			min-height: 320px;
 			border-radius: 16px;
 
 			> img {
@@ -468,7 +471,7 @@
 
 		.story-detail-hero-content {
 			left: 22px;
-			bottom: 66px;
+			bottom: 32px;
 			width: calc(100% - 44px);
 			padding: 0;
 
@@ -482,15 +485,16 @@
 			gap: 8px;
 			font-size: 10px;
 		}
+
+		.story-detail-workspace { margin-top: 24px; }
 	}
 }
 
 @media (max-width: 560px) {
 	#community-detail-page {
 		padding-bottom: 52px;
-		.story-detail-workspace { margin-top: 16px; }
 		.story-detail-right { grid-template-columns: 1fr; }
-		.article-card { padding: 22px 18px 20px; border-radius: 14px; }
+		.article-card { padding: 22px 18px 20px; border-radius: 18px; }
 		.article-heading-copy { max-width: calc(100% - 48px); }
 		.article-title { font-size: 26px; line-height: 1.22; }
 		.article-top-like.MuiIconButton-root { height: 36px; padding: 0 9px; }
@@ -506,3 +510,16 @@
 		.comment-edit-footer { align-items: flex-start; flex-direction: column; gap: 10px; }
 	}
 }
+
+/* Phase 1N: approved Mentor Directory frame geometry. */
+#pc-wrap #community-detail-page { padding-top: 80px; }
+#community-detail-page .story-detail-hero { width: 100vw; max-width: none; height: 510px; min-height: 510px; margin-left: calc(50% - 50vw); overflow: hidden; border: 1px solid rgba(31, 24, 52, .09); border-radius: 14px; box-shadow: 0 14px 36px rgba(28, 20, 48, .08); }
+@media (max-width: 1600px) { #community-detail-page .story-detail-hero { height: 500px; min-height: 500px; } }
+@media (max-width: 1440px) { #community-detail-page .story-detail-hero { height: 490px; min-height: 490px; } }
+@media (max-width: 1439px) { #community-detail-page .story-detail-hero { height: 475px; min-height: 475px; } }
+@media (max-width: 1279px) { #pc-wrap #community-detail-page { padding-top: 90px; } }
+@media (max-width: 1100px) { #community-detail-page .story-detail-hero { width: calc(100% - 32px); height: 420px; min-height: 420px; margin: 0 auto; border-radius: 12px; } }
+@media (max-width: 1023px) { #community-detail-page .story-detail-hero { height: 350px; min-height: 350px; } }
+@media (max-width: 767px) { #community-detail-page .story-detail-hero { height: 270px; min-height: 270px; } }
+@media (max-width: 640px) { #community-detail-page .story-detail-hero { width: calc(100% - 16px); border-radius: 10px; } }
+@media (max-width: 559px) { #community-detail-page .story-detail-hero { height: 230px; min-height: 230px; } }

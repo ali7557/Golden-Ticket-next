@@ -5,7 +5,7 @@
 
 	.profile-identity-card {
 		width: 100%; min-width: 0; min-height: 148px; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 330px);
-		align-items: center; gap: 26px; border: 1px solid #e4daef; border-radius: 16px;
+		align-items: center; gap: 26px; border: 1px solid #e4daef; border-radius: 18px;
 		background: linear-gradient(125deg, #fff 0%, #fcfaff 60%, #f2ecfb 100%);
 		box-shadow: 0 9px 26px rgba(55, 34, 86, .055);
 	}
@@ -38,7 +38,7 @@
 	.profile-section-nav button::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: transparent; content: ''; }
 	.profile-section-nav button.is-active { color: #5f37a4; }.profile-section-nav button.is-active::after { background: #6b43ae; }
 
-	.profile-information-card { padding: 20px; border: 1px solid #e8e1ed; border-radius: 15px; background: #fff; box-shadow: 0 7px 22px rgba(54,35,83,.04); }
+	.profile-information-card { padding: 20px; border: 1px solid #e8e1ed; border-radius: 18px; background: #fff; box-shadow: 0 7px 22px rgba(54,35,83,.04); }
 	.profile-card-heading { margin-bottom: 15px; }.profile-card-heading h2 { margin: 4px 0 2px; color: #2d2436; font-size: 18px; }.profile-card-heading p { margin: 0; color: #81778a; font-size: 12px; }
 	.profile-eyebrow { color: #7851b6; font-size: 9px; font-weight: 800; letter-spacing: .11em; }
 	.profile-photo-row { padding: 0 0 15px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #f0ebf3; }
@@ -56,7 +56,7 @@
 @media (min-width: 1280px) {
 	#pc-wrap #my-page .mypage-shell.is-profile-page { padding-top: 124px; }
 	#pc-wrap #my-page .mypage-shell.is-profile-page .back-frame { height: auto; min-height: 0; align-items: start; }
-	#pc-wrap #my-page .mypage-shell.is-profile-page .left-config { height: auto; min-height: 728px; }
+	#pc-wrap #my-page .mypage-shell.is-profile-page .left-config { height: auto; min-height: 0; }
 }
 
 @media (max-width: 960px) {
@@ -69,7 +69,7 @@
 @media (max-width: 640px) {
 	:is(#pc-wrap, #mobile-wrap) #my-page {
 		.unified-profile-workspace { gap: 14px; padding-bottom: 20px; }
-		.profile-identity-card { padding: 20px 16px; border-radius: 17px; }
+		.profile-identity-card { padding: 20px 16px; border-radius: 18px; }
 		.profile-identity-main { align-items: flex-start; gap: 13px; }
 		.profile-identity-main > img { width: 74px; height: 74px; flex-basis: 74px; }
 		.profile-identity-main h1 { font-size: 23px; }

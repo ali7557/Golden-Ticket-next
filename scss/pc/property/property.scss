@@ -3075,3 +3075,16 @@ $surface: #f6f7fa;
 		object-position: 70% center;
 	}
 }
+
+/* Phase 1N: approved Mentor Directory frame geometry. */
+#pc-wrap #property-list-page { padding-top: 80px; }
+#property-list-page .scholarship-hero { width: 100vw; max-width: none; height: 510px; min-height: 510px; margin: 0 0 0 calc(50% - 50vw); overflow: hidden; border: 1px solid rgba(31, 24, 52, .09); border-radius: 14px; box-shadow: 0 14px 36px rgba(28, 20, 48, .08); }
+@media (max-width: 1600px) { #property-list-page .scholarship-hero { height: 500px; min-height: 500px; } }
+@media (max-width: 1440px) { #property-list-page .scholarship-hero { height: 490px; min-height: 490px; } }
+@media (max-width: 1439px) { #property-list-page .scholarship-hero { height: 475px; min-height: 475px; } }
+@media (max-width: 1279px) { #pc-wrap #property-list-page { padding-top: 90px; } }
+@media (max-width: 1100px) { #property-list-page .scholarship-hero { width: calc(100% - 32px); height: 420px; min-height: 420px; margin: 0 auto; border-radius: 12px; } }
+@media (max-width: 1023px) { #property-list-page .scholarship-hero { height: 350px; min-height: 350px; } }
+@media (max-width: 767px) { #property-list-page .scholarship-hero { height: 270px; min-height: 270px; } }
+@media (max-width: 640px) { #property-list-page .scholarship-hero { width: calc(100% - 16px); border-radius: 10px; } }
+@media (max-width: 559px) { #property-list-page .scholarship-hero { height: 230px; min-height: 230px; } }

@@ -14,8 +14,6 @@
 
 	.back-frame {
 		width: 100%;
-		height: 728px;
-		min-height: 728px;
 		display: grid;
 		grid-template-columns: 220px minmax(0, 1fr);
 		align-items: stretch;
@@ -26,8 +24,8 @@
 		position: sticky;
 		top: 104px;
 		width: 100%;
-		height: 100%;
-		min-height: 728px;
+		height: auto;
+		min-height: 0;
 		min-width: 0;
 		border: 1px solid #e7e0ef;
 		border-radius: 18px;
@@ -36,17 +34,17 @@
 		overflow: hidden;
 	}
 
-	.main-config { width: 100%; height: 728px; min-width: 0; min-height: 728px; }
+	.main-config { width: 100%; height: auto; min-width: 0; min-height: 0; }
 	.list-config { width: 100%; min-width: 0; margin: 0; padding: 0; }
 	.list-config > * { width: 100%; min-width: 0; max-width: none; margin-inline: 0; }
 	.mypage-category { width: 100%; min-width: 0; margin: 0; padding: 0; }
-	.mypage-panel { height: 728px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e8e2ed; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(54, 35, 83, .05); }
+	.mypage-panel { height: auto; overflow-x: clip; overflow-y: visible; display: flex; flex-direction: column; border: 1px solid #e8e2ed; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(54, 35, 83, .05); }
 	.mypage-category-header { margin: 0; text-align: left; }
 	.mypage-panel-header { flex: 0 0 auto; padding: 24px 28px 18px; }
 	.mypage-category-header h1 { margin: 0; color: #2b2235; font-size: 28px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; }
 	.mypage-category-header p { margin: 6px 0 0; color: #7b7184; font-size: 14px; line-height: 1.5; }
 	.mypage-category-content { width: 100%; min-width: 0; margin: 0; padding: 0; }
-	.mypage-panel-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 28px 28px; }
+	.mypage-panel-body { flex: 1 1 auto; min-height: 0; overflow-x: clip; overflow-y: visible; padding: 0 28px 28px; }
 	.mypage-category-content .main-title-box { display: none; }
 	.mypage-category-content > #my-favorites-page, .mypage-category-content > #my-articles-page, .mypage-category-content > #write-article-page, .mypage-category-content > #my-profile-page, .mypage-category-content > #add-property-page, .mypage-category-content > #my-property-page, .mypage-category-content > #member-follows-page { width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; display: flex; flex-direction: column; }
 	.mypage-category-content > #my-favorites-page, .mypage-category-content > #write-article-page, .mypage-category-content > #my-profile-page, .mypage-category-content > #add-property-page, .mypage-category-content > #my-property-page { gap: 18px; }
@@ -125,11 +123,6 @@
 @media (max-width: 1279px) {
 	#pc-wrap #my-page {
 		.mypage-shell { padding-top: 24px; }
-		.back-frame, .left-config, .main-config { min-height: 0; }
-		.back-frame, .left-config, .main-config, .mypage-panel { height: auto; }
-		.left-config { min-height: 0; }
-		.mypage-panel { overflow: visible; }
-		.mypage-panel-body { overflow: visible; }
 	}
 }
 
