@@ -4,91 +4,36 @@ import { IconButton } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { BACKEND_STATIC_BASE_URL, REACT_APP_API_URL } from '../../config';
 import { Property } from '../../types/property/property';
 
 export type ScholarshipCardViewModel = {
-	id: string;
-	title: string;
-	country?: string;
-	countryCode?: string;
-	degrees?: string[];
-	provider?: string;
-	funding?: string;
-	description?: string;
-	image: string;
-	imageFallback: string;
-	logo?: string;
-	views?: number;
-	liked: boolean;
-	original: Property;
+	id: string; title: string; country?: string; countryCode?: string; degrees?: string[]; provider?: string;
+	funding?: string; type?: string; fields?: string[]; deadline?: string; description?: string;
+	image: string; imageFallback: string; initials: string; logo?: string; views?: number; liked: boolean; original: Property;
 };
-
 interface ScholarshipCardProps {
 	scholarship: ScholarshipCardViewModel;
 	likePropertyHandler: (user: any, id: string) => Promise<void>;
 }
-
 const destinationImages: Record<string, string> = {
-	KR: '/img/location/seoul.jpg',
-	'SOUTH KOREA': '/img/location/seoul.jpg',
-	KOREA: '/img/location/seoul.jpg',
-	DE: '/img/location/germany.jpg',
-	GERMANY: '/img/location/germany.jpg',
-	GB: '/img/location/england.jpg',
-	UK: '/img/location/england.jpg',
-	'UNITED KINGDOM': '/img/location/england.jpg',
-	CN: '/img/location/china.jpg',
-	CHINA: '/img/location/china.jpg',
-	AU: '/img/location/australia.jpg',
-	AUSTRALIA: '/img/location/australia.jpg',
-	FR: '/img/location/france.jpg',
-	FRANCE: '/img/location/france.jpg',
-	IN: '/img/location/india.jpg',
-	INDIA: '/img/location/india.jpg',
-	JP: '/img/location/japan.jpg',
-	JAPAN: '/img/location/japan.jpg',
-	TR: '/img/location/turkey.jpg',
-	TURKEY: '/img/location/turkey.jpg',
-	'TÜRKIYE': '/img/location/turkey.jpg',
-	ES: '/img/location/spain.jpg',
-	SPAIN: '/img/location/spain.jpg',
-	US: '/img/location/usa.png',
-	'UNITED STATES': '/img/location/usa.png',
-	UZ: '/img/location/uzbekistan.jpg',
-	UZBEKISTAN: '/img/location/uzbekistan.jpg',
-	EG: '/img/location/egypt.jpg',
-	EGYPT: '/img/location/egypt.jpg',
-	PS: '/img/location/al aqsa.jpg',
-	PALESTINE: '/img/location/al aqsa.jpg',
+	KR: '/img/location/seoul.jpg', DE: '/img/location/germany.jpg', GB: '/img/location/england.jpg',
+	CN: '/img/location/china.jpg', AU: '/img/location/australia.jpg', FR: '/img/location/france.jpg',
+	IN: '/img/location/india.jpg', JP: '/img/location/japan.jpg', TR: '/img/location/turkey.jpg',
+	ES: '/img/location/spain.jpg', US: '/img/location/usa.png', UZ: '/img/location/uzbekistan.jpg',
+	EG: '/img/location/egypt.jpg', PS: '/img/location/al aqsa.jpg',
 };
-
-const destinationImage = (country?: string) =>
-	destinationImages[country?.trim().toUpperCase() || ''] || '/img/hero/scholarship.jpg';
-
 const scholarshipLogo = (title?: string, provider?: string) => {
 	const identity = `${title || ''} ${provider || ''}`.toLowerCase();
-	if (/el-yurt umidi|el yurt umidi|el-yurt umidi foundation|\bel-yurt\b/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/75ee047a-35fc-4fad-9804-8a9208888099.jpg`;
-	}
-	if (/maec-aecid|\baecid\b|spanish agency for international development cooperation/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/3512432f-6448-4b54-b269-945dbd73aa77.png`;
-	}
-	if (/\biccr\b|indian council for cultural relations/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/c3c3336b-fe04-4bf4-b733-e2e590708803.png`;
-	}
-	if (/france excellence eiffel|eiffel scholarship|campus france/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/b9bf0df7-6e6c-4e85-850a-d36f7e97fb2d.jpg`;
-	}
-	if (/commonwealth (?:master'?s )?scholarships?|commonwealth scholarship commission/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/a3423e6a-b68d-4780-85f1-41443e3d30b6.jpg`;
-	}
-	if (/president.?s scholarship.*palestine|palestinian students scholarship fund|\bpssf\b/.test(identity)) {
-		return `${BACKEND_STATIC_BASE_URL}/uploads/property/972710dd-e23b-4e15-afe9-33d67730fff8.jpg`;
-	}
+	if (/el-yurt umidi|el yurt umidi|el-yurt umidi foundation|\bel-yurt\b/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/75ee047a-35fc-4fad-9804-8a9208888099.jpg`;
+	if (/maec-aecid|\baecid\b|spanish agency for international development cooperation/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/3512432f-6448-4b54-b269-945dbd73aa77.png`;
+	if (/\biccr\b|indian council for cultural relations/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/c3c3336b-fe04-4bf4-b733-e2e590708803.png`;
+	if (/france excellence eiffel|eiffel scholarship|campus france/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/b9bf0df7-6e6c-4e85-850a-d36f7e97fb2d.jpg`;
+	if (/commonwealth (?:master'?s )?scholarships?|commonwealth scholarship commission/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/a3423e6a-b68d-4780-85f1-41443e3d30b6.jpg`;
+	if (/president.?s scholarship.*palestine|palestinian students scholarship fund|\bpssf\b/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/972710dd-e23b-4e15-afe9-33d67730fff8.jpg`;
 	if (/global korea scholarship|\bgks(?:-|\b)|\bniied\b|national institute for international education/.test(identity)) return '/img/schoolarship/gks.jpg';
 	if (/\bdaad\b|german academic exchange service|\bepos\b|helmut-schmidt/.test(identity)) return '/img/schoolarship/daad.jpg';
 	if (/chevening/.test(identity)) return '/img/schoolarship/chevening.jpg';
@@ -101,97 +46,57 @@ const scholarshipLogo = (title?: string, provider?: string) => {
 	if (/türkiye scholarships|turkiye scholarships|turkey scholarships|türkiye bursları|turkiye burslari|\bytb\b/.test(identity)) return '/img/schoolarship/turkiye.jpg';
 	return undefined;
 };
-
-const formatValue = (value?: string) =>
-	value?.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
-
+const formatValue = (value?: string) => value?.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const countryName = (country?: string) => {
 	if (!country) return undefined;
 	if (!/^[A-Za-z]{2}$/.test(country)) return formatValue(country);
-	try {
-		return new Intl.DisplayNames(['en'], { type: 'region' }).of(country.toUpperCase()) || country.toUpperCase();
-	} catch {
-		return country.toUpperCase();
-	}
+	try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(country.toUpperCase()) || country; }
+	catch { return country.toUpperCase(); }
 };
-
-const descriptionExcerpt = (description?: string) => {
-	if (!description) return undefined;
-	return description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim() || undefined;
+const cleanDescription = (value?: string) => value?.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+const providerInitials = (provider?: string) => {
+	const parts = (provider || 'Scholarship').trim().split(/\s+/).filter(Boolean);
+	return parts.slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+};
+const formatDeadline = (value?: Date) => {
+	if (!value) return undefined;
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? undefined : new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 };
 
 export const toScholarshipCardViewModel = (property: Property): ScholarshipCardViewModel => {
-	const localDestinationImage = destinationImage(property.hostCountry);
-	const scholarshipImage = property.scholarshipImages?.[0];
-
+	const code = /^[A-Za-z]{2}$/.test(property.hostCountry || '') ? property.hostCountry!.toUpperCase() : undefined;
+	const fallback = destinationImages[code || ''] || '/img/hero/scholarship.jpg';
+	const provider = property.providerName || property.propertyAddress;
 	return {
-		id: property._id,
-		title: property.scholarshipTitle || property.propertyTitle,
-		country: countryName(property.hostCountry),
-		countryCode: /^[A-Za-z]{2}$/.test(property.hostCountry || '') ? property.hostCountry?.toLowerCase() : undefined,
-		degrees: property.degreeLevels?.map((degree) => formatValue(degree) || degree),
-		provider: property.providerName || property.propertyAddress,
-		funding: formatValue(property.fundingCoverage),
-		description: descriptionExcerpt(property.description),
-		image: scholarshipImage ? `${REACT_APP_API_URL}/${scholarshipImage}` : localDestinationImage,
-		imageFallback: localDestinationImage,
-		logo: scholarshipLogo(property.scholarshipTitle || property.propertyTitle, property.providerName || property.propertyAddress),
-		views: property.propertyViews,
-		liked: Boolean(property.meLiked?.[0]?.myFavorite),
-		original: property,
+		id: property._id, title: property.scholarshipTitle || property.propertyTitle, provider,
+		country: countryName(property.hostCountry), countryCode: code?.toLowerCase(),
+		degrees: property.degreeLevels?.map((value) => formatValue(value) || value),
+		funding: formatValue(property.fundingCoverage), type: formatValue(property.scholarshipType),
+		fields: property.fieldOfStudy, deadline: formatDeadline(property.applicationDeadline),
+		description: cleanDescription(property.description),
+		image: property.scholarshipImages?.[0] ? `${REACT_APP_API_URL}/${property.scholarshipImages[0]}` : fallback,
+		imageFallback: fallback, initials: providerInitials(provider),
+		logo: scholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider), views: property.propertyViews,
+		liked: Boolean(property.meLiked?.[0]?.myFavorite), original: property,
 	};
 };
 
 const ScholarshipCard = ({ scholarship, likePropertyHandler }: ScholarshipCardProps) => {
 	const user = useReactiveVar(userVar);
-
-	return (
-		<article className="scholarship-card">
-			<Link className="scholarship-card-image" href={{ pathname: '/property/detail', query: { id: scholarship.id } }} aria-label={`View ${scholarship.title}`}>
-				<img
-					src={scholarship.image}
-					alt=""
-					loading="lazy"
-					onError={(event) => {
-						if (event.currentTarget.src.endsWith(scholarship.imageFallback)) return;
-						event.currentTarget.src = scholarship.imageFallback;
-					}}
-				/>
-				{scholarship.logo ? (
-					<span className="scholarship-logo-tile"><img src={scholarship.logo} alt={`${scholarship.title} logo`} /></span>
-				) : scholarship.provider ? <span className="scholarship-provider-overlay">{scholarship.provider}</span> : null}
-				{typeof scholarship.views === 'number' && <span className="view-count"><VisibilityOutlinedIcon aria-hidden="true" />{scholarship.views}</span>}
-			</Link>
-			<div className="scholarship-card-body">
-				{scholarship.funding && <span className="funding-badge">{scholarship.funding}</span>}
-				<Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>
-					{scholarship.title}
-				</Link>
-				{(scholarship.country || scholarship.degrees?.length) && (
-					<p className="scholarship-metadata">
-						{scholarship.country && <span>{scholarship.countryCode && <span className={`fi fi-${scholarship.countryCode}`} aria-hidden="true" />}{scholarship.country}</span>}
-						{scholarship.country && scholarship.degrees?.length ? <i aria-hidden="true" /> : null}
-						{scholarship.degrees?.length ? <span>{scholarship.degrees.join(', ')}</span> : null}
-					</p>
-				)}
-				{scholarship.description && <p className="scholarship-description">{scholarship.description}</p>}
-
-				<div className="scholarship-card-actions">
-					<Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>
-						View details
-						<ArrowOutwardRoundedIcon aria-hidden="true" />
-					</Link>
-					<IconButton
-						className="save-scholarship"
-						onClick={() => likePropertyHandler(user, scholarship.id)}
-						aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}
-					>
-						{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}
-					</IconButton>
-				</div>
-			</div>
-		</article>
-	);
+	return <article className="scholarship-card">
+		<Link className="scholarship-card-image" href={{ pathname: '/property/detail', query: { id: scholarship.id } }} aria-label={`View ${scholarship.title}`}>
+			<img src={scholarship.image} alt="" loading="lazy" onError={(event) => { if (!event.currentTarget.src.endsWith(scholarship.imageFallback)) event.currentTarget.src = scholarship.imageFallback; }} />
+		</Link>
+		<div className="scholarship-card-body">
+			<div className="scholarship-identity-row"><span className="scholarship-logo-tile" aria-hidden="true"><span className="scholarship-logo-fallback">{scholarship.initials}</span>{scholarship.logo && <img src={scholarship.logo} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />}</span><div><strong>{scholarship.provider || 'Scholarship provider'}</strong>{scholarship.country && <span>{scholarship.countryCode && <i className={`fi fi-${scholarship.countryCode}`} />}{scholarship.country}</span>}</div></div>
+			<div className="scholarship-badges">{scholarship.funding && <span>{scholarship.funding}</span>}{scholarship.type && <span>{scholarship.type}</span>}</div>
+			<Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>{scholarship.title}</Link>
+			{scholarship.degrees?.length ? <p className="scholarship-metadata">{scholarship.degrees.join(', ')}{scholarship.fields?.length ? ` · ${scholarship.fields.slice(0, 2).join(', ')}` : ''}</p> : null}
+			{scholarship.description && <p className="scholarship-description">{scholarship.description}</p>}
+			{scholarship.deadline && <p className="scholarship-deadline"><CalendarMonthOutlinedIcon /> Deadline {scholarship.deadline}</p>}
+			<div className="scholarship-card-actions"><Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>View details<ArrowOutwardRoundedIcon /></Link><IconButton className="save-scholarship" onClick={() => likePropertyHandler(user, scholarship.id)} aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}>{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}</IconButton></div>
+		</div>
+	</article>;
 };
-
 export default ScholarshipCard;

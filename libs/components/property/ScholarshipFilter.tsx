@@ -1,127 +1,65 @@
-import React, { useState } from 'react';
-import { Tooltip } from '@mui/material';
-import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
-import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
-import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
-import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
-import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
-import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
-import ApartmentOutlinedIcon from '@mui/icons-material/ApartmentOutlined';
-import CardGiftcardOutlinedIcon from '@mui/icons-material/CardGiftcardOutlined';
-import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
+import React, { FormEvent, useEffect, useState } from 'react';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import { DegreeLevel, FundingCoverage, ScholarshipType } from '../../enums/property.enum';
 import { PropertiesInquiry } from '../../types/property/property.input';
 
 interface ScholarshipFilterProps {
-	initialInput: PropertiesInquiry;
+	currentInput: PropertiesInquiry;
 	onFilterChange: (nextFilter: PropertiesInquiry) => Promise<void>;
 	destinations: ScholarshipDestination[];
-	onExploreCountry: (country: string) => void;
 }
-
 export interface ScholarshipDestination {
-	country: string;
-	flagImage: string;
-	image: string;
-	imagePosition?: string;
+	country: string; code: string; image: string; imagePosition?: string;
 }
 
-const unavailableFilterMessage = 'This filter will be available after scholarship metadata is added.';
+const ScholarshipFilter = ({ currentInput, onFilterChange, destinations }: ScholarshipFilterProps) => {
+	const [keywords, setKeywords] = useState(currentInput.search?.text || '');
+	const [destination, setDestination] = useState(currentInput.search?.hostCountries?.[0] || '');
+	const [degree, setDegree] = useState(currentInput.search?.degreeLevels?.[0] || '');
+	const [field, setField] = useState(currentInput.search?.fieldsOfStudy?.[0] || '');
+	const [funding, setFunding] = useState(currentInput.search?.fundingCoverages?.[0] || '');
 
-const futureFilters = [
-	{ label: 'Funding Coverage', icon: AccountBalanceWalletOutlinedIcon },
-	{ label: 'Field of Study', icon: SchoolOutlinedIcon },
-	{ label: 'Language Requirement', icon: TranslateRoundedIcon },
-	{ label: 'Eligible Nationality', icon: BadgeOutlinedIcon },
-	{ label: 'Application Deadline', icon: EventOutlinedIcon },
-	{ label: 'Scholarship Provider', icon: ApartmentOutlinedIcon },
-	{ label: 'Benefits', icon: CardGiftcardOutlinedIcon },
-];
+	useEffect(() => {
+		setKeywords(currentInput.search?.text || ''); setDestination(currentInput.search?.hostCountries?.[0] || '');
+		setDegree(currentInput.search?.degreeLevels?.[0] || ''); setField(currentInput.search?.fieldsOfStudy?.[0] || '');
+		setFunding(currentInput.search?.fundingCoverages?.[0] || '');
+	}, [currentInput]);
 
-const ScholarshipFilter = ({
-	initialInput,
-	onFilterChange,
-	destinations,
-	onExploreCountry,
-}: ScholarshipFilterProps) => {
-	const [showAllDestinations, setShowAllDestinations] = useState(false);
-	const visibleDestinations = showAllDestinations ? destinations : destinations.slice(0, 6);
-
+	const submitFilters = async (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const search = { ...currentInput.search }, text = keywords.trim(), fieldValue = field.trim();
+		if (text) search.text = text; else delete search.text;
+		if (destination) search.hostCountries = [destination]; else delete search.hostCountries;
+		if (degree) search.degreeLevels = [degree as DegreeLevel]; else delete search.degreeLevels;
+		if (fieldValue) search.fieldsOfStudy = [fieldValue]; else delete search.fieldsOfStudy;
+		if (funding) search.fundingCoverages = [funding as FundingCoverage]; else delete search.fundingCoverages;
+		await onFilterChange({ ...currentInput, page: 1, search });
+	};
+	const applyQuickFilter = async (kind: 'funding' | 'degree' | 'type', value: string) => {
+		const search = { ...currentInput.search };
+		if (kind === 'funding') search.fundingCoverages = [value as FundingCoverage];
+		if (kind === 'degree') search.degreeLevels = [value as DegreeLevel];
+		if (kind === 'type') search.scholarshipTypes = [value as ScholarshipType];
+		await onFilterChange({ ...currentInput, page: 1, search });
+	};
 	const resetFilters = async () => {
-		await onFilterChange({ ...initialInput, search: { ...initialInput.search } });
+		setKeywords(''); setDestination(''); setDegree(''); setField(''); setFunding('');
+		await onFilterChange({ ...currentInput, page: 1, search: {} });
 	};
 
-	return (
-		<aside id="scholarship-filter-panel" className="scholarship-filter" aria-label="Scholarship filters" tabIndex={-1}>
-			<div className="filter-heading">
-				<h2>Filter Scholarships</h2>
-				<button type="button" className="reset-filter" onClick={resetFilters}>
-					Reset all
-				</button>
-			</div>
-
-			<section className="filter-section" aria-labelledby="destination-filter-title">
-				<div className="filter-section-title">
-					<PublicRoundedIcon aria-hidden="true" />
-					<span>
-						<h3 id="destination-filter-title">Study Destination</h3>
-					</span>
-				</div>
-				<div className="international-destinations" aria-label="Explore scholarship destinations">
-					<div className="international-country-list" id="scholarship-destination-list">
-						{visibleDestinations.map(({ country, flagImage }) => (
-							<Tooltip
-								title="Scholarship data for this destination will be available soon."
-								placement="right"
-								arrow
-								key={country}
-							>
-								<button
-									type="button"
-									className="international-country-row"
-									onClick={() => onExploreCountry(country)}
-									aria-label={`Explore ${country}`}
-								>
-									<span className="country-identity">
-										<span className="country-flag-badge" aria-hidden="true">
-											<img src={flagImage} alt="" />
-										</span>
-										<strong>{country}</strong>
-									</span>
-								</button>
-							</Tooltip>
-						))}
-					</div>
-					{destinations.length > 6 && (
-						<button
-							type="button"
-							className="destination-list-toggle"
-							onClick={() => setShowAllDestinations((isExpanded) => !isExpanded)}
-							aria-expanded={showAllDestinations}
-							aria-controls="scholarship-destination-list"
-						>
-							{showAllDestinations ? 'Show less' : 'Show more'}
-						</button>
-					)}
-				</div>
-			</section>
-
-			<div className="future-filter-group" aria-label="Future scholarship filters">
-				{futureFilters.map(({ label, icon: Icon }) => (
-					<Tooltip title={unavailableFilterMessage} placement="right" arrow key={label}>
-						<span className="future-filter-tooltip" tabIndex={0}>
-							<button className="future-filter" type="button" disabled>
-								<span>
-									<Icon aria-hidden="true" />
-									{label}
-								</span>
-								<KeyboardArrowDownRoundedIcon aria-hidden="true" />
-							</button>
-						</span>
-					</Tooltip>
-				))}
-			</div>
-		</aside>
-	);
+	return <section className="scholarship-filter" aria-labelledby="scholarship-search-title">
+		<div className="discovery-heading"><div><span>Find your opportunity</span><h2 id="scholarship-search-title">Search scholarships</h2></div><button type="button" className="reset-filter" onClick={resetFilters}>Reset all</button></div>
+		<form className="discovery-form" onSubmit={submitFilters}>
+			<label><span>Keywords</span><input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="Search scholarships..." /></label>
+			<label><span>Destination</span><select value={destination} onChange={(e) => setDestination(e.target.value)}><option value="">Any country</option>{destinations.map((item) => <option value={item.code} key={item.code}>{item.country}</option>)}</select></label>
+			<label><span>Degree level</span><select value={degree} onChange={(e) => setDegree(e.target.value)}><option value="">All levels</option>{Object.values(DegreeLevel).map((value) => <option value={value} key={value}>{value.replace('_', ' ')}</option>)}</select></label>
+			<label><span>Field of study</span><input value={field} onChange={(e) => setField(e.target.value)} placeholder="All fields" /></label>
+			<label><span>Funding type</span><select value={funding} onChange={(e) => setFunding(e.target.value)}><option value="">All funding</option>{Object.values(FundingCoverage).map((value) => <option value={value} key={value}>{value.replace(/_/g, ' ')}</option>)}</select></label>
+			<button className="discovery-submit" type="submit"><SearchRoundedIcon />Search</button>
+		</form>
+		<div className="quick-filters" aria-label="Popular scholarship filters"><span>Popular:</span>
+			<button type="button" className={currentInput.search.fundingCoverages?.includes(FundingCoverage.FULLY_FUNDED) ? 'is-active' : ''} aria-pressed={currentInput.search.fundingCoverages?.includes(FundingCoverage.FULLY_FUNDED)} onClick={() => applyQuickFilter('funding', FundingCoverage.FULLY_FUNDED)}>Fully Funded</button><button type="button" className={currentInput.search.degreeLevels?.includes(DegreeLevel.MASTERS) ? 'is-active' : ''} aria-pressed={currentInput.search.degreeLevels?.includes(DegreeLevel.MASTERS)} onClick={() => applyQuickFilter('degree', DegreeLevel.MASTERS)}>Masters</button><button type="button" className={currentInput.search.degreeLevels?.includes(DegreeLevel.PHD) ? 'is-active' : ''} aria-pressed={currentInput.search.degreeLevels?.includes(DegreeLevel.PHD)} onClick={() => applyQuickFilter('degree', DegreeLevel.PHD)}>PhD</button><button type="button" className={currentInput.search.degreeLevels?.includes(DegreeLevel.UNDERGRADUATE) ? 'is-active' : ''} aria-pressed={currentInput.search.degreeLevels?.includes(DegreeLevel.UNDERGRADUATE)} onClick={() => applyQuickFilter('degree', DegreeLevel.UNDERGRADUATE)}>Undergraduate</button><button type="button" className={currentInput.search.scholarshipTypes?.includes(ScholarshipType.RESEARCH) ? 'is-active' : ''} aria-pressed={currentInput.search.scholarshipTypes?.includes(ScholarshipType.RESEARCH)} onClick={() => applyQuickFilter('type', ScholarshipType.RESEARCH)}>Research</button>
+		</div>
+	</section>;
 };
-
 export default ScholarshipFilter;

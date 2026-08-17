@@ -41,10 +41,10 @@ const discoveryTopics = [
 ];
 
 const mentorValues = [
-	{ title: 'Real experience', copy: 'From real people', icon: AutoStoriesOutlinedIcon },
-	{ title: 'Diverse expertise', copy: 'Across many fields', icon: Diversity3OutlinedIcon },
-	{ title: 'Personalised guidance', copy: 'Tailored to you', icon: HandshakeOutlinedIcon },
-	{ title: 'Safe & respectful', copy: 'A trusted community', icon: LockOutlinedIcon },
+	{ title: 'Real experience', copy: 'From people who have been there', icon: AutoStoriesOutlinedIcon },
+	{ title: 'Diverse expertise', copy: 'Across many fields and backgrounds', icon: Diversity3OutlinedIcon },
+	{ title: 'Personalised guidance', copy: 'Tailored to your goals and situation', icon: HandshakeOutlinedIcon },
+	{ title: 'Safe & respectful', copy: 'A trusted community that respects everyone', icon: LockOutlinedIcon },
 ];
 
 interface MentorListingInquiry {
@@ -170,9 +170,9 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 				<section className="mentor-discovery-board" id="mentor-discovery" aria-labelledby="mentor-discovery-title">
 					<div className="mentor-discovery-heading">
 						<div className="mentor-discovery-copy">
-							<span>Discover your fit</span>
-							<h2 id="mentor-discovery-title">Find the right mentor</h2>
-							<p>Connect with mentors who’ve been there and achieved what you aim for.</p>
+							<span>Discover by your goals</span>
+							<h2 id="mentor-discovery-title">What do you need guidance on?</h2>
+							<p>Choose a goal to see mentors who can help.</p>
 						</div>
 						<aside className="mentor-search-note" aria-label="Mentor search availability">
 							<span className="mentor-search-note-icon" aria-hidden="true"><AutoAwesomeOutlinedIcon /></span>
@@ -184,7 +184,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 						</aside>
 					</div>
 					<div className="mentor-discovery-topics" aria-label="Mentor guidance topics">
-						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" />{label}</span>)}
+						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" /><strong>{label}</strong><small>Get guidance <ArrowForwardRoundedIcon aria-hidden="true" /></small></span>)}
 					</div>
 				</section>
 
@@ -228,6 +228,13 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 							{mentors.map((mentor, index) => (
 								<AgentCard mentor={mentor} index={index} key={mentor._id} />
 							))}
+							<article className="mentor-journey-card">
+								<div>
+									<span>Your next step</span><h3>Your journey<br />is easier together.</h3>
+									<p>We’ll connect you with mentors who have walked the path and can help you reach your goals.</p>
+									<button type="button" onClick={() => setMatchingNoticeOpen(true)}>Request a Mentor <ArrowForwardRoundedIcon aria-hidden="true" /></button>
+								</div>
+							</article>
 						</div>
 					)}
 
@@ -249,21 +256,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 					)}
 				</section>
 
-				<section className="mentor-matching-cta" aria-labelledby="mentor-matching-title">
-					<div>
-						<span className="mentor-cta-icon" aria-hidden="true">
-							<HandshakeOutlinedIcon />
-						</span>
-						<div>
-							<h2 id="mentor-matching-title">Can’t find the right mentor?</h2>
-							<p>Tell us what guidance you need and we’ll help you find the right match.</p>
-						</div>
-					</div>
-					<button type="button" onClick={() => setMatchingNoticeOpen(true)}>
-						Request a Mentor
-						<ArrowForwardRoundedIcon aria-hidden="true" />
-					</button>
-				</section>
+
 
 				<section className="mentor-value-strip" aria-label="Golden Ticket mentoring values">
 					{mentorValues.map(({ title, copy, icon: Icon }) => (
