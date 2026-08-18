@@ -2,7 +2,6 @@ import React from 'react';
 import Image from 'next/image';
 import { Box, Stack } from '@mui/material';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
 import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
@@ -46,7 +45,7 @@ const events: EventItem[] = [
 		location: 'Busan, South Korea',
 		description:
 			'Meet university representatives and explore scholarships, admissions, and student-life opportunities in Korea.',
-		image: '/img/events/university-fair-editorial.webp',
+		image: '/img/hero/photo6.jpg',
 		imageAlt: 'Two university students reviewing study materials together',
 		cta: 'View Event',
 	},
@@ -58,7 +57,7 @@ const events: EventItem[] = [
 		time: '20:00 KST',
 		location: 'Online',
 		description: 'Join a live conversation with international students and ask questions about studying abroad.',
-		image: '/img/events/student-qa-editorial.webp',
+		image: '/img/hero/photo5.avif',
 		imageAlt: 'University students raising their hands during a question and answer session',
 		cta: 'Join Q&A',
 	},
@@ -70,7 +69,7 @@ const events: EventItem[] = [
 		time: '18:30 KST',
 		location: 'Online',
 		description: 'Discover scholarships, tuition support, and application routes for leading European destinations.',
-		image: '/img/events/scholarship-webinar-editorial.webp',
+		image: '/img/hero/photo4.jpg',
 		imageAlt: 'A student taking notes while attending an online webinar',
 		cta: 'Learn More',
 	},
@@ -93,17 +92,12 @@ const gridVariants = {
 const cardVariants = {
 	hidden: { opacity: 0, y: 20 },
 	visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } },
-	hover: { y: -5, transition: { duration: 0.22, ease: 'easeOut' } },
+	hover: { y: -4, transition: { duration: 0.22, ease: 'easeOut' } },
 };
 
 const imageVariants = {
 	visible: { scale: 1 },
-	hover: { scale: 1.035, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const arrowVariants = {
-	visible: { x: 0 },
-	hover: { x: 4, transition: { duration: 0.2, ease: 'easeOut' } },
+	hover: { scale: 1.025, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } },
 };
 
 const compactTransition = { duration: 0.36, ease: [0.22, 1, 0.36, 1] };
@@ -111,12 +105,12 @@ const compactTransition = { duration: 0.36, ease: [0.22, 1, 0.36, 1] };
 const compactCardVariants = {
 	hidden: { opacity: 0, y: 20 },
 	visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } },
-	hover: { y: -10, transition: compactTransition },
+	hover: { y: 0, transition: compactTransition },
 };
 
 const compactImageVariants = {
 	visible: { scale: 1 },
-	hover: { scale: 1.05, transition: compactTransition },
+	hover: { scale: 1.025, transition: compactTransition },
 };
 
 const compactOverlayVariants = {
@@ -126,12 +120,7 @@ const compactOverlayVariants = {
 
 const compactBadgeVariants = {
 	visible: { scale: 1 },
-	hover: { scale: 1.035, transition: compactTransition },
-};
-
-const compactArrowVariants = {
-	visible: { x: 0 },
-	hover: { x: 5, transition: compactTransition },
+	hover: { scale: 1, transition: compactTransition },
 };
 
 const EventMeta = ({ event }: { event: EventItem }) => {
@@ -154,22 +143,6 @@ const EventMeta = ({ event }: { event: EventItem }) => {
 		</div>
 	);
 };
-
-const EventAction = ({ event, featured = false }: { event: EventItem; featured?: boolean }) => (
-	<button
-		type="button"
-		className={featured ? 'event-action event-action-primary' : 'event-action event-action-secondary'}
-		onClick={() => {
-			// TODO: Connect to event registration or detail navigation when a valid route is available.
-		}}
-		aria-label={`${event.cta}: ${event.title}`}
-	>
-		{event.cta}
-		<motion.span variants={featured ? arrowVariants : compactArrowVariants} aria-hidden="true">
-			<ArrowForwardRoundedIcon />
-		</motion.span>
-	</button>
-);
 
 const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => (
 	<motion.article
@@ -200,7 +173,6 @@ const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; sh
 			</div>
 			<div className="event-footer">
 				<EventMeta event={event} />
-				<EventAction event={event} featured />
 			</div>
 		</div>
 	</motion.article>
@@ -221,6 +193,23 @@ const CompactEventCard = ({ event, shouldReduceMotion }: { event: EventItem; sho
 			variants={compactCardVariants}
 			whileHover={shouldReduceMotion ? undefined : 'hover'}
 		>
+			<motion.div
+				className="event-date-badge"
+				variants={compactBadgeVariants}
+				aria-label={`${day} ${month}`}
+			>
+				<strong>{day}</strong>
+				<span>{month.slice(0, 3)}</span>
+			</motion.div>
+			<div className="event-content">
+				<div className="event-copy">
+					<span className="event-type">{event.type}</span>
+					<h3>{event.title}</h3>
+				</div>
+				<div className="event-footer">
+					<EventMeta event={event} />
+				</div>
+			</div>
 			<div className="event-image-wrap">
 				<motion.div className="event-compact-image" variants={compactImageVariants}>
 					<Image
@@ -232,24 +221,6 @@ const CompactEventCard = ({ event, shouldReduceMotion }: { event: EventItem; sho
 					/>
 				</motion.div>
 				<motion.div className="event-compact-overlay" variants={compactOverlayVariants} aria-hidden="true" />
-				<motion.div
-					className="event-date-badge"
-					variants={compactBadgeVariants}
-					aria-label={`${day} ${month}`}
-				>
-					<strong>{day}</strong>
-					<span>{month.slice(0, 3)}</span>
-				</motion.div>
-			</div>
-			<div className="event-content">
-				<div className="event-copy">
-					<span className="event-type">{event.type}</span>
-					<h3>{event.title}</h3>
-				</div>
-				<div className="event-footer">
-					<EventMeta event={event} />
-					<EventAction event={event} />
-				</div>
 			</div>
 		</motion.article>
 	);
@@ -272,16 +243,14 @@ const Events = () => {
 				>
 					<Box component="div" className="events-heading">
 						<span className="section-eyebrow">Upcoming events</span>
-						<h2 id="upcoming-events-title">Learn, Connect, and Move Closer to Your Goal</h2>
-						<p>
-							Join scholarship workshops, university fairs, and live sessions designed to help you study abroad with
-							confidence.
-						</p>
+						<h2 id="upcoming-events-title">What’s happening next</h2>
+						<p>Workshops, university fairs and student sessions to help you take the next step.</p>
 					</Box>
 
 					<motion.div className="events-layout" variants={gridVariants}>
 						<FeaturedEventCard event={featuredEvent} shouldReduceMotion={shouldReduceMotion} />
 						<div className="compact-events">
+							<h3 className="schedule-title">Up next</h3>
 							{compactEvents.map((event) => (
 								<CompactEventCard event={event} shouldReduceMotion={shouldReduceMotion} key={event.id} />
 							))}

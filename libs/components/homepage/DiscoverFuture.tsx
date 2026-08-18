@@ -6,7 +6,6 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import TravelExploreRoundedIcon from '@mui/icons-material/TravelExploreRounded';
 import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
-import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { MotionConfig, motion, useReducedMotion, useSpring } from 'motion/react';
 
@@ -15,28 +14,26 @@ const features = [
 		title: 'Verified Scholarships',
 		description: 'Explore thousands of trusted scholarships worldwide.',
 		Icon: VerifiedRoundedIcon,
+		href: '/property',
 	},
 	{
 		title: 'Global Universities',
 		description: 'Compare top universities across multiple countries.',
 		Icon: PublicRoundedIcon,
+		href: '/#leading-universities',
 	},
 	{
 		title: 'Country Explorer',
 		description: 'Discover funding opportunities by destination.',
 		Icon: TravelExploreRoundedIcon,
+		href: '/property#scholarship-discovery',
 	},
 	{
 		title: 'Expert Mentors',
 		description: 'Receive guidance from students and professionals.',
 		Icon: SupportAgentRoundedIcon,
+		href: '/agent',
 	},
-];
-
-const statistics = [
-	{ Icon: PublicRoundedIcon, value: '180+', label: 'Countries', className: 'stat-countries' },
-	{ Icon: VerifiedRoundedIcon, value: '12,000+', label: 'Scholarships', className: 'stat-scholarships' },
-	{ Icon: SchoolRoundedIcon, value: '3,500+', label: 'Universities', className: 'stat-universities' },
 ];
 
 const sectionVariants = {
@@ -89,16 +86,6 @@ const ctaArrowVariants = {
 const studentVariants = {
 	hidden: { opacity: 0, y: 18 },
 	visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-};
-
-const statisticsVariants = {
-	hidden: {},
-	visible: { transition: { staggerChildren: 0.08, delayChildren: 0.18 } },
-};
-
-const statisticVariants = {
-	hidden: { opacity: 0, y: 12 },
-	visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 };
 
 const DiscoverFuture = () => {
@@ -189,9 +176,9 @@ const DiscoverFuture = () => {
 						</p>
 
 						<motion.div className="discover-features" variants={sectionVariants}>
-							{features.map(({ title, description, Icon }) => (
+							{features.map(({ title, description, Icon, href }) => (
 								<motion.div className="discover-feature" variants={featureVariants} key={title}>
-									<div className="discover-feature-surface">
+									<Link href={href} className="discover-feature-surface">
 										<span className="discover-feature-icon" aria-hidden="true">
 											<Icon />
 										</span>
@@ -202,7 +189,7 @@ const DiscoverFuture = () => {
 										<span className="discover-feature-arrow" aria-hidden="true">
 											<ArrowForwardRoundedIcon />
 										</span>
-									</div>
+									</Link>
 								</motion.div>
 							))}
 						</motion.div>
@@ -248,32 +235,6 @@ const DiscoverFuture = () => {
 								</motion.div>
 							</motion.div>
 
-							<motion.div
-								className="statistics-layer"
-								variants={statisticsVariants}
-							>
-								{statistics.map(({ Icon, ...stat }) => (
-									<motion.div
-										className={`floating-stat ${stat.className}`}
-										key={stat.label}
-										variants={statisticVariants}
-									>
-										<div className="floating-stat-spread">
-											<div className="floating-stat-float">
-												<div className="floating-stat-surface">
-													<span className="floating-stat-icon" aria-hidden="true">
-														<Icon />
-													</span>
-													<span className="floating-stat-copy">
-														<strong>{stat.value}</strong>
-														<small>{stat.label}</small>
-													</span>
-												</div>
-											</div>
-										</div>
-									</motion.div>
-								))}
-							</motion.div>
 						</div>
 					</Box>
 				</motion.div>

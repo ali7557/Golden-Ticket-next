@@ -83,6 +83,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	useEffect(() => {
 		const row = destinationRowRef.current;
 		if (!row) return;
+		row.scrollTo({ left: 0, behavior: 'auto' });
 		const syncNavigation = () => {
 			setCanScrollDestinationsLeft(row.scrollLeft > 2);
 			setCanScrollDestinationsRight(row.scrollLeft < row.scrollWidth - row.clientWidth - 2);
@@ -170,7 +171,13 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	const scrollDestinationRail = (direction: -1 | 1) => {
 		const row = destinationRowRef.current;
 		if (!row) return;
-		row.scrollBy({ left: direction * Math.max(420, row.clientWidth * 0.72), behavior: 'smooth' });
+		const card = row.querySelector<HTMLElement>('.destination-card');
+		const styles = window.getComputedStyle(row);
+		const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
+		const cardStep = (card?.getBoundingClientRect().width || row.clientWidth) + gap;
+		const cardsPerStep = window.matchMedia('(max-width: 600px)').matches ? 1 : window.matchMedia('(max-width: 1024px)').matches ? 1.5 : 2;
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		row.scrollBy({ left: direction * cardStep * cardsPerStep, behavior: reducedMotion ? 'auto' : 'smooth' });
 	};
 	const scrollUniversityRail = (direction: -1 | 1) => {
 		const row = universityRowRef.current;
@@ -186,8 +193,8 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		</section>
 		<section className="scholarship-page-shell" id="scholarship-discovery">
 			<section className="top-destinations" aria-labelledby="top-destinations-title">
-				<div className="section-heading"><div><span>Global opportunities</span><h2 id="top-destinations-title">Explore opportunities by country</h2></div><button type="button" onClick={() => scrollDestinationRail(1)}>View all countries <ArrowForwardRoundedIcon /></button></div>
-				<div className="destination-row-wrap"><button className="destination-row-nav destination-row-prev" type="button" aria-label="Previous countries" disabled={!canScrollDestinationsLeft} onClick={() => scrollDestinationRail(-1)}><KeyboardArrowLeftRoundedIcon /></button><div className="destination-row" ref={destinationRowRef}>{destinations.map((item) => <button type="button" className={`destination-card ${searchFilter.search.hostCountries?.[0] === item.code ? 'is-selected' : ''}`} key={item.code} onClick={() => handleExploreCountry(item.code)} aria-pressed={searchFilter.search.hostCountries?.[0] === item.code}><img src={item.image} alt="" loading="lazy" style={{ '--destination-image-position': item.imagePosition } as React.CSSProperties} /><span className="destination-overlay"><span className="country-flag-badge" aria-hidden="true"><i className={`fi fi-${item.code.toLowerCase()}`} /></span><strong>{item.country}</strong></span></button>)}</div><button className="destination-row-nav destination-row-next" type="button" aria-label="Next countries" disabled={!canScrollDestinationsRight} onClick={() => scrollDestinationRail(1)}><KeyboardArrowRightRoundedIcon /></button></div>
+				<div className="section-heading"><div><span>Global opportunities</span><h2 id="top-destinations-title">Explore opportunities by country</h2><p>Discover scholarships by destination.</p></div><button type="button" onClick={() => scrollDestinationRail(1)}>View all countries <ArrowForwardRoundedIcon /></button></div>
+				<div className={`destination-row-wrap ${canScrollDestinationsLeft ? 'has-left-overflow' : ''} ${canScrollDestinationsRight ? 'has-right-overflow' : ''}`}><button className="destination-row-nav destination-row-prev" type="button" aria-label="Previous countries" disabled={!canScrollDestinationsLeft} onClick={() => scrollDestinationRail(-1)}><KeyboardArrowLeftRoundedIcon /></button><div className="destination-row" ref={destinationRowRef}>{destinations.map((item) => <button type="button" className={`destination-card ${searchFilter.search.hostCountries?.[0] === item.code ? 'is-selected' : ''}`} key={item.code} onClick={() => handleExploreCountry(item.code)} aria-pressed={searchFilter.search.hostCountries?.[0] === item.code}><img src={item.image} alt="" loading="lazy" style={{ '--destination-image-position': item.imagePosition } as React.CSSProperties} /><span className="destination-overlay"><span className="country-flag-badge" aria-hidden="true"><i className={`fi fi-${item.code.toLowerCase()}`} /></span><span className="destination-card-copy"><strong>{item.country}</strong><small>Explore opportunities <span aria-hidden="true">&rarr;</span></small></span></span></button>)}</div><button className="destination-row-nav destination-row-next" type="button" aria-label="Next countries" disabled={!canScrollDestinationsRight} onClick={() => scrollDestinationRail(1)}><KeyboardArrowRightRoundedIcon /></button></div>
 			</section>
 			<ScholarshipFilter currentInput={searchFilter} onFilterChange={pushFilter} destinations={destinations} />
 			<section className="featured-results" aria-labelledby="scholarship-results-title">

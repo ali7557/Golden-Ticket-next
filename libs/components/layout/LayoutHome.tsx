@@ -13,6 +13,7 @@ import PublicFloatingControls from '../PublicFloatingControls';
 import { useTranslation } from 'next-i18next';
 import PopularStudyDestinations from '../homepage/PopularStudyDestinations';
 import HeroCarousel from '../homepage/HeroCarousel';
+import LeadingUniversities from '../homepage/LeadingUniversities';
 
 const scholarshipStats = [
 	{
@@ -131,6 +132,9 @@ const withLayoutMain = (Component: any) => {
 						</Stack>
 
 						{heroSection}
+						<Stack className={'home-page'}>
+							<LeadingUniversities />
+						</Stack>
 						<PopularStudyDestinations />
 
 						<Stack id={'main'}>
@@ -159,6 +163,9 @@ const withLayoutMain = (Component: any) => {
 						</Stack>
 
 						{heroSection}
+						<Stack className={'home-page'}>
+							<LeadingUniversities />
+						</Stack>
 						<PopularStudyDestinations />
 
 						<Stack id={'main'}>

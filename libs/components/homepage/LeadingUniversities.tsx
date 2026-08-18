@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Box } from '@mui/material';
 import Image from 'next/image';
-import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 
 const universities = [
 	{ name: 'Harvard University', image: '/img/univers/harvard.jpg' },
@@ -21,64 +20,29 @@ const universities = [
 ];
 
 const LeadingUniversities = () => {
-	const controls = useAnimationControls();
-	const shouldReduceMotion = useReducedMotion();
-
-	useEffect(() => {
-		if (shouldReduceMotion) {
-			controls.set({ x: 0 });
-			return;
-		}
-
-		controls.start({
-			x: ['0%', '-50%'],
-			transition: { duration: 34, ease: 'linear', repeat: Infinity },
-		});
-	}, [controls, shouldReduceMotion]);
-
-	const resumeMarquee = () => {
-		if (shouldReduceMotion) return;
-		controls.start({
-			x: ['0%', '-50%'],
-			transition: { duration: 34, ease: 'linear', repeat: Infinity },
-		});
-	};
-
 	return (
-		<Box component="section" className="leading-universities" aria-labelledby="leading-universities-title">
+		<Box
+			component="section"
+			className="leading-universities"
+			id="leading-universities"
+			aria-labelledby="leading-universities-title"
+		>
 			<div className="leading-universities-heading">
-				<span className="discover-eyebrow">Global connections</span>
-				<h2 id="leading-universities-title">Explore Opportunities At Leading Universities</h2>
-				<p>Discover scholarships offered by top universities around the world.</p>
+				<span className="discover-eyebrow">Leading universities</span>
+				<h2 id="leading-universities-title">Explore opportunities at top universities</h2>
 			</div>
 
-			<div className="university-marquee">
-				<motion.div
-					className="university-track"
-					animate={controls}
-					onHoverStart={() => controls.stop()}
-					onHoverEnd={resumeMarquee}
-				>
-					{[false, true].map((isDuplicate) => (
-						<div className="university-group" aria-hidden={isDuplicate || undefined} key={String(isDuplicate)}>
-							{universities.map((university) => (
-								<motion.div
-									className="university-logo-card"
-									key={`${university.name}-${isDuplicate ? 'duplicate' : 'primary'}`}
-								>
-									<Image
-										className="university-logo-image"
-										src={university.image}
-										alt=""
-										width={140}
-										height={60}
-									/>
-									<span className="university-name">{university.name}</span>
-								</motion.div>
-							))}
-						</div>
-					))}
-				</motion.div>
+			<div className="university-marquee" tabIndex={0} aria-label="Leading universities">
+				<div className="university-track">
+					<div className="university-group">
+						{universities.map((university) => (
+							<div className="university-logo-card" key={university.name} tabIndex={0}>
+								<Image className="university-logo-image" src={university.image} alt="" width={140} height={60} />
+								<span className="university-name">{university.name}</span>
+							</div>
+						))}
+					</div>
+				</div>
 			</div>
 		</Box>
 	);
