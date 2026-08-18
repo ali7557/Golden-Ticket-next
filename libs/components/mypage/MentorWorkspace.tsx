@@ -28,7 +28,38 @@ import ProviderWorkspace from './ProviderWorkspace';
 const EXPERTISE_OPTIONS = [
 	'Scholarship Applications', 'Personal Statements / SOP', 'Interview Preparation', 'University Selection',
 	'Visa Guidance', 'Student Life', 'Studying Abroad',
+	'Government Scholarships', 'Fully Funded Scholarships', 'Undergraduate Applications', 'Master\'s Applications',
+	'PhD Applications', 'Research Proposals', 'Document Preparation', 'Language Preparation',
+	'Academic Guidance', 'Career Guidance', 'Living Abroad / Cultural Adaptation',
 ];
+
+const LANGUAGE_OPTIONS = [
+	'Afrikaans', 'Albanian', 'Amharic', 'Arabic', 'Armenian', 'Azerbaijani', 'Bengali', 'Bosnian',
+	'Bulgarian', 'Burmese', 'Chinese', 'Croatian', 'Czech', 'Danish', 'Dutch', 'English', 'Estonian',
+	'Filipino', 'Finnish', 'French', 'Georgian', 'German', 'Greek', 'Gujarati', 'Hebrew', 'Hindi',
+	'Hungarian', 'Icelandic', 'Indonesian', 'Italian', 'Japanese', 'Kannada', 'Kazakh', 'Khmer', 'Korean',
+	'Kyrgyz', 'Lao', 'Latvian', 'Lithuanian', 'Malay', 'Malayalam', 'Marathi', 'Mongolian', 'Nepali',
+	'Norwegian', 'Pashto', 'Persian', 'Polish', 'Portuguese', 'Punjabi', 'Romanian', 'Russian', 'Serbian',
+	'Sinhala', 'Slovak', 'Slovenian', 'Spanish', 'Swahili', 'Swedish', 'Tajik', 'Tamil', 'Telugu', 'Thai',
+	'Turkish', 'Turkmen', 'Ukrainian', 'Urdu', 'Uzbek', 'Vietnamese',
+];
+
+const MAX_LANGUAGES = 10;
+
+const validateLanguages = (languages: string[]) => {
+	const trimmed = languages.map((language) => language.trim());
+	if (trimmed.some((language) => !language)) {
+		return { languages: trimmed.filter(Boolean), error: 'Languages cannot be blank.' };
+	}
+	if (trimmed.length > MAX_LANGUAGES) {
+		return { languages: trimmed, error: `Add no more than ${MAX_LANGUAGES} languages.` };
+	}
+	const normalized = trimmed.map((language) => language.toLocaleLowerCase());
+	if (new Set(normalized).size !== normalized.length) {
+		return { languages: trimmed, error: 'Each language must be unique.' };
+	}
+	return { languages: trimmed, error: undefined };
+};
 
 const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
 	? new Intl.DisplayNames(['en'], { type: 'region' })
@@ -157,15 +188,16 @@ const MentorWorkspace = ({ personalInformation, profileQuery }: { personalInform
 	const submitProfile = async () => {
 		if (applyState.loading || updateState.loading) return;
 		setProfileMessage('');
-		const pendingLanguage = languageInput.trim();
-		const languages = pendingLanguage && !profileForm.languages.some((language) => language.toLowerCase() === pendingLanguage.toLowerCase())
-			? [...profileForm.languages, pendingLanguage] : profileForm.languages;
+		const languageValidation = validateLanguages(profileForm.languages);
+		const languages = languageValidation.languages;
 		const input: ProfileForm = { ...profileForm, homeCountry: profileForm.homeCountry.trim(), biography: profileForm.biography.trim(), languages };
 		const errors: ProfileFieldErrors = {
 			...(!input.homeCountry && { homeCountry: 'Select your home country.' }),
 			...(input.biography.length < 20 && { biography: 'Biography must contain at least 20 characters.' }),
 			...(!input.expertise.length && { expertise: 'Select at least one area of expertise.' }),
-			...(!input.languages.length && { languages: 'Add at least one language.' }),
+			...(languageValidation.error
+				? { languages: languageValidation.error }
+				: !input.languages.length ? { languages: 'Add at least one language.' } : {}),
 		};
 		setProfileErrors(errors);
 		const aboutSelector = errors.homeCountry ? '.mentor-home-country-field [role="combobox"]'
@@ -185,10 +217,10 @@ const MentorWorkspace = ({ personalInformation, profileQuery }: { personalInform
 			}, 220);
 			return;
 		}
-		if (pendingLanguage) {
+		if (languages.some((language, index) => language !== profileForm.languages[index])) {
 			setProfileForm(input);
-			setLanguageInput('');
 		}
+		setLanguageInput('');
 		try {
 			if (profile?.verificationStatus === MentorVerificationStatus.DRAFT) {
 				await applyForMentor({ variables: { input } });
@@ -257,7 +289,28 @@ const MentorWorkspace = ({ personalInformation, profileQuery }: { personalInform
 			<Collapse in={openMentorSection === 'expertise'}>
 			<div id="mentor-expertise-panel" className="mentor-accordion-panel mentor-expertise-panel" ref={expertisePanelRef}>
 			<Autocomplete className="mentor-expertise-field" multiple options={EXPERTISE_OPTIONS} value={profileForm.expertise} onChange={(_, expertise) => { setProfileForm({ ...profileForm, expertise }); setProfileErrors((current) => ({ ...current, expertise: undefined })); }} renderInput={(params) => <TextField {...params} label="Expertise" required error={Boolean(profileErrors.expertise)} helperText={profileErrors.expertise} />} />
-			<Autocomplete className="mentor-languages-field" multiple freeSolo options={[]} value={profileForm.languages} inputValue={languageInput} onInputChange={(_, value) => setLanguageInput(value)} onChange={(_, languages) => { setProfileForm({ ...profileForm, languages }); setLanguageInput(''); setProfileErrors((current) => ({ ...current, languages: undefined })); }} renderInput={(params) => <TextField {...params} label="Languages" required error={Boolean(profileErrors.languages)} helperText={profileErrors.languages ?? 'Type a language and press Enter'} />} />
+			<Autocomplete
+				className="mentor-languages-field"
+				multiple
+				filterSelectedOptions
+				options={LANGUAGE_OPTIONS}
+				value={profileForm.languages}
+				inputValue={languageInput}
+				isOptionEqualToValue={(option, value) => option.toLocaleLowerCase() === value.toLocaleLowerCase()}
+				getOptionDisabled={() => profileForm.languages.length >= MAX_LANGUAGES}
+				onInputChange={(_, value) => setLanguageInput(value)}
+				onChange={(_, languages) => {
+					const validation = validateLanguages(languages);
+					if (validation.error) {
+						setProfileErrors((current) => ({ ...current, languages: validation.error }));
+						return;
+					}
+					setProfileForm({ ...profileForm, languages: validation.languages });
+					setLanguageInput('');
+					setProfileErrors((current) => ({ ...current, languages: undefined }));
+				}}
+				renderInput={(params) => <TextField {...params} label="Languages" required placeholder="Search and add a language" error={Boolean(profileErrors.languages)} helperText={profileErrors.languages ?? `Select up to ${MAX_LANGUAGES} languages (${profileForm.languages.length}/${MAX_LANGUAGES})`} />}
+			/>
 			<div className="mentor-profile-actions"><Button variant="contained" disabled={savingProfile || locked} onClick={submitProfile}>{savingProfile ? 'Submitting…' : profile.verificationStatus === MentorVerificationStatus.DRAFT ? 'Submit for Review' : 'Save and Resubmit'}</Button></div>
 			</div>
 			</Collapse>
