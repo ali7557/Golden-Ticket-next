@@ -10,6 +10,16 @@
 	.article-editor-label { margin: 0; color: #3c3245; font: 700 12px/1.4 $font; }
 	.article-title-input, .article-title-input > div { width: 100%; background: #fff; }
 	.MuiInputBase-root { min-height: 46px; border-radius: 10px; }
+	.cover-image-field { display: flex; flex-direction: column; gap: 8px; }
+	.cover-image-upload { height: 90px; padding: 9px 12px; display: flex; align-items: center; gap: 14px; overflow: hidden; border: 1px dashed #cfc3da; border-radius: 12px; background: #faf8fc; }
+	.cover-image-upload.has-image { border-style: solid; background: #fff; }
+	.cover-image-upload img { width: 128px; height: 70px; flex: 0 0 128px; display: block; border-radius: 9px; object-fit: cover; }
+	.cover-image-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+	.cover-image-copy strong { overflow: hidden; color: #3c3245; font: 700 14px/1.3 $font; text-overflow: ellipsis; white-space: nowrap; }
+	.cover-image-copy span { color: #81768a; font: 400 12px/1.4 $font; }
+	.cover-image-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+	.cover-image-upload .MuiButton-root { flex: 0 0 auto; min-width: auto; padding: 5px 9px; }
+	.cover-image-upload .cover-image-actions .MuiButton-colorError { color: #a33d4a; }
 	.toastui-editor-defaultUI { overflow: hidden; border-color: #e3dce9; border-radius: 12px; }
 	.toastui-editor-toolbar { background: #faf8fc; }
 	.toastui-editor-defaultUI button { padding: 4px; }
@@ -23,6 +33,10 @@
 		.main-title { font-size: 24px; }
 		.article-editor-card { padding: 16px; }
 		.article-editor-fields { grid-template-columns: 1fr; }
+		.cover-image-upload { gap: 10px; }
+		.cover-image-upload img { width: 104px; height: 66px; flex-basis: 104px; }
+		.cover-image-actions { gap: 2px; }
+		.cover-image-upload .MuiButton-root { padding-inline: 6px; }
 		.toastui-editor-defaultUI { min-width: 0; }
 		.article-register-button { width: 100%; }
 	}

@@ -21,7 +21,7 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
-import { Messages } from '../../libs/config';
+import { BACKEND_STATIC_BASE_URL, Messages } from '../../libs/config';
 import { getMemberImageSrc } from '../../libs/utils';
 import {
 	sweetConfirmAlert,
@@ -30,6 +30,7 @@ import {
 	sweetTopSmallSuccessAlert,
 } from '../../libs/sweetAlert';
 import { CommentUpdate } from '../../libs/types/comment/comment.update';
+import { BOARD_ARTICLE_STORY_TOPIC_LABELS, BoardArticleStoryTopic } from '../../libs/enums/board-article.enum';
 
 const ToastViewerComponent = dynamic(() => import('../../libs/components/community/TViewer'), { ssr: false });
 
@@ -40,6 +41,34 @@ const categoryLabels: Record<string, string> = {
 	HUMOR: 'Humor',
 };
 
+const getArticleImageSrc = (image?: string | null) => {
+	const value = image?.trim();
+	if (!value) return '';
+	if (value.startsWith('https://') || value.startsWith('http://')) return value;
+	return BACKEND_STATIC_BASE_URL.replace(/[/]+$/, '') + '/' + value.replace(/^[/]+/, '');
+};
+
+const getYoutubeVideoId = (youtubeUrl?: string | null) => {
+	if (!youtubeUrl) return null;
+
+	try {
+		const url = new URL(youtubeUrl);
+		if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+
+		let videoId: string | null = null;
+		if (url.hostname === 'youtu.be') {
+			const pathParts = url.pathname.split('/').filter(Boolean);
+			videoId = pathParts.length === 1 ? pathParts[0] : null;
+		} else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
+			videoId = url.searchParams.get('v')?.trim() || null;
+		}
+
+		return videoId && /^[A-Za-z0-9_-]+$/.test(videoId) ? videoId : null;
+	} catch {
+		return null;
+	}
+};
+
 export const getStaticProps = async ({ locale }: any) => ({
 	props: { ...(await serverSideTranslations(locale, ['common'])) },
 });
@@ -48,6 +77,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
 	const articleId = router.query?.id as string;
 	const articleCategory = router.query?.articleCategory as string;
+	const routeStoryTopic = router.query?.storyTopic as BoardArticleStoryTopic | undefined;
 	const user = useReactiveVar(userVar);
 
 	const [comment, setComment] = useState('');
@@ -93,7 +123,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 
 	const tabChangeHandler = (value: string) => {
 		if (!value) return void router.replace('/community').then();
-		router.replace({ pathname: '/community', query: { articleCategory: value } }, '/community', { shallow: true }).then();
+		router.replace({ pathname: '/community', query: { storyTopic: value } }, '/community', { shallow: true }).then();
 	};
 
 	const likeBoardArticleHandler = async (member: any, id: string) => {
@@ -164,8 +194,11 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	};
 
 	const category = boardArticle?.articleCategory || articleCategory;
-	const categoryLabel = categoryLabels[category] || category;
+	const storyTopic = boardArticle?.storyTopic || routeStoryTopic;
+	const categoryLabel = storyTopic ? BOARD_ARTICLE_STORY_TOPIC_LABELS[storyTopic] : categoryLabels[category] || category;
 	const memberName = boardArticle?.memberData?.memberFullName || boardArticle?.memberData?.memberNick || 'Golden Ticket Member';
+	const coverImageSrc = getArticleImageSrc(boardArticle?.articleImage);
+	const youtubeVideoId = getYoutubeVideoId(boardArticle?.youtubeUrl);
 
 	return (
 		<div id="community-detail-page">
@@ -185,7 +218,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 			<div className="container story-detail-workspace">
 				<aside className="story-detail-left">
 					<div className="detail-sidebar-card category-navigation-card">
-						<Typography className="sidebar-heading">{categoryLabel} Board</Typography>
+						<Typography className="sidebar-heading">{categoryLabel} Stories</Typography>
 						<span className="heading-accent" />
 						<Typography className="sidebar-subtitle">Express your opinions freely</Typography>
 						<Button className="write-story-button" onClick={() => router.push({ pathname: '/mypage', query: { category: 'writeArticle' } })}>
@@ -194,9 +227,9 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 						<div className="sidebar-divider" />
 						<nav className="category-navigation" aria-label="Student story categories">
 							<button type="button" onClick={() => tabChangeHandler('')}>All Stories</button>
-							{['RECOMMEND', 'NEWS', 'FREE', 'HUMOR'].map((value) => (
-								<button type="button" className={articleCategory === value ? 'active' : ''} onClick={() => tabChangeHandler(value)} key={value}>
-									{categoryLabels[value]}
+							{Object.values(BoardArticleStoryTopic).map((value) => (
+								<button type="button" className={storyTopic === value ? 'active' : ''} onClick={() => tabChangeHandler(value)} key={value}>
+									{BOARD_ARTICLE_STORY_TOPIC_LABELS[value]}
 								</button>
 							))}
 						</nav>
@@ -221,7 +254,33 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 							<span className="meta-separator">&bull;</span><span><ChatBubbleOutlineRoundedIcon />{total}</span>
 						</div>
 						<div className="article-divider" />
+						{coverImageSrc && (
+							<div className="article-cover">
+								<img src={coverImageSrc} alt={boardArticle?.articleTitle || 'Story cover'} />
+							</div>
+						)}
 						<div className="article-body"><ToastViewerComponent markdown={boardArticle?.articleContent} className="ytb_play" /></div>
+						{boardArticle?.youtubeUrl && (
+							<section className={'article-video' + (youtubeVideoId ? '' : ' article-video--link-only')}>
+								{youtubeVideoId && (
+									<>
+										<Typography component="h3">Video</Typography>
+										<div className="article-video-frame">
+											<iframe
+												src={'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeVideoId)}
+												title={(boardArticle.articleTitle || 'Student story') + ' video'}
+												loading="lazy"
+												allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+												allowFullScreen
+											/>
+										</div>
+									</>
+								)}
+								<Button className="article-video-link" component="a" href={boardArticle.youtubeUrl} target="_blank" rel="noopener noreferrer">
+									Watch on YouTube ↗
+								</Button>
+							</section>
+						)}
 						<div className="article-bottom-like">
 							<Button disabled={likeLoading} onClick={() => likeBoardArticleHandler(user, boardArticle?._id as string)}>
 								{boardArticle?.meLiked?.[0]?.myFavorite ? <ThumbUpAltIcon /> : <ThumbUpOffAltIcon />}{boardArticle?.articleLikes || 0}

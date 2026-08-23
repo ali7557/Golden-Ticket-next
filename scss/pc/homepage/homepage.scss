@@ -1160,34 +1160,35 @@
 	}
 
 	.top-agents {
-		padding: 54px 0;
+		padding: 46px 0;
 		background:
 			radial-gradient(circle at 58% 58%, rgba(224,214,246,.42) 0, rgba(245,241,255,.18) 34%, transparent 62%),
 			linear-gradient(180deg,#fcfbff 0%,#f7f3ff 52%,#faf8ff 100%);
 
-		.container { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+		.container { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
 		.info-box { align-items: flex-end; justify-content: space-between; flex-direction: row; gap: 32px; }
 		.info-box .section-eyebrow { color: var(--luxury-violet); font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: .09em; text-transform: uppercase; }
-		.info-box .left h2 { max-width: 600px; margin-top: 9px; font-size: 42px; line-height: 1.08; letter-spacing: -.035em; }
-		.info-box .left p { max-width: 430px; margin-top: 12px; font-size: 15px; line-height: 1.5; }
+		.info-box .left h2 { max-width: 620px; margin-top: 7px; font-size: 36px; line-height: 1.08; letter-spacing: -.035em; }
+		.info-box .left .mentor-description { max-width: 500px; margin-top: 9px; font-size: 15px; line-height: 1.5; }
 		.mentors-link { flex: 0 0 auto; margin-bottom: 2px; background: rgba(255,255,255,.82); box-shadow: 0 4px 14px rgba(48,31,77,.04); }
 		.mentors-link::after { content: '→'; margin-left: 7px; transition: transform 220ms ease; }
 		.mentors-link:hover::after { transform: translateX(3px); }
 		.mentor-spotlight { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,310px)); justify-content: start; gap: 20px; }
 		.mentor-supporting-grid { display: contents; }
-		.top-agent-card { position: relative; min-width: 0; height: 415px; overflow: hidden; display: block; border: 0; border-radius: 20px; background: #e9e5f1; box-shadow: 0 10px 28px rgba(48,31,77,.12); color: #fff; transition: transform 280ms ease,box-shadow 280ms ease; }
+		.top-agent-card { position: relative; min-width: 0; height: 400px; overflow: hidden; display: block; border: 0; border-radius: 20px; background: #e9e5f1; box-shadow: 0 10px 28px rgba(48,31,77,.12); color: #fff; transition: transform 280ms ease,box-shadow 280ms ease; }
 		.top-agent-card::after { content: ''; position: absolute; inset: 32% 0 0; z-index: 1; background: linear-gradient(180deg,rgba(22,15,33,0) 0%,rgba(22,15,33,.22) 32%,rgba(22,15,33,.58) 62%,rgba(22,15,33,.9) 100%); pointer-events: none; }
 		.top-agent-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(48,31,77,.18); }
 		.mentor-image-wrap { position: absolute; inset: 0; overflow: hidden; background: #e9e5f1; }
 		.mentor-image-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; transition: transform 320ms ease; }
 		.mentor-image-wrap.is-fallback img { position: absolute; left: 24%; top: 24%; width: 52%; height: 52%; object-fit: contain; opacity: .72; }
 		.top-agent-card:hover .mentor-image-wrap img { transform: scale(1.025); }
-		.mentor-card-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; min-width: 0; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 14px; color: #fff; }
-		.mentor-card-copy strong { display: block; overflow: hidden; color: #fff; font-size: 21px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-		.mentor-address { margin-top: 5px; display: flex; align-items: center; gap: 7px; overflow: hidden; color: rgba(255,255,255,.72); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+		.mentor-card-copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; min-width: 0; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 18px; color: #fff; }
+		.mentor-card-copy strong { display: block; overflow: hidden; color: #fff; font-size: 22px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+		.mentor-address { margin-top: 7px; display: flex; align-items: center; gap: 7px; overflow: hidden; color: rgba(255,255,255,.76); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 		.mentor-address .fi { width: 21px; height: 14px; border-radius: 2px; background-size: cover; }
-		.mentor-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-		.mentor-status { color: rgba(255,255,255,.72); font-size: 12px; font-weight: 700; }
+		.mentor-card-footer { padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid rgba(255,255,255,.16); }
+		.mentor-status { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,.72); font-size: 12px; font-weight: 700; }
+		.mentor-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ''; }
 		.mentor-status.status-active { color: #d9f7e7; }
 		.mentor-profile-link { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-size: 12px; font-weight: 750; }
 		.mentor-profile-link svg { font-size: 16px; }
@@ -1510,7 +1511,7 @@
 }
 
 @media (max-width: 1199px) {
-	#pc-wrap .home-page .top-agents .mentor-spotlight, #mobile-wrap .home-page .top-agents .mentor-spotlight { grid-template-columns: repeat(2,minmax(0,1fr)); }
+	#pc-wrap .home-page .top-agents .mentor-spotlight, #mobile-wrap .home-page .top-agents .mentor-spotlight { grid-template-columns: repeat(3,minmax(0,1fr)); }
 	#pc-wrap .home-page .top-agents .top-agent-card, #mobile-wrap .home-page .top-agents .top-agent-card { height: 390px; }
 	#pc-wrap .home-page .events .card-wrapper {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1525,6 +1526,7 @@
 	#pc-wrap .home-page .community-board .container, #mobile-wrap .home-page .community-board .container { grid-template-columns: 1fr; }
 	#pc-wrap .home-page .top-agents .info-box, #mobile-wrap .home-page .top-agents .info-box { align-items: flex-start; flex-direction: column; gap: 20px; }
 	#pc-wrap .home-page .top-agents .info-box .left h2, #mobile-wrap .home-page .top-agents .info-box .left h2 { font-size: 36px; }
+	#pc-wrap .home-page .top-agents .mentor-spotlight, #mobile-wrap .home-page .top-agents .mentor-spotlight { grid-template-columns: repeat(2,minmax(0,1fr)); }
 	#pc-wrap .home-page .community-board .community-main, #mobile-wrap .home-page .community-board .community-main { grid-template-columns: 1fr; }
 	#pc-wrap .home-page .stories-fallback, #mobile-wrap .home-page .stories-fallback { align-items: flex-start; flex-direction: column; }
 	#pc-wrap .home-page .events .card-wrapper {

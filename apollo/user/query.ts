@@ -511,6 +511,9 @@ export const GET_BOARD_ARTICLE = gql`
 		getBoardArticle(articleId: $input) {
 			_id
 			articleCategory
+			storyTopic
+			relatedScholarshipId
+			youtubeUrl
 			articleStatus
 			articleTitle
 			articleContent
@@ -552,12 +555,31 @@ export const GET_BOARD_ARTICLE = gql`
 	}
 `;
 
+export const GET_MY_BOARD_ARTICLE = gql`
+	query GetMyBoardArticle($articleId: String!) {
+		getMyBoardArticle(articleId: $articleId) {
+			_id
+			articleCategory
+			storyTopic
+			relatedScholarshipId
+			youtubeUrl
+			articleTitle
+			articleContent
+			articleImage
+			articleStatus
+		}
+	}
+`;
+
 export const GET_BOARD_ARTICLES = gql`
 	query GetBoardArticles($input: BoardArticlesInquiry!) {
 		getBoardArticles(input: $input) {
 			list {
 				_id
 				articleCategory
+				storyTopic
+				relatedScholarshipId
+				youtubeUrl
 				articleStatus
 				articleTitle
 				articleContent

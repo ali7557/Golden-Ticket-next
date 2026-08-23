@@ -1,8 +1,11 @@
-import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum';
+import { BoardArticleCategory, BoardArticleStatus, BoardArticleStoryTopic } from '../../enums/board-article.enum';
 import { Direction } from '../../enums/common.enum';
 
 export interface BoardArticleInput {
 	articleCategory: BoardArticleCategory;
+	storyTopic?: BoardArticleStoryTopic | null;
+	relatedScholarshipId?: string | null;
+	youtubeUrl?: string | null;
 	articleTitle: string;
 	articleContent: string;
 	articleImage: string;
@@ -10,7 +13,9 @@ export interface BoardArticleInput {
 }
 
 interface BAISearch {
-	articleCategory: BoardArticleCategory;
+	articleCategory?: BoardArticleCategory;
+	storyTopic?: BoardArticleStoryTopic;
+	relatedScholarshipId?: string;
 	text?: string;
 }
 

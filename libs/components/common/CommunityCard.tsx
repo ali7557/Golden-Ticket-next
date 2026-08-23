@@ -11,6 +11,7 @@ import { userVar } from '../../../apollo/store';
 import { BACKEND_STATIC_BASE_URL } from '../../config';
 import { BoardArticle } from '../../types/board-article/board-article';
 import { getMemberImageSrc } from '../../utils';
+import { BOARD_ARTICLE_STORY_TOPIC_LABELS } from '../../enums/board-article.enum';
 
 interface CommunityCardProps {
 	boardArticle: BoardArticle;
@@ -90,7 +91,11 @@ const CommunityCard = ({ boardArticle, likeArticleHandler }: CommunityCardProps)
 			</div>
 
 			<Stack className="story-card-copy">
-				<Typography className="story-category">{categoryLabels[boardArticle.articleCategory]}</Typography>
+				<Typography className="story-category">
+					{boardArticle.storyTopic
+						? BOARD_ARTICLE_STORY_TOPIC_LABELS[boardArticle.storyTopic]
+						: categoryLabels[boardArticle.articleCategory]}
+				</Typography>
 				<Typography component="h3" className="story-title">
 					{boardArticle.articleTitle}
 				</Typography>

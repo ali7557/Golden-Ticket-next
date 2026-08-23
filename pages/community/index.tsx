@@ -20,7 +20,7 @@ import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { T } from '../../libs/types/common';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticlesInquiry } from '../../libs/types/board-article/board-article.input';
-import { BoardArticleCategory } from '../../libs/enums/board-article.enum';
+import { BOARD_ARTICLE_STORY_TOPIC_LABELS, BoardArticleCategory, BoardArticleStoryTopic } from '../../libs/enums/board-article.enum';
 import { useMutation, useQuery } from '@apollo/client';
 import { LIKE_TARGET_BOARD_ARTICLE } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLES } from '../../apollo/user/query';
@@ -34,13 +34,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const categoryValues = Object.values(BoardArticleCategory);
-
-const communityTopics: Record<BoardArticleCategory, string> = {
-	[BoardArticleCategory.FREE]: 'Free',
-	[BoardArticleCategory.RECOMMEND]: 'Recommendation',
-	[BoardArticleCategory.NEWS]: 'News',
-	[BoardArticleCategory.HUMOR]: 'Humor',
-};
+const storyTopicValues = Object.values(BoardArticleStoryTopic);
 
 // Frontend-only scholarship programme navigation. Connect selection to backend scholarship metadata and filtering in a later phase.
 const scholarshipCategories = [
@@ -383,14 +377,14 @@ const Community: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
 	const storiesHeadingRef = useRef<HTMLElement>(null);
 	const routeCategory = router.query?.articleCategory as BoardArticleCategory | undefined;
+	const routeStoryTopic = router.query?.storyTopic as BoardArticleStoryTopic | undefined;
 	const [searchCommunity, setSearchCommunity] = useState<BoardArticlesInquiry>(initialInput);
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
 	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
 	const selectedScholarshipContent =
 		scholarshipCategories.find((category) => category.id === selectedScholarship) ?? scholarshipCategories[0];
-	let selectedTopic: BoardArticleCategory | '' = '';
-	if (searchCommunity.search.articleCategory) selectedTopic = searchCommunity.search.articleCategory;
+	const selectedTopic = searchCommunity.search.storyTopic ?? '';
 	const isProgrammePreview = selectedScholarship !== 'all';
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
@@ -408,21 +402,28 @@ const Community: NextPage = ({ initialInput }: T) => {
 	useEffect(() => {
 		if (!router.isReady) return;
 
-		if (!routeCategory || !categoryValues.includes(routeCategory)) {
-			if (searchCommunity.search.articleCategory) {
-				setSearchCommunity((current) => ({ ...current, page: 1, search: {} as BoardArticlesInquiry['search'] }));
-			}
+		if (routeStoryTopic && storyTopicValues.includes(routeStoryTopic)) {
+			setSearchCommunity((current) => ({
+				...current,
+				page: 1,
+				search: { storyTopic: routeStoryTopic },
+			}));
 			return;
 		}
 
-		if (routeCategory !== searchCommunity.search.articleCategory) {
+		if (routeCategory && categoryValues.includes(routeCategory)) {
 			setSearchCommunity((current) => ({
 				...current,
 				page: 1,
 				search: { articleCategory: routeCategory },
 			}));
+			return;
 		}
-	}, [routeCategory, router.isReady]);
+
+		if (searchCommunity.search.articleCategory || searchCommunity.search.storyTopic) {
+			setSearchCommunity((current) => ({ ...current, page: 1, search: {} }));
+		}
+	}, [routeCategory, routeStoryTopic, router.isReady]);
 
 	const writeStoryHandler = () =>
 		router.push({
@@ -444,15 +445,15 @@ const Community: NextPage = ({ initialInput }: T) => {
 		});
 	};
 
-	const communityTopicChangeHandler = (value: BoardArticleCategory | '') => {
+	const communityTopicChangeHandler = (value: BoardArticleStoryTopic | '') => {
 		setSearchCommunity((current) => ({
 			...current,
 			page: 1,
-			search: value ? { articleCategory: value } : ({} as BoardArticlesInquiry['search']),
+			search: value ? { storyTopic: value } : {},
 		}));
 		router
 			.push(
-				value ? { pathname: '/community', query: { articleCategory: value } } : { pathname: '/community' },
+				value ? { pathname: '/community', query: { storyTopic: value } } : { pathname: '/community' },
 				router.pathname,
 				{ shallow: true },
 			)
@@ -540,19 +541,14 @@ const Community: NextPage = ({ initialInput }: T) => {
 							>
 								All Stories
 							</button>
-							{[
-								BoardArticleCategory.RECOMMEND,
-								BoardArticleCategory.NEWS,
-								BoardArticleCategory.FREE,
-								BoardArticleCategory.HUMOR,
-							].map((category) => (
+							{storyTopicValues.map((topic) => (
 								<button
 									type="button"
-									className={selectedTopic === category ? 'is-selected' : ''}
-									onClick={() => communityTopicChangeHandler(category)}
-									key={category}
+									className={selectedTopic === topic ? 'is-selected' : ''}
+									onClick={() => communityTopicChangeHandler(topic)}
+									key={topic}
 								>
-									{communityTopics[category]}
+									{BOARD_ARTICLE_STORY_TOPIC_LABELS[topic]}
 								</button>
 							))}
 						</div>

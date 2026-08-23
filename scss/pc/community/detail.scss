@@ -103,8 +103,8 @@
 	}
 
 	.story-detail-workspace {
-		width: min(1300px, calc(100% - 40px));
-		max-width: 1300px;
+		width: min(1380px, calc(100% - 40px));
+		max-width: 1380px;
 		margin: 52px auto 0;
 		display: grid;
 		grid-template-columns: 190px minmax(0, 1fr) 250px;
@@ -280,6 +280,18 @@
 
 	.article-divider { height: 1px; margin: 23px 0; background: #ece6ef; }
 
+	.article-cover {
+		width: 100%;
+		max-height: 420px;
+		margin-bottom: 32px;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 16px;
+		background: #f4f1f6;
+
+		img { width: 100%; height: 100%; display: block; object-fit: cover; }
+	}
+
 	.article-body {
 		color: #273043;
 		font-size: 16px;
@@ -294,12 +306,49 @@
 			line-height: 1.72;
 		}
 
-		.toastui-editor-contents p { margin: 0 0 17px; }
+		.toastui-editor-contents p { margin: 0 0 14px; }
 		.toastui-editor-contents h1,
 		.toastui-editor-contents h2,
 		.toastui-editor-contents h3 { color: var(--detail-ink); line-height: 1.3; }
 		img { max-width: 100%; height: auto; border-radius: 12px; }
 	}
+
+	.article-video {
+		margin-top: 32px;
+
+		h3 {
+			margin-bottom: 12px;
+			color: var(--detail-ink);
+			font-family: $font;
+			font-size: 14px;
+			font-weight: 800;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+		}
+	}
+
+	.article-video-frame {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border: 1px solid #e7e1ea;
+		border-radius: 16px;
+		background: #111;
+
+		iframe { width: 100%; height: 100%; display: block; border: 0; }
+	}
+
+	.article-video-link.MuiButton-root {
+		min-width: 0;
+		margin-top: 9px;
+		padding: 3px 0;
+		color: var(--detail-purple);
+		font-size: 13px;
+		font-weight: 700;
+		text-transform: none;
+	}
+
+	.article-video--link-only { margin-top: 28px; }
 
 	.article-bottom-like {
 		margin-top: 26px;

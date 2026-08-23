@@ -2,27 +2,26 @@ import React, { useMemo, useState } from 'react';
 import { Stack, Box } from '@mui/material';
 import Link from 'next/link';
 import TopAgentCard from './TopAgentCard';
-import { Member } from '../../types/member/member';
-import { AgentsInquiry } from '../../types/member/member.input';
-import { GET_AGENTS } from '../../../apollo/user/query';
+import { PublicMentorProfile } from '../../types/mentor/mentor';
+import { GET_MENTORS } from '../../../apollo/user/query';
 import { useQuery } from '@apollo/client';
 import { T } from '../../types/common';
 
 interface TopAgentsProps {
-	initialInput: AgentsInquiry;
+	initialInput: { page: number; limit: number };
 }
 
 const TopAgents = ({ initialInput }: TopAgentsProps) => {
-	const [topAgents, setTopAgents] = useState<Member[]>([]);
-	const { loading } = useQuery(GET_AGENTS, {
+	const [mentorProfiles, setMentorProfiles] = useState<PublicMentorProfile[]>([]);
+	const { loading } = useQuery(GET_MENTORS, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
 		notifyOnNetworkStatusChange: true,
-		onCompleted: (data: T) => setTopAgents(data?.getAgents?.list || []),
+		onCompleted: (data: T) => setMentorProfiles(data?.getMentors?.list || []),
 	});
 	const mentors = useMemo(
-		() => Array.from(new Map(topAgents.filter(Boolean).map((agent) => [agent._id, agent])).values()).slice(0, 4),
-		[topAgents],
+		() => Array.from(new Map(mentorProfiles.filter(Boolean).map((mentor) => [mentor.memberId, mentor])).values()).slice(0, 4),
+		[mentorProfiles],
 	);
 
 	if (loading && !mentors.length) return null;
@@ -33,17 +32,17 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 			<Stack className="container">
 				<Stack className="info-box">
 					<Box component="div" className="left">
-						<span className="section-eyebrow">Mentor community</span>
-						<h2 id="top-mentors-title">Meet mentors who’ve been there.</h2>
-						<p>Connect with people who understand the study-abroad journey.</p>
+						<span className="section-eyebrow">MENTOR COMMUNITY</span>
+						<h2 id="top-mentors-title">Real guidance from people who've been there.</h2>
+						<p className="mentor-description">Connect with scholarship recipients and international students studying around the world.</p>
 					</Box>
 					<Link href="/agent" className="mentors-link">View all mentors</Link>
 				</Stack>
 				<div className="mentor-spotlight">
-					<TopAgentCard agent={mentors[0]} featured />
+					<TopAgentCard mentor={mentors[0]} />
 					{mentors.length > 1 && (
 						<div className="mentor-supporting-grid">
-							{mentors.slice(1).map((agent) => <TopAgentCard agent={agent} key={agent._id} />)}
+							{mentors.slice(1).map((mentor) => <TopAgentCard mentor={mentor} key={mentor._id} />)}
 						</div>
 					)}
 				</div>
@@ -53,7 +52,7 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 };
 
 TopAgents.defaultProps = {
-	initialInput: { page: 1, limit: 10, sort: 'memberRank', direction: 'DESC', search: {} },
+	initialInput: { page: 1, limit: 10 },
 };
 
 export default TopAgents;
