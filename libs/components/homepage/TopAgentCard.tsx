@@ -15,6 +15,12 @@ const TopAgentCard = ({ mentor }: TopAgentProps) => {
 	const address = mentor.homeCountry?.trim();
 	const code = address && isCountryCode(address.toUpperCase()) ? address.toLowerCase() : undefined;
 	const fallbackImage = !member.memberImage?.trim();
+	const expertise = mentor.expertise?.map((item) => item.trim()).filter(Boolean) || [];
+	const languages = mentor.languages?.map((item) => item.trim()).filter(Boolean) || [];
+	const metadataTitle = expertise.slice(0, 2).join(' · ');
+	const metadataDetail = languages.length ? `Languages: ${languages.slice(0, 2).join(', ')}` : undefined;
+	const hasMetadata = Boolean(metadataTitle || metadataDetail);
+	const isActive = mentor.availableForMentoring !== false;
 
 	return (
 		<Link
@@ -25,12 +31,18 @@ const TopAgentCard = ({ mentor }: TopAgentProps) => {
 				<img src={image} alt={`${member.memberFullName?.trim() || member.memberNick || 'Mentor'} profile`} loading="lazy" />
 			</div>
 			<div className="mentor-card-copy">
-				<div>
+				<div className="mentor-card-identity">
 					<strong>{member.memberFullName?.trim() || member.memberNick}</strong>
 					{address && <span className="mentor-address">{code && <i className={`fi fi-${code}`} aria-hidden="true" />}{address}</span>}
 				</div>
+				{hasMetadata && (
+					<div className="mentor-metadata">
+						{metadataTitle && <strong>{metadataTitle}</strong>}
+						{metadataDetail && <span>{metadataDetail}</span>}
+					</div>
+				)}
 				<div className="mentor-card-footer">
-					<span className="mentor-status status-active">Active</span>
+					<span className={`mentor-status${isActive ? ' status-active' : ''}`}>{isActive ? 'Active' : 'Unavailable'}</span>
 					<span className="mentor-profile-link">View profile <ArrowForwardRoundedIcon /></span>
 				</div>
 			</div>

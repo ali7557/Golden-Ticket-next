@@ -3,6 +3,7 @@ import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import {
 	Button,
+	Avatar,
 	IconButton,
 	Pagination,
 	Skeleton,
@@ -12,20 +13,26 @@ import {
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import CommunityCard from '../../libs/components/common/CommunityCard';
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import RemoveRedEyeOutlinedIcon from '@mui/icons-material/RemoveRedEyeOutlined';
+import Moment from 'react-moment';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { T } from '../../libs/types/common';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticlesInquiry } from '../../libs/types/board-article/board-article.input';
 import { BOARD_ARTICLE_STORY_TOPIC_LABELS, BoardArticleCategory, BoardArticleStoryTopic } from '../../libs/enums/board-article.enum';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { LIKE_TARGET_BOARD_ARTICLE } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLES } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import { BACKEND_STATIC_BASE_URL } from '../../libs/config';
+import { getMemberImageSrc } from '../../libs/utils';
+import { userVar } from '../../apollo/store';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -36,10 +43,73 @@ export const getStaticProps = async ({ locale }: any) => ({
 const categoryValues = Object.values(BoardArticleCategory);
 const storyTopicValues = Object.values(BoardArticleStoryTopic);
 
-// Frontend-only scholarship programme navigation. Connect selection to backend scholarship metadata and filtering in a later phase.
+const categoryLabels = { FREE: 'Free Board', RECOMMEND: 'Recommendation', NEWS: 'News', HUMOR: 'Humor' };
+const getStoryLabel = (article: BoardArticle) =>
+	article.storyTopic ? BOARD_ARTICLE_STORY_TOPIC_LABELS[article.storyTopic] : categoryLabels[article.articleCategory];
+const getStoryExcerpt = (content?: string) =>
+	(content ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
+const getStoryImage = (image?: string) => {
+	const value = image?.trim();
+	if (!value) return '/img/community/communityImg.png';
+	if (/^https?:\/\//i.test(value)) return value;
+	return `${BACKEND_STATIC_BASE_URL.replace(/\/+$/, '')}/${value.replace(/^\/+/, '')}`;
+};
+
+interface AcademicStoryProps {
+	article: BoardArticle;
+	onOpen: (article: BoardArticle) => void;
+	onAuthor: (article: BoardArticle) => void;
+	onLike: (id: string) => void;
+}
+
+const AcademicStory = ({ article, onOpen, onAuthor, onLike }: AcademicStoryProps) => {
+	const [imageSrc, setImageSrc] = useState(getStoryImage(article.articleImage));
+	const author = article.memberData?.memberFullName || article.memberData?.memberNick;
+	const excerpt = getStoryExcerpt(article.articleContent);
+	return (
+		<article className="community-general-card-config story-card academic-story-card" tabIndex={0} role="link"
+			aria-label={`Read ${article.articleTitle}`} onClick={() => onOpen(article)}
+			onKeyDown={(event) => {
+				if (event.currentTarget === event.target && (event.key === 'Enter' || event.key === ' ')) {
+					event.preventDefault(); onOpen(article);
+				}
+			}}>
+			<div className="story-image-box">
+				<img src={imageSrc} alt={article.articleImage ? article.articleTitle : ''}
+					loading="lazy" onError={() => setImageSrc('/img/community/communityImg.png')} />
+			</div>
+			<Stack className="story-card-copy">
+				<Typography className="story-category">{getStoryLabel(article)}</Typography>
+				<Typography component="h3" className="story-title">{article.articleTitle}</Typography>
+				{excerpt && <Typography className="story-excerpt">{excerpt}</Typography>}
+				<Stack className="story-author-row">
+					{author && <button type="button" className="story-author"
+						onClick={(event) => { event.stopPropagation(); onAuthor(article); }}>
+						<Avatar className="story-avatar" src={getMemberImageSrc(article.memberData?.memberImage)} alt="" /><span>{author}</span>
+					</button>}
+					<Moment format="MMM D, YYYY">{article.createdAt}</Moment>
+				</Stack>
+				<Stack className="story-meta" aria-label="Story engagement">
+					<span><RemoveRedEyeOutlinedIcon /> {article.articleViews}</span>
+					<span><ChatBubbleOutlineRoundedIcon /> {article.articleComments}</span>
+					<span className="story-like">
+						<IconButton aria-label={article.meLiked?.[0]?.myFavorite ? 'Unlike this story' : 'Like this story'}
+							onClick={(event) => { event.stopPropagation(); onLike(article._id); }}>
+							{article.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+						</IconButton>{article.articleLikes}
+					</span>
+				</Stack>
+			</Stack>
+		</article>
+	);
+};
+
+type ScholarshipProgram = 'GKS' | 'MEXT' | 'ERASMUS_PLUS' | 'CHEVENING' | 'FULBRIGHT' | 'DAAD' | 'STIPENDIUM_HUNGARICUM' | 'TURKIYE_SCHOLARSHIPS' | 'CSC' | 'AUSTRALIA_AWARDS';
+
 const scholarshipCategories = [
 	{
 		id: 'all',
+		program: undefined,
 		label: 'All Stories',
 		imagePath: '/img/logo/golden-ticket-symbol.svg',
 		imageAlt: '',
@@ -48,6 +118,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'gks',
+		program: 'GKS',
 		label: 'GKS',
 		imagePath: '/img/schoolarship/gks.jpg',
 		imageAlt: 'GKS logo',
@@ -56,6 +127,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'mext',
+		program: 'MEXT',
 		label: 'MEXT',
 		imagePath: '/img/schoolarship/mext.png',
 		imageAlt: 'MEXT logo',
@@ -64,6 +136,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'erasmus',
+		program: 'ERASMUS_PLUS',
 		label: 'Erasmus+',
 		imagePath: '/img/schoolarship/erasmus.jpg',
 		imageAlt: 'Erasmus+ logo',
@@ -72,6 +145,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'chevening',
+		program: 'CHEVENING',
 		label: 'Chevening',
 		imagePath: '/img/schoolarship/chevening.jpg',
 		imageAlt: 'Chevening logo',
@@ -80,6 +154,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'fulbright',
+		program: 'FULBRIGHT',
 		label: 'Fulbright',
 		imagePath: '/img/schoolarship/fulbright.jpg',
 		imageAlt: 'Fulbright logo',
@@ -88,6 +163,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'daad',
+		program: 'DAAD',
 		label: 'DAAD',
 		imagePath: '/img/schoolarship/daad.jpg',
 		imageAlt: 'DAAD logo',
@@ -96,6 +172,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'stipendium-hungaricum',
+		program: 'STIPENDIUM_HUNGARICUM',
 		label: 'Stipendium Hungaricum',
 		imagePath: '/img/schoolarship/hungary.jpg',
 		imageAlt: 'Stipendium Hungaricum logo',
@@ -104,6 +181,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'turkiye-scholarships',
+		program: 'TURKIYE_SCHOLARSHIPS',
 		label: 'Türkiye Scholarships',
 		imagePath: '/img/schoolarship/turkiye.jpg',
 		imageAlt: 'Türkiye Scholarships logo',
@@ -112,6 +190,7 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'csc-scholarship',
+		program: 'CSC',
 		label: 'CSC Scholarship',
 		imagePath: '/img/schoolarship/china scholarshi[p.jpg',
 		imageAlt: 'CSC Scholarship logo',
@@ -120,23 +199,19 @@ const scholarshipCategories = [
 	},
 	{
 		id: 'australia-awards',
+		program: 'AUSTRALIA_AWARDS',
 		label: 'Australia Awards',
 		imagePath: '/img/schoolarship/australia.jpg',
 		imageAlt: 'Australia Awards logo',
 		title: 'Australia Awards Stories',
 		description: 'Experiences from students supported by Australia Awards Scholarships.',
 	},
-	{
-		id: 'other-scholarships',
-		label: 'Other Scholarships',
-		imagePath: '/img/logo/golden-ticket-symbol.svg',
-		imageAlt: '',
-		title: 'Other Scholarship Stories',
-		description: 'Experiences from recipients of other government-funded scholarship programmes.',
-	},
 ] as const;
 
 type ScholarshipId = typeof scholarshipCategories[number]['id'];
+type CommunityInquiry = Omit<BoardArticlesInquiry, 'search'> & {
+	search: BoardArticlesInquiry['search'] & { scholarshipProgram?: ScholarshipProgram };
+};
 
 interface ScholarshipRailProps {
 	selectedScholarship: ScholarshipId;
@@ -375,17 +450,15 @@ const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps
 
 const Community: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
+	const user = useReactiveVar(userVar);
 	const storiesHeadingRef = useRef<HTMLElement>(null);
 	const routeCategory = router.query?.articleCategory as BoardArticleCategory | undefined;
 	const routeStoryTopic = router.query?.storyTopic as BoardArticleStoryTopic | undefined;
-	const [searchCommunity, setSearchCommunity] = useState<BoardArticlesInquiry>(initialInput);
+	const [searchCommunity, setSearchCommunity] = useState<CommunityInquiry>(initialInput);
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
 	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
-	const selectedScholarshipContent =
-		scholarshipCategories.find((category) => category.id === selectedScholarship) ?? scholarshipCategories[0];
 	const selectedTopic = searchCommunity.search.storyTopic ?? '';
-	const isProgrammePreview = selectedScholarship !== 'all';
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 
@@ -406,7 +479,7 @@ const Community: NextPage = ({ initialInput }: T) => {
 			setSearchCommunity((current) => ({
 				...current,
 				page: 1,
-				search: { storyTopic: routeStoryTopic },
+				search: { ...current.search, articleCategory: undefined, storyTopic: routeStoryTopic },
 			}));
 			return;
 		}
@@ -415,13 +488,15 @@ const Community: NextPage = ({ initialInput }: T) => {
 			setSearchCommunity((current) => ({
 				...current,
 				page: 1,
-				search: { articleCategory: routeCategory },
+				search: { ...current.search, storyTopic: undefined, articleCategory: routeCategory },
 			}));
 			return;
 		}
 
 		if (searchCommunity.search.articleCategory || searchCommunity.search.storyTopic) {
-			setSearchCommunity((current) => ({ ...current, page: 1, search: {} }));
+			setSearchCommunity((current) => ({
+				...current, page: 1, search: { ...current.search, articleCategory: undefined, storyTopic: undefined },
+			}));
 		}
 	}, [routeCategory, routeStoryTopic, router.isReady]);
 
@@ -432,7 +507,14 @@ const Community: NextPage = ({ initialInput }: T) => {
 		});
 
 	const scholarshipSelectHandler = (scholarship: ScholarshipId) => {
+		const scholarshipProgram = scholarshipCategories.find((category) => category.id === scholarship)?.program;
 		setSelectedScholarship(scholarship);
+		setSearchCommunity((current) => {
+			const { scholarshipProgram: _currentProgram, ...search } = current.search;
+			return {
+				...current, page: 1, search: scholarshipProgram ? { ...search, scholarshipProgram } : search,
+			};
+		});
 		window.requestAnimationFrame(() => {
 			const heading = storiesHeadingRef.current;
 			if (!heading) return;
@@ -449,7 +531,7 @@ const Community: NextPage = ({ initialInput }: T) => {
 		setSearchCommunity((current) => ({
 			...current,
 			page: 1,
-			search: value ? { storyTopic: value } : {},
+			search: { ...current.search, articleCategory: undefined, storyTopic: value || undefined },
 		}));
 		router
 			.push(
@@ -474,62 +556,30 @@ const Community: NextPage = ({ initialInput }: T) => {
 		}
 	};
 
+	const openArticle = (article: BoardArticle) => router.push({
+		pathname: '/community/detail', query: { articleCategory: article.articleCategory, id: article._id },
+	});
+	const openAuthor = (article: BoardArticle) => {
+		const memberId = article.memberData?._id;
+		if (memberId) router.push(memberId === user?._id ? '/mypage' : `/member?memberId=${memberId}`).then();
+	};
+
 	return (
 		<div id="community-list-page">
-			<div className="stories-hero-stage">
-				<section className="stories-hero" aria-labelledby="student-stories-title">
-					<div className="stories-hero-visual" aria-hidden="true">
-						<img src="/img/hero/community2.jpg" alt="" />
-					</div>
-					<div className="stories-hero-shade" aria-hidden="true" />
-					<div className="container stories-hero-content">
-						<Typography className="stories-breadcrumb">Home / Student Stories</Typography>
-						<Typography component="h1" id="student-stories-title">
-							Student Stories
-						</Typography>
-						<Typography className="stories-kicker">
-							Real journeys. <span>Real experiences.</span> Real advice.
-						</Typography>
-						<Typography className="stories-intro">
-							Discover honest experiences from students who studied abroad through government scholarship opportunities.
-						</Typography>
-					</div>
-				</section>
-			</div>
-
 			<div className="container stories-container">
 				<main className="stories-content" id="community-stories">
-					<header className="stories-heading" ref={storiesHeadingRef}>
-						<Stack className="stories-heading-copy">
-							<Typography component="p" className="section-eyebrow">
-								Scholarship journeys
-							</Typography>
-							<Typography component="h2">{selectedScholarshipContent.title}</Typography>
-							<Typography>{selectedScholarshipContent.description}</Typography>
-						</Stack>
+					<header className="library-heading" ref={storiesHeadingRef}>
+						<div>
+							<Typography component="h1" id="student-stories-title">Student Stories</Typography>
+							<Typography>Real experiences, practical advice, and scholarship journeys from students around the world.</Typography>
+						</div>
+						<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
+							Write a Story
+						</Button>
 					</header>
 
 					<div className="story-browsing-zone">
 						<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
-					</div>
-
-					{isProgrammePreview && (
-						<Stack className="programme-preview-notice" role="status">
-							<InfoOutlinedIcon aria-hidden="true" />
-							<Typography>
-								Scholarship-specific story filtering will be available as programme data is added.
-							</Typography>
-						</Stack>
-					)}
-
-					<div className="community-results-heading">
-						<Stack className="community-results-copy">
-							<Typography component="h3">Community Stories</Typography>
-							<Typography>Real experiences, practical advice, and inspiring journeys from students around the world.</Typography>
-						</Stack>
-						<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
-							Write a Story
-						</Button>
 					</div>
 
 					<div className="story-filter-bar" aria-label="Community story filters">
@@ -583,14 +633,12 @@ const Community: NextPage = ({ initialInput }: T) => {
 						</Stack>
 					) : boardArticles.length > 0 ? (
 						<div className="stories-grid">
-							{boardArticles.map((boardArticle) => (
-								<div
-									className={`story-feed-item category-${boardArticle.articleCategory.toLowerCase()}${
-										boardArticle.articleImage?.trim() ? '' : ' is-image-placeholder'
-									}`}
-									key={boardArticle._id}
-								>
-									<CommunityCard boardArticle={boardArticle} likeArticleHandler={likeArticleHandler} />
+							{boardArticles.map((article) => (
+								<div className={`story-feed-item category-${article.articleCategory.toLowerCase()}${
+									article.articleImage?.trim() ? '' : ' is-image-placeholder'
+								}`} key={article._id}>
+									<AcademicStory article={article} onOpen={openArticle} onAuthor={openAuthor}
+										onLike={(id) => likeArticleHandler(user, id)} />
 								</div>
 							))}
 						</div>
