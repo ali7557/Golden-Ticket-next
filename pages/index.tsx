@@ -3,7 +3,7 @@ import useDeviceDetect from '../libs/hooks/useDeviceDetect';
 import withLayoutMain from '../libs/components/layout/LayoutHome';
 import CommunityBoards from '../libs/components/homepage/CommunityBoards';
 import TopAgents from '../libs/components/homepage/TopAgents';
-import Events from '../libs/components/homepage/Events';
+import OpportunityBanner from '../libs/components/homepage/OpportunityBanner';
 import { Stack } from '@mui/material';
 import FeaturedScholarships from '../libs/components/homepage/FeaturedScholarships';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -21,8 +21,8 @@ const Home: NextPage = () => {
 		return (
 			<Stack className={'home-page'}>
 				<FeaturedScholarships />
+				<OpportunityBanner />
 				<TopAgents />
-				<Events />
 				<CommunityBoards />
 			</Stack>
 		);
@@ -30,8 +30,8 @@ const Home: NextPage = () => {
 		return (
 			<Stack className={'home-page'}>
 				<FeaturedScholarships />
+				<OpportunityBanner />
 				<TopAgents />
-				<Events />
 				<CommunityBoards />
 			</Stack>
 		);

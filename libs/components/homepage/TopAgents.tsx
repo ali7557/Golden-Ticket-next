@@ -11,6 +11,13 @@ interface TopAgentsProps {
 	initialInput: { page: number; limit: number };
 }
 
+const HOME_MENTOR_MEMBER_IDS = [
+	'6a84471f95fdaacf68aff6fe', // Linh Nguyen
+	'6a7b0268964337395cc211f3', // Ethan Miller
+	'6a81a188b68d390aa7f9eb5d', // Gozal
+	'6a843c7995fdaacf68aff6cc', // Arjun Mehta
+];
+
 const TopAgents = ({ initialInput }: TopAgentsProps) => {
 	const [mentorProfiles, setMentorProfiles] = useState<PublicMentorProfile[]>([]);
 	const { loading } = useQuery(GET_MENTORS, {
@@ -19,10 +26,14 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => setMentorProfiles(data?.getMentors?.list || []),
 	});
-	const mentors = useMemo(
-		() => Array.from(new Map(mentorProfiles.filter(Boolean).map((mentor) => [mentor.memberId, mentor])).values()).slice(0, 4),
-		[mentorProfiles],
-	);
+	const mentors = useMemo(() => {
+		const uniqueMentors = Array.from(new Map(mentorProfiles.filter(Boolean).map((mentor) => [mentor.memberId, mentor])).values());
+		const mentorsByMemberId = new Map(uniqueMentors.map((mentor) => [mentor.memberId, mentor]));
+
+		return HOME_MENTOR_MEMBER_IDS
+			.map((memberId) => mentorsByMemberId.get(memberId))
+			.filter((mentor): mentor is PublicMentorProfile => Boolean(mentor));
+	}, [mentorProfiles]);
 
 	if (loading && !mentors.length) return null;
 	if (!mentors.length) return null;
@@ -32,9 +43,9 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 			<Stack className="container">
 				<Stack className="info-box">
 					<Box component="div" className="left">
-						<span className="section-eyebrow">MENTOR COMMUNITY</span>
-						<h2 id="top-mentors-title">Real guidance from people who've been there.</h2>
-						<p className="mentor-description">Connect with scholarship recipients and international students studying around the world.</p>
+						<span id="top-mentors-title" className="section-eyebrow">MENTOR COMMUNITY</span>
+
+						<p className="mentor-description">Get guidance from students who've been through the process.</p>
 					</Box>
 					<Link href="/agent" className="mentors-link">View all mentors</Link>
 				</Stack>

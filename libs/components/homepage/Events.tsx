@@ -3,7 +3,9 @@ import Image from 'next/image';
 import { Box, Stack } from '@mui/material';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
-import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import ChatRoundedIcon from '@mui/icons-material/ChatRounded';
+import CoPresentRoundedIcon from '@mui/icons-material/CoPresentRounded';
 import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
@@ -92,7 +94,7 @@ const gridVariants = {
 const cardVariants = {
 	hidden: { opacity: 0, y: 20 },
 	visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } },
-	hover: { y: -4, transition: { duration: 0.22, ease: 'easeOut' } },
+	hover: { y: 0, transition: { duration: 0.22, ease: 'easeOut' } },
 };
 
 const imageVariants = {
@@ -123,109 +125,71 @@ const compactBadgeVariants = {
 	hover: { scale: 1, transition: compactTransition },
 };
 
+const eventDateParts = (date: string) => {
+	const [day, month] = date.split(' ');
+	return { day, month: month.slice(0, 3).toUpperCase() };
+};
+
 const EventMeta = ({ event }: { event: EventItem }) => {
 	const LocationIcon = event.location === 'Online' ? LanguageRoundedIcon : LocationOnRoundedIcon;
 
 	return (
 		<div className="event-meta">
-			<span>
-				<CalendarMonthRoundedIcon aria-hidden="true" />
-				{event.date}
-			</span>
-			<span>
-				<AccessTimeRoundedIcon aria-hidden="true" />
-				{event.time}
-			</span>
-			<span>
-				<LocationIcon aria-hidden="true" />
-				{event.location}
-			</span>
+			<span><AccessTimeRoundedIcon aria-hidden="true" />{event.time}</span>
+			<i aria-hidden="true" />
+			<span><LocationIcon aria-hidden="true" />{event.location}</span>
 		</div>
 	);
 };
 
-const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => (
-	<motion.article
-		className="event-card event-card-featured"
-		variants={cardVariants}
-		whileHover={shouldReduceMotion ? undefined : 'hover'}
-	>
-		<div className="event-image-wrap">
-			<motion.div className="event-featured-image" variants={imageVariants}>
-				<Image
-					src={event.image}
-					alt={event.imageAlt}
-					fill
-					sizes="(max-width: 768px) calc(100vw - 32px), (max-width: 1100px) 50vw, 820px"
-				/>
-			</motion.div>
-			<div className="event-image-overlay" aria-hidden="true" />
-			<span className="featured-event-badge">
-				<EventAvailableRoundedIcon aria-hidden="true" />
-				Featured Event
-			</span>
-		</div>
-		<div className="event-content">
-			<div className="event-copy">
-				<span className="event-type">{event.type}</span>
-				<h3>{event.title}</h3>
-				<p>{event.description}</p>
-			</div>
-			<div className="event-footer">
-				<EventMeta event={event} />
-			</div>
-		</div>
-	</motion.article>
-);
-
-const CompactEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => {
-	const [day, month] = event.date.split(' ');
-	const presentation =
-		event.id === 'study-in-korea-university-fair'
-			? 'fair'
-			: event.id === 'ask-an-international-student'
-			? 'qa'
-			: 'webinar';
+const FeaturedEventCard = ({ event, shouldReduceMotion }: { event: EventItem; shouldReduceMotion: boolean | null }) => {
+	const { day, month } = eventDateParts(event.date);
 
 	return (
-		<motion.article
-			className={`event-card event-card-compact event-card-compact-${presentation}`}
-			variants={compactCardVariants}
-			whileHover={shouldReduceMotion ? undefined : 'hover'}
-		>
-			<motion.div
-				className="event-date-badge"
-				variants={compactBadgeVariants}
-				aria-label={`${day} ${month}`}
-			>
-				<strong>{day}</strong>
-				<span>{month.slice(0, 3)}</span>
-			</motion.div>
+		<motion.article className="event-card event-card-featured" variants={cardVariants} whileHover={shouldReduceMotion ? undefined : 'hover'}>
+			<div className="event-image-wrap">
+				<motion.div className="event-featured-image" variants={imageVariants}>
+					<Image src={event.image} alt={event.imageAlt} fill sizes="(max-width: 768px) calc(100vw - 36px), (max-width: 1100px) calc(100vw - 64px), 540px" />
+				</motion.div>
+				<div className="featured-event-date" aria-label={event.date}><strong>{day}</strong><span>{month}</span></div>
+			</div>
 			<div className="event-content">
 				<div className="event-copy">
 					<span className="event-type">{event.type}</span>
 					<h3>{event.title}</h3>
+					<p>{event.description}</p>
 				</div>
 				<div className="event-footer">
 					<EventMeta event={event} />
+					<span className="event-action-label">{event.cta}<ArrowForwardRoundedIcon aria-hidden="true" /></span>
 				</div>
-			</div>
-			<div className="event-image-wrap">
-				<motion.div className="event-compact-image" variants={compactImageVariants}>
-					<Image
-						src={event.image}
-						alt={event.imageAlt}
-						fill
-						loading="lazy"
-						sizes="(max-width: 420px) calc(100vw - 32px), (max-width: 768px) 42vw, (max-width: 1100px) 18vw, 250px"
-					/>
-				</motion.div>
-				<motion.div className="event-compact-overlay" variants={compactOverlayVariants} aria-hidden="true" />
 			</div>
 		</motion.article>
 	);
 };
 
+const CompactEventCard = ({ event, shouldReduceMotion, index }: { event: EventItem; shouldReduceMotion: boolean | null; index: number }) => {
+	const { day, month } = eventDateParts(event.date);
+	const TimelineIcon = index === 0 ? CalendarMonthRoundedIcon : index === 1 ? ChatRoundedIcon : CoPresentRoundedIcon;
+
+	return (
+		<motion.article className="event-card event-card-compact" variants={compactCardVariants} whileHover={shouldReduceMotion ? undefined : 'hover'}>
+			<span className="event-timeline-node"><TimelineIcon aria-hidden="true" /></span>
+			<div className="event-date" aria-label={event.date}><strong>{day}</strong><span>{month}</span></div>
+			<div className="event-content">
+				<span className="event-type">{event.type}</span>
+				<h3>{event.title}</h3>
+				<EventMeta event={event} />
+			</div>
+			<div className="event-image-wrap">
+				<motion.div className="event-compact-image" variants={compactImageVariants}>
+					<Image src={event.image} alt={event.imageAlt} fill loading="lazy" sizes="92px" />
+				</motion.div>
+			</div>
+			<span className="event-row-arrow" aria-hidden="true"><ArrowForwardRoundedIcon /></span>
+		</motion.article>
+	);
+};
 const Events = () => {
 	const shouldReduceMotion = useReducedMotion();
 	const featuredEvent = events.find((event) => event.featured) ?? events[0];
@@ -250,9 +214,9 @@ const Events = () => {
 					<motion.div className="events-layout" variants={gridVariants}>
 						<FeaturedEventCard event={featuredEvent} shouldReduceMotion={shouldReduceMotion} />
 						<div className="compact-events">
-							<h3 className="schedule-title">Up next</h3>
-							{compactEvents.map((event) => (
-								<CompactEventCard event={event} shouldReduceMotion={shouldReduceMotion} key={event.id} />
+							<h3 className="schedule-title">Next up</h3>
+							{compactEvents.map((event, index) => (
+								<CompactEventCard event={event} shouldReduceMotion={shouldReduceMotion} index={index} key={event.id} />
 							))}
 						</div>
 					</motion.div>
