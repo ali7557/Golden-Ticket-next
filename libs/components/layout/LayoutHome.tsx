@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Top from '../Top';
 import Footer from '../Footer';
 import { Box, Stack } from '@mui/material';
-import HeaderFilter from '../homepage/HeaderFilter';
 import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
@@ -96,10 +95,6 @@ const withLayoutMain = (Component: any) => {
 							<HeroCarousel />
 						</Box>
 					</Box>
-
-					<Stack className={'hero-search'}>
-						<HeaderFilter />
-					</Stack>
 
 					<Stack className={'hero-stats'}>
 						{scholarshipStats.map(({ value, label, iconSrc, iconAlt }) => (

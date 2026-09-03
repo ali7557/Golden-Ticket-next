@@ -2124,7 +2124,7 @@ body::-webkit-scrollbar {
 	}
 }
 
-/* Premium homepage finish — visual polish only; geometry and behavior stay unchanged. */
+/* Premium homepage finish ??visual polish only; geometry and behavior stay unchanged. */
 #pc-wrap:has(.golden-ticket-hero) {
 	#top .navbar .navbar-main {
 		background: #ffffff;
@@ -2404,14 +2404,14 @@ body::-webkit-scrollbar {
 /* Homepage popular study destinations */
 #pc-wrap > .popular-study-destinations {
 	width: 100%;
-	padding: 80px 0;
+	padding: 58px 0 60px;
 	overflow: hidden;
 	background: #f8f9fa;
 	font-family: 'Plus Jakarta Sans', sans-serif;
 
 	.popular-destinations-heading {
 		width: min(760px, calc(100% - 64px));
-		margin: 0 auto 36px;
+		margin: 0 auto 32px;
 		box-sizing: border-box;
 		text-align: center;
 
@@ -2462,12 +2462,14 @@ body::-webkit-scrollbar {
 	.popular-destinations-scroll {
 		width: calc(100% - 32px);
 		margin-inline: auto;
-		padding: 8px 4px 32px;
+		padding: 6px 4px 0;
 		overflow: hidden;
 		box-sizing: border-box;
 		scrollbar-width: thin;
-		scrollbar-color: rgba(179, 159, 211, 0.58) transparent;
+		scrollbar-color: rgba(11, 37, 84, 0.32) transparent;
 		-webkit-overflow-scrolling: touch;
+		mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
 
 		&::-webkit-scrollbar {
 			height: 6px;
@@ -2479,11 +2481,11 @@ body::-webkit-scrollbar {
 
 		&::-webkit-scrollbar-thumb {
 			border-radius: 999px;
-			background: rgba(179, 159, 211, 0.52);
+			background: rgba(11, 37, 84, 0.28);
 		}
 
 		&:focus-visible {
-			outline: 3px solid rgba(109, 69, 199, 0.24);
+			outline: 3px solid rgba(11, 37, 84, 0.24);
 			outline-offset: 3px;
 			border-radius: 18px;
 		}
@@ -2520,24 +2522,24 @@ body::-webkit-scrollbar {
 	}
 
 	.popular-destination-card {
-		width: 194px;
-		height: 294px;
+		width: 210px;
+		height: 245px;
 		display: flex;
 		overflow: hidden;
-		flex: 0 0 194px;
+		flex: 0 0 210px;
 		flex-direction: column;
-		border: 1px solid var(--homepage-divider);
-		border-radius: 18px;
-		background: var(--homepage-surface-card);
-		box-shadow: var(--homepage-card-shadow);
+		border: 1px solid #e2e5e9;
+		border-radius: 14px;
+		background: #ffffff;
+		box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
 
 		.popular-destination-photo {
 			position: relative;
 			width: 100%;
-			height: 63%;
+			height: 155px;
 			overflow: hidden;
-			flex: 0 0 63%;
-			background: var(--luxury-lavender);
+			flex: 0 0 155px;
+			background: #f8f9fa;
 		}
 
 		.popular-destination-image {
@@ -2545,29 +2547,11 @@ body::-webkit-scrollbar {
 			transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 		}
 
-		.popular-destination-photo:not(.popular-destination-photo-placeholder)::after {
-			position: absolute;
-			right: 0;
-			bottom: 0;
-			left: 0;
-			z-index: 1;
-			height: 30%;
-			background: linear-gradient(
-				to bottom,
-				rgba(255, 255, 255, 0) 0%,
-				rgba(255, 255, 255, 0.1) 48%,
-				rgba(255, 255, 255, 0.3) 76%,
-				var(--homepage-surface-card) 100%
-			);
-			content: '';
-			pointer-events: none;
-		}
-
 		.popular-destination-photo-placeholder {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			background: linear-gradient(145deg, #f5f1eb 0%, #ece7e0 100%);
+			background: #f0f2f4;
 
 			&::after {
 				position: absolute;
@@ -2590,18 +2574,18 @@ body::-webkit-scrollbar {
 			top: 14px;
 			left: 14px;
 			z-index: 2;
-			width: 46px;
-			height: 38px;
+			width: 38px;
+			height: 32px;
 			padding: 5px;
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
 			box-sizing: border-box;
-			border: 1px solid var(--homepage-divider);
-			border-radius: 12px;
-			background: var(--homepage-surface-card);
-			box-shadow: var(--homepage-card-shadow);
-			backdrop-filter: blur(10px);
+			border: 1px solid #e2e5e9;
+			border-radius: 9px;
+			background: #ffffff;
+			box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);
+
 
 			img {
 				width: auto;
@@ -2622,14 +2606,14 @@ body::-webkit-scrollbar {
 			align-items: center;
 			justify-content: center;
 			gap: 6px;
-			background: var(--homepage-surface-card);
+			background: #ffffff;
 			text-align: center;
 
 			.popular-destination-name {
 				display: -webkit-box;
 				overflow: hidden;
-				color: var(--luxury-ink);
-				font-size: 19px;
+				color: #111827;
+				font-size: 16px;
 				font-weight: 720;
 				letter-spacing: -0.02em;
 				line-height: 1.25;
@@ -2640,7 +2624,7 @@ body::-webkit-scrollbar {
 			.popular-destination-subtitle {
 				overflow: hidden;
 				max-width: 100%;
-				color: var(--luxury-muted);
+				color: #6b7280;
 				font-size: 13px;
 				font-weight: 500;
 				line-height: 1.3;
@@ -2664,7 +2648,7 @@ body::-webkit-scrollbar {
 
 @media (max-width: 1024px) {
 	#pc-wrap > .popular-study-destinations {
-		padding: 62px 0 68px;
+		padding: 50px 0 56px;
 
 		.popular-destinations-scroll {
 			overflow-x: auto;
@@ -2684,15 +2668,20 @@ body::-webkit-scrollbar {
 		}
 
 		.popular-destination-card {
-			width: 188px;
-			height: 290px;
-			flex-basis: 188px;
+			width: 195px;
+			height: 240px;
+			flex-basis: 195px;
+
+			.popular-destination-photo {
+				height: 150px;
+				flex-basis: 150px;
+			}
 
 			.popular-destination-content {
 				padding: 16px 14px;
 
 				.popular-destination-name {
-					font-size: 17px;
+					font-size: 16px;
 				}
 			}
 		}
@@ -3125,7 +3114,7 @@ body::-webkit-scrollbar {
 	margin-right: 8px;
 }
 
-/* Homepage masthead — light premium presentation */
+/* Homepage masthead ??light premium presentation */
 #pc-wrap {
 	#top .navbar .navbar-main {
 		height: 80px;
@@ -4479,7 +4468,7 @@ body::-webkit-scrollbar {
 		}
 
 		.hero-actions {
-			margin-top: 18px;
+			margin-top: 32px;
 
 			.hero-cta {
 				min-height: 48px;
@@ -4557,7 +4546,7 @@ body::-webkit-scrollbar {
 		.hero-stats {
 			width: calc(100% + 48px);
 			min-height: 96px;
-			margin-top: 18px;
+			margin-top: 32px;
 			margin-left: -24px;
 			box-shadow: 0 4px 12px rgba(17, 24, 39, 0.035);
 
@@ -4850,6 +4839,7 @@ body::-webkit-scrollbar {
 		}
 
 		.hero-stats {
+			margin-top: 32px;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 
 			.stat-card .stat-icon {

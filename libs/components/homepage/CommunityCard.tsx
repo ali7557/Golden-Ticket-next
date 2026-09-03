@@ -18,7 +18,12 @@ const plainText = (value?: string) => value
 	.replace(/\s+/g, ' ')
 	.trim() || '';
 
-const CommunityCard = ({ article }: { article: BoardArticle }) => {
+interface CommunityCardProps {
+	article: BoardArticle;
+	isActive: boolean;
+}
+
+const CommunityCard = ({ article, isActive }: CommunityCardProps) => {
 	const image = article?.articleImage ? `${process.env.REACT_APP_API_URL}/${article.articleImage}` : '/img/event.svg';
 	const author = article?.memberData?.memberFullName?.trim() || article?.memberData?.memberNick?.trim();
 	const authorImage = getMemberImageSrc(article?.memberData?.memberImage);
@@ -27,17 +32,17 @@ const CommunityCard = ({ article }: { article: BoardArticle }) => {
 	const excerpt = plainText(article?.articleContent);
 
 	return (
-		<Link href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`} className="story-card">
-			<div className="story-cover"><img src={image} alt="" loading="lazy" /></div>
-			<div className="story-body">
-				<span className="story-category">{String(article?.articleCategory || 'Community').replace(/_/g, ' ')}</span>
+		<Link href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`} className="story-card" aria-current={isActive ? 'true' : undefined}>
+			<div className="story-image"><img src={image} alt={article?.articleTitle || ''} loading="lazy" sizes="(max-width: 768px) calc(100vw - 36px), (max-width: 1199px) 74vw, 640px" /></div>
+			<div className="story-content">
+				<span className="story-category">Student journey</span>
 				<h3>{article?.articleTitle}</h3>
-				{excerpt && <p>{excerpt}</p>}
+				{isActive && excerpt && <p className="story-excerpt">{excerpt}</p>}
 				<div className="story-footer">
-					<div className="story-student">
+					{(author || address) && <div className="story-student">
 						<img src={authorImage} alt="" loading="lazy" />
 						<div>{author && <strong>{author}</strong>}{address && <span>{code && <i className={`fi fi-${code}`} aria-hidden="true" />}{address}</span>}</div>
-					</div>
+					</div>}
 					<span className="story-read">Read story <ArrowForwardRoundedIcon /></span>
 				</div>
 			</div>

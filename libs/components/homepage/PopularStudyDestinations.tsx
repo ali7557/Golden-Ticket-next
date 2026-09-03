@@ -169,14 +169,6 @@ const PopularStudyDestinations = () => {
 				<motion.li
 					className="popular-destination-card"
 					key={`${destination.id}-${isDuplicate ? 'duplicate' : 'primary'}`}
-					whileHover={
-						shouldReduceMotion
-							? undefined
-							: {
-									y: -4,
-									boxShadow: '0 19px 40px rgba(53, 34, 93, 0.15), 0 7px 16px rgba(53, 34, 93, 0.08)',
-							  }
-					}
 				>
 					<div className="popular-destination-photo">
 						<Image
@@ -184,7 +176,7 @@ const PopularStudyDestinations = () => {
 							src={destination.imagePath}
 							alt={`${destination.displayName} study destination`}
 							fill
-							sizes="(max-width: 767px) 178px, (max-width: 1024px) 188px, 204px"
+							sizes="(max-width: 767px) 175px, (max-width: 1024px) 195px, 210px"
 							style={{ objectPosition: destination.imagePosition }}
 						/>
 						<span className="popular-destination-flag-badge" aria-hidden="true">
@@ -234,6 +226,8 @@ const PopularStudyDestinations = () => {
 					animate={controls}
 					onHoverStart={() => controls.stop()}
 					onHoverEnd={resumeMarquee}
+					onFocusCapture={() => controls.stop()}
+					onBlurCapture={resumeMarquee}
 				>
 					{[false, true].map(renderDestinationGroup)}
 				</motion.div>

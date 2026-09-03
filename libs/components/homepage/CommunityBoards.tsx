@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Stack, Typography } from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Keyboard, Pagination } from 'swiper';
 import CommunityCard from './CommunityCard';
 import { BoardArticle } from '../../types/board-article/board-article';
 import { GET_BOARD_ARTICLES } from '../../../apollo/user/query';
@@ -11,6 +13,7 @@ import { BoardArticleCategory } from '../../enums/board-article.enum';
 
 const CommunityBoards = () => {
 	const [articles, setArticles] = useState<BoardArticle[]>([]);
+	const [activeIndex, setActiveIndex] = useState(0);
 	useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'network-only',
 		variables: {
@@ -33,11 +36,30 @@ const CommunityBoards = () => {
 					</div>
 					<Link href="/community?articleCategory=FREE" className="stories-link">Explore community <ArrowForwardRoundedIcon /></Link>
 				</Stack>
-				{articles.length > 0 && (
-					<div className="community-main">
-						{articles.slice(0, 3).map((article) => <CommunityCard article={article} key={article._id} />)}
-					</div>
-				)}
+				<div className="stories-carousel">
+					<Swiper
+						className="stories-swiper"
+						slidesPerView="auto"
+						centeredSlides
+						spaceBetween={20}
+						speed={500}
+						modules={[Keyboard, Pagination]}
+						keyboard={{ enabled: true, onlyInViewport: true }}
+						pagination={{ el: '.stories-pagination', clickable: true }}
+						watchOverflow
+						observer
+						observeParents
+						breakpoints={{ 769: { spaceBetween: 22 } }}
+						onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
+					>
+						{articles.slice(0, 3).map((article, index) => (
+							<SwiperSlide className="story-slide" key={article._id}>
+								<CommunityCard article={article} isActive={index === activeIndex} />
+							</SwiperSlide>
+						))}
+					</Swiper>
+					{articles.length > 1 && <div className="stories-pagination" aria-label="Choose a story" />}
+				</div>
 			</Stack>
 		</Stack>
 	);

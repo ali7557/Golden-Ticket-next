@@ -20,6 +20,17 @@ const universities = [
 ];
 
 const LeadingUniversities = () => {
+	const renderUniversityGroup = (isDuplicate: boolean) => (
+		<div className="university-group" aria-hidden={isDuplicate || undefined}>
+			{universities.map((university) => (
+				<div className="university-logo-card" key={university.name + (isDuplicate ? '-duplicate' : '-primary')} tabIndex={isDuplicate ? -1 : 0}>
+					<Image className="university-logo-image" src={university.image} alt="" width={140} height={60} />
+					<span className="university-name">{university.name}</span>
+				</div>
+			))}
+		</div>
+	);
+
 	return (
 		<Box
 			component="section"
@@ -34,14 +45,8 @@ const LeadingUniversities = () => {
 
 			<div className="university-marquee" tabIndex={0} aria-label="Leading universities">
 				<div className="university-track">
-					<div className="university-group">
-						{universities.map((university) => (
-							<div className="university-logo-card" key={university.name} tabIndex={0}>
-								<Image className="university-logo-image" src={university.image} alt="" width={140} height={60} />
-								<span className="university-name">{university.name}</span>
-							</div>
-						))}
-					</div>
+					{renderUniversityGroup(false)}
+					{renderUniversityGroup(true)}
 				</div>
 			</div>
 		</Box>
