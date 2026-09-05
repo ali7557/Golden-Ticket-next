@@ -2646,12 +2646,12 @@ body::-webkit-scrollbar {
 	padding: 0;
 	overflow: hidden;
 	display: block;
-	border-top: 1px solid rgba(255, 255, 255, 0.14);
+	border-top: 1px solid rgba(184, 199, 218, 0.24);
 	background: #0b2554;
 
 	.home-footer {
 		width: 100%;
-		color: #afa9ec;
+		color: #b8c7da;
 		font-family: $font;
 	}
 
@@ -2670,7 +2670,7 @@ body::-webkit-scrollbar {
 		justify-content: space-between;
 		gap: 24px;
 		box-sizing: border-box;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+		border-bottom: 1px solid rgba(184, 199, 218, 0.24);
 	}
 
 	.footer-cta-copy {
@@ -2679,7 +2679,7 @@ body::-webkit-scrollbar {
 		max-width: 670px;
 
 		.footer-eyebrow {
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 12px;
 			font-weight: 800;
 			letter-spacing: 0.15em;
@@ -2689,7 +2689,7 @@ body::-webkit-scrollbar {
 
 		h2 {
 			margin: 6px 0 0;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: clamp(28px, 2.6vw, 39px);
 			font-weight: 760;
 			letter-spacing: -0.04em;
@@ -2722,19 +2722,21 @@ body::-webkit-scrollbar {
 			text-transform: none;
 
 			&:focus-visible {
-				outline: 3px solid rgba(119, 77, 186, 0.28);
+				outline: 3px solid rgba(212, 167, 44, 0.32);
 				outline-offset: 3px;
 			}
 		}
 
 		.footer-cta-primary {
 			gap: 8px;
-			background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
-			box-shadow: var(--homepage-card-shadow);
-			color: #fff;
+			border: 1px solid rgba(255, 255, 255, 0.24);
+			background: #123c70;
+			box-shadow: 0 8px 20px rgba(3, 15, 32, 0.18);
+			color: #ffffff;
 
 			&:hover {
-				background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
+				border-color: #d4a72c;
+				background: #174a86;
 			}
 			svg {
 				width: 18px;
@@ -2743,13 +2745,14 @@ body::-webkit-scrollbar {
 		}
 
 		.footer-cta-secondary {
-			border: 1px solid var(--homepage-divider);
-			background: var(--homepage-surface-card);
-			color: var(--luxury-violet);
+			border: 1px solid rgba(255, 255, 255, 0.42);
+			background: transparent;
+			color: #ffffff;
 
 			&:hover {
-				background: var(--homepage-surface-card);
-				border-color: var(--luxury-violet);
+				border-color: rgba(255, 255, 255, 0.56);
+				background: rgba(255, 255, 255, 0.08);
+				color: #ffffff;
 			}
 		}
 	}
@@ -2768,14 +2771,14 @@ body::-webkit-scrollbar {
 			border-radius: 8px;
 
 			&:focus-visible {
-				outline: 3px solid rgba(119, 77, 186, 0.28);
+				outline: 3px solid rgba(212, 167, 44, 0.32);
 				outline-offset: 4px;
 			}
 		}
 
 		.home-footer-logo {
-			width: 172px;
-			height: 50px;
+			width: 300px;
+			height: 88px;
 			display: block;
 			object-fit: contain;
 			object-position: left center;
@@ -2783,14 +2786,14 @@ body::-webkit-scrollbar {
 
 		p {
 			max-width: 300px;
-			margin: 8px 0 0;
+			margin: 2px 0 0;
 			font-size: 13px;
 			line-height: 1.7;
 		}
 	}
 
 	.home-footer-socials {
-		margin-top: 8px;
+		margin-top: 4px;
 		display: flex;
 		gap: 8px;
 	}
@@ -2801,17 +2804,17 @@ body::-webkit-scrollbar {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid rgba(255, 255, 255, 0.14);
+		border: 1px solid rgba(184, 199, 218, 0.24);
 		border-radius: 50%;
 		background: rgba(255, 255, 255, 0.08);
-		color: #afa9ec;
+		color: #b8c7da;
 		cursor: default;
 		transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 
 		&:hover {
-			border-color: var(--luxury-violet);
+			border-color: #d4a72c;
 			background: rgba(255, 255, 255, 0.1);
-			color: #eeedfe;
+			color: #ffffff;
 		}
 
 		svg {
@@ -2828,7 +2831,7 @@ body::-webkit-scrollbar {
 
 		h3 {
 			margin: 0 0 4px;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 13px;
 			font-weight: 800;
 			letter-spacing: 0.06em;
@@ -2843,15 +2846,15 @@ body::-webkit-scrollbar {
 		align-items: center;
 
 		a {
-			color: #afa9ec;
+			color: #b8c7da;
 			font-size: 13px;
 			line-height: 1.4;
 
 			&:hover {
-				color: #eeedfe;
+				color: #ffffff;
 			}
 			&:focus-visible {
-				outline: 2px solid rgba(119, 77, 186, 0.3);
+				outline: 2px solid rgba(212, 167, 44, 0.34);
 				outline-offset: 4px;
 				border-radius: 3px;
 			}
@@ -2862,7 +2865,7 @@ body::-webkit-scrollbar {
 		min-height: 24px;
 		display: inline-flex;
 		align-items: center;
-		color: #afa9ec;
+		color: #b8c7da;
 		font-size: 13px;
 		line-height: 1.4;
 		cursor: default;
@@ -2873,7 +2876,7 @@ body::-webkit-scrollbar {
 
 		h3 {
 			margin: 0;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 13px;
 			font-weight: 800;
 		}
@@ -2891,10 +2894,10 @@ body::-webkit-scrollbar {
 		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 0;
 		padding: 4px;
-		border: 1px solid var(--homepage-divider);
+		border: 1px solid rgba(184, 199, 218, 0.28);
 		border-radius: 15px;
-		background: var(--homepage-surface-card);
-		box-shadow: var(--homepage-card-shadow);
+		background: rgba(255, 255, 255, 0.06);
+		box-shadow: 0 8px 20px rgba(3, 15, 32, 0.18);
 
 		input {
 			width: 100%;
@@ -2904,12 +2907,12 @@ body::-webkit-scrollbar {
 			border: 0;
 			border-radius: 11px 0 0 11px;
 			background: transparent;
-			color: #777080;
+			color: #ffffff;
 			font-family: $font;
 			font-size: 12px;
 
 			&::placeholder {
-				color: #a49dab;
+				color: #9fb0c5;
 			}
 		}
 
@@ -2918,16 +2921,16 @@ body::-webkit-scrollbar {
 			min-width: 92px;
 			padding: 0 13px;
 			border-radius: 11px;
-			background: var(--luxury-lavender);
-			color: var(--luxury-violet);
+			background: rgba(212, 167, 44, 0.18);
+			color: #f0cf69;
 			font-family: $font;
 			font-size: 11px;
 			font-weight: 800;
 			text-transform: none;
 
 			&.Mui-disabled {
-				background: var(--luxury-lavender);
-				color: var(--luxury-violet);
+				background: rgba(212, 167, 44, 0.18);
+				color: #f0cf69;
 				opacity: 1;
 			}
 		}
@@ -2936,12 +2939,12 @@ body::-webkit-scrollbar {
 	.home-footer-bottom {
 		margin-top: 14px;
 		padding-top: 8px;
-		border-top: 1px solid rgba(255, 255, 255, 0.14);
+		border-top: 1px solid rgba(184, 199, 218, 0.24);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 24px;
-		color: #afa9ec;
+		color: #b8c7da;
 
 		> div:first-child {
 			display: flex;
@@ -2950,7 +2953,7 @@ body::-webkit-scrollbar {
 		}
 
 		strong {
-			color: #afa9ec;
+			color: #b8c7da;
 			font-size: 11px;
 			font-weight: 750;
 		}
@@ -2965,10 +2968,14 @@ body::-webkit-scrollbar {
 		align-items: center;
 		gap: 18px;
 
+		a,
 		span {
-			color: var(--luxury-muted);
-			cursor: default;
+			color: #9fb0c5;
+			font-size: 11px;
+			line-height: 1.5;
 		}
+
+		a:hover { color: #ffffff; }
 	}
 }
 

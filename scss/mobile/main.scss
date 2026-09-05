@@ -1520,12 +1520,12 @@
 	padding: 0;
 	overflow: hidden;
 	display: block;
-	border-top: 1px solid #3c3489;
-	background: #26215c;
+	border-top: 1px solid rgba(184, 199, 218, 0.24);
+	background: #0b2554;
 
 	.home-footer {
 		width: 100%;
-		color: #afa9ec;
+		color: #b8c7da;
 		font-family: $font;
 	}
 
@@ -1540,10 +1540,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		border-bottom: 1px solid #3c3489;
+		border-bottom: 1px solid rgba(184, 199, 218, 0.24);
 
 		.footer-eyebrow {
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 10px;
 			font-weight: 800;
 			letter-spacing: 0.14em;
@@ -1553,7 +1553,7 @@
 
 		h2 {
 			margin: 7px 0 0;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: clamp(23px, 6.6vw, 29px);
 			font-weight: 760;
 			letter-spacing: -0.04em;
@@ -1586,16 +1586,19 @@
 			text-transform: none;
 
 			&:focus-visible {
-				outline: 3px solid rgba(119, 77, 186, 0.28);
+				outline: 3px solid rgba(212, 167, 44, 0.32);
 				outline-offset: 3px;
 			}
 		}
 
 		.footer-cta-primary {
 			gap: 9px;
-			background: linear-gradient(135deg, var(--luxury-violet), var(--luxury-violet-deep));
-			box-shadow: var(--homepage-card-shadow);
-			color: #fff;
+			border: 1px solid rgba(255, 255, 255, 0.24);
+			background: #123c70;
+			box-shadow: 0 8px 20px rgba(3, 15, 32, 0.18);
+			color: #ffffff;
+
+			&:hover { border-color: #d4a72c; background: #174a86; }
 
 			svg {
 				width: 17px;
@@ -1604,9 +1607,11 @@
 		}
 
 		.footer-cta-secondary {
-			border: 1px solid var(--homepage-divider);
-			background: var(--homepage-surface-card);
-			color: var(--luxury-violet);
+			border: 1px solid rgba(255, 255, 255, 0.42);
+			background: transparent;
+			color: #ffffff;
+
+			&:hover { border-color: rgba(255, 255, 255, 0.56); background: rgba(255, 255, 255, 0.08); }
 		}
 	}
 
@@ -1623,14 +1628,14 @@
 			border-radius: 8px;
 
 			&:focus-visible {
-				outline: 3px solid rgba(119, 77, 186, 0.28);
+				outline: 3px solid rgba(212, 167, 44, 0.32);
 				outline-offset: 4px;
 			}
 		}
 
 		.home-footer-logo {
-			width: 169px;
-			height: 55px;
+			width: 290px;
+			height: 93px;
 			display: block;
 			object-fit: contain;
 			object-position: left center;
@@ -1638,14 +1643,14 @@
 
 		p {
 			max-width: 330px;
-			margin: 8px 0 0;
+			margin: 2px 0 0;
 			font-size: 13px;
 			line-height: 1.65;
 		}
 	}
 
 	.home-footer-socials {
-		margin-top: 8px;
+		margin-top: 4px;
 		display: flex;
 		gap: 9px;
 	}
@@ -1656,10 +1661,17 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid #3c3489;
+		border: 1px solid rgba(184, 199, 218, 0.24);
 		border-radius: 50%;
-		background: #3c3489;
-		color: #afa9ec;
+		background: rgba(184, 199, 218, 0.24);
+		color: #b8c7da;
+		transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+
+		&:hover {
+			border-color: #d4a72c;
+			background: rgba(255, 255, 255, 0.08);
+			color: #ffffff;
+		}
 
 		svg {
 			width: 19px;
@@ -1675,7 +1687,7 @@
 
 		h3 {
 			margin: 0 0 4px;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 13px;
 			font-weight: 800;
 			letter-spacing: 0.06em;
@@ -1689,12 +1701,14 @@
 		align-items: center;
 
 		a {
-			color: #afa9ec;
+			color: #b8c7da;
 			font-size: 13px;
 			white-space: normal;
 
+			&:hover { color: #ffffff; }
+
 			&:focus-visible {
-				outline: 2px solid rgba(119, 77, 186, 0.3);
+				outline: 2px solid rgba(212, 167, 44, 0.34);
 				outline-offset: 4px;
 			}
 		}
@@ -1704,7 +1718,7 @@
 		min-height: 27px;
 		display: inline-flex;
 		align-items: center;
-		color: #afa9ec;
+		color: #b8c7da;
 		font-size: 13px;
 	}
 
@@ -1713,13 +1727,13 @@
 
 		h3 {
 			margin: 0;
-			color: #eeedfe;
+			color: #ffffff;
 			font-size: 13px;
 			font-weight: 800;
 		}
 		p {
 			margin: 5px 0 0;
-			color: #afa9ec;
+			color: #b8c7da;
 			font-size: 12px;
 			line-height: 1.6;
 		}
@@ -1730,10 +1744,10 @@
 		display: grid;
 		gap: 8px;
 		padding: 4px;
-		border: 1px solid var(--homepage-divider);
+		border: 1px solid rgba(184, 199, 218, 0.28);
 		border-radius: 15px;
-		background: var(--homepage-surface-card);
-		box-shadow: var(--homepage-card-shadow);
+		background: rgba(255, 255, 255, 0.06);
+		box-shadow: 0 8px 20px rgba(3, 15, 32, 0.18);
 
 		input {
 			width: 100%;
@@ -1743,23 +1757,26 @@
 			border: 0;
 			border-radius: 11px;
 			background: transparent;
+			color: #ffffff;
 			font-family: $font;
 			font-size: 12px;
+
+			&::placeholder { color: #9fb0c5; }
 		}
 
 		.MuiButton-root {
 			height: 40px;
 			border-radius: 11px;
-			background: var(--luxury-lavender);
-			color: var(--luxury-violet);
+			background: rgba(212, 167, 44, 0.18);
+			color: #f0cf69;
 			font-family: $font;
 			font-size: 11px;
 			font-weight: 800;
 			text-transform: none;
 
 			&.Mui-disabled {
-				background: var(--luxury-lavender);
-				color: var(--luxury-violet);
+				background: rgba(212, 167, 44, 0.18);
+				color: #f0cf69;
 				opacity: 1;
 			}
 		}
@@ -1768,12 +1785,12 @@
 	.home-footer-bottom {
 		margin-top: 14px;
 		padding-top: 8px;
-		border-top: 1px solid #3c3489;
+		border-top: 1px solid rgba(184, 199, 218, 0.24);
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 14px;
-		color: #afa9ec;
+		color: #b8c7da;
 
 		> div:first-child {
 			display: flex;
@@ -1782,7 +1799,7 @@
 		}
 
 		strong {
-			color: #afa9ec;
+			color: #b8c7da;
 			font-size: 11px;
 			font-weight: 750;
 		}
@@ -1798,9 +1815,9 @@
 		flex-wrap: wrap;
 		gap: 10px 17px;
 
-		span {
-			color: var(--luxury-muted);
-		}
+		a,
+		span { color: #9fb0c5; }
+		a:hover { color: #ffffff; }
 	}
 }
 

@@ -30,16 +30,12 @@ type SupportedLocale = typeof languages[number]['locale'];
 const isSupportedLocale = (locale: string | null): locale is SupportedLocale =>
 	languages.some((language) => language.locale === locale);
 
-interface GoldenTicketLogoProps {
-	variant: 'light' | 'dark';
-}
-
-const GoldenTicketLogo = ({ variant }: GoldenTicketLogoProps) => {
+const GoldenTicketLogo = () => {
 	return (
 		<Link href={'/'} className={'golden-ticket-logo-link'} aria-label={'Golden Ticket home'}>
 			<img
 				className={'golden-ticket-logo'}
-				src={`/img/logo/golden-ticket-logo-${variant}.svg`}
+				src="/img/logo/logo1.png"
 				alt="Golden Ticket"
 				width={300}
 				height={72}
@@ -176,7 +172,6 @@ const Top = () => {
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
 	const isScholarshipsPage = router.pathname === '/property';
-	const logoVariant: GoldenTicketLogoProps['variant'] = 'light';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
 	const navigationItems = [
 		{ href: '/', pathname: '/', label: 'Home' },
@@ -298,7 +293,7 @@ const Top = () => {
 		return (
 			<Stack className={`top compact-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="mobile-top-row">
-					<GoldenTicketLogo variant={logoVariant} />
+					<GoldenTicketLogo />
 					<div className="mobile-account-box">{accountControls}{languageSelector}</div>
 				</div>
 				<Stack className={'mobile-router'}>
@@ -325,7 +320,7 @@ const Top = () => {
 				>
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
-							<GoldenTicketLogo variant={logoVariant} />
+							<GoldenTicketLogo />
 						</Box>
 						<Box component={'div'} className={'router-box'}>
 							{navigationItems.map((item) => (

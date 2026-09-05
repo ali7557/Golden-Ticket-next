@@ -116,7 +116,7 @@ const Footer = ({ variant = 'marketing' }: FooterProps) => {
 				<motion.div className="home-footer-columns" variants={footerVariants}>
 					<motion.div className="home-footer-brand" variants={columnVariants}>
 						<Link href="/" className="home-footer-logo-link" aria-label={t('Golden Ticket home')}>
-							<img src="/img/logo/golden-ticket-logo-footer.svg" alt="Golden Ticket" className="home-footer-logo" />
+							<img src="/img/logo/logo1.png" alt="Golden Ticket" className="home-footer-logo" />
 						</Link>
 						<p>
 							{t('Helping students discover scholarships, connect with mentors, and study abroad with confidence.')}

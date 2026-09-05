@@ -88,7 +88,7 @@ const AuthEditorialPanel = ({
 		>
 			<EditorialMedia media={AUTH_EDITORIAL_MEDIA} />
 			<div className={'overlay-content'}>
-				<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
+				<img className={'overlay-logo'} src="/img/logo/logo1.png" alt="Golden Ticket" />
 				<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
 				<h2>{isLogin ? 'Your next opportunity starts here.' : 'Build your global future.'}</h2>
 				<p>

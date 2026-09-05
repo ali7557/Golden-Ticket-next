@@ -119,7 +119,7 @@ const TelegramCallback: NextPage = () => {
 					</Box>
 					<Box component="div" className={'auth-overlay'}>
 						<Box component="div" className={'overlay-content'}>
-							<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
+							<img className={'overlay-logo'} src="/img/logo/logo1.png" alt="Golden Ticket" />
 							<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
 							<h2>Securing your Golden Ticket account.</h2>
 							<p>Telegram is verifying your account before we continue your scholarship journey.</p>
