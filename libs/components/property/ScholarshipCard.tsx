@@ -13,7 +13,7 @@ import { Property } from '../../types/property/property';
 export type ScholarshipCardViewModel = {
 	id: string; title: string; country?: string; countryCode?: string; degrees?: string[]; provider?: string;
 	funding?: string; type?: string; fields?: string[]; deadline?: string; description?: string;
-	image: string; imageFallback: string; initials: string; logo?: string; views?: number; liked: boolean; original: Property;
+	image: string; imageFallback: string; initials: string; logo?: string; logoFallback?: string; views?: number; liked: boolean; original: Property;
 };
 interface ScholarshipCardProps {
 	scholarship: ScholarshipCardViewModel;
@@ -68,6 +68,10 @@ export const toScholarshipCardViewModel = (property: Property): ScholarshipCardV
 	const code = /^[A-Za-z]{2}$/.test(property.hostCountry || '') ? property.hostCountry!.toUpperCase() : undefined;
 	const fallback = destinationImages[code || ''] || '/img/hero/scholarship.jpg';
 	const provider = property.providerName || property.propertyAddress;
+	const scholarshipImage = property.scholarshipImages?.[0]
+		? `${REACT_APP_API_URL}/${property.scholarshipImages[0]}`
+		: undefined;
+	const existingScholarshipLogo = scholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider);
 	return {
 		id: property._id, title: property.scholarshipTitle || property.propertyTitle, provider,
 		country: countryName(property.hostCountry), countryCode: code?.toLowerCase(),
@@ -75,9 +79,9 @@ export const toScholarshipCardViewModel = (property: Property): ScholarshipCardV
 		funding: formatValue(property.fundingCoverage), type: formatValue(property.scholarshipType),
 		fields: property.fieldOfStudy, deadline: formatDeadline(property.applicationDeadline),
 		description: cleanDescription(property.description),
-		image: property.scholarshipImages?.[0] ? `${REACT_APP_API_URL}/${property.scholarshipImages[0]}` : fallback,
+		image: fallback,
 		imageFallback: fallback, initials: providerInitials(provider),
-		logo: scholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider), views: property.propertyViews,
+		logo: scholarshipImage || existingScholarshipLogo, logoFallback: scholarshipImage ? existingScholarshipLogo : undefined, views: property.propertyViews,
 		liked: Boolean(property.meLiked?.[0]?.myFavorite), original: property,
 	};
 };
@@ -90,12 +94,9 @@ const ScholarshipCard = ({ scholarship, likePropertyHandler }: ScholarshipCardPr
 			{scholarship.country && <span className="scholarship-country-badge">{scholarship.countryCode && <i className={`fi fi-${scholarship.countryCode}`} />}<span>{scholarship.country}</span></span>}
 		</Link>
 		<div className="scholarship-card-body">
-			<div className="scholarship-identity-row"><span className="scholarship-logo-tile" aria-hidden="true"><span className="scholarship-logo-fallback">{scholarship.initials}</span>{scholarship.logo && <img src={scholarship.logo} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />}</span><IconButton className="save-scholarship" onClick={() => likePropertyHandler(user, scholarship.id)} aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}>{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}</IconButton></div>
-			<Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>{scholarship.title}</Link>
-			{scholarship.provider && <p className="scholarship-organization">{scholarship.provider}</p>}
+			<div className="scholarship-identity-row"><span className="scholarship-logo-tile" aria-hidden="true"><span className="scholarship-logo-fallback">{scholarship.initials}</span>{scholarship.logo && <img src={scholarship.logo} alt="" loading="lazy" onError={(event) => { if (scholarship.logoFallback && event.currentTarget.src !== scholarship.logoFallback) event.currentTarget.src = scholarship.logoFallback; else event.currentTarget.remove(); }} />}</span><div className="scholarship-identity-copy"><Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>{scholarship.title}</Link>{scholarship.provider && <p className="scholarship-organization">{scholarship.provider}</p>}</div><IconButton className="save-scholarship" onClick={() => likePropertyHandler(user, scholarship.id)} aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}>{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}</IconButton></div>
 			<div className="scholarship-badges">{scholarship.funding && <span>{scholarship.funding}</span>}{scholarship.type && <span>{scholarship.type}</span>}</div>
-			{scholarship.deadline && <p className="scholarship-deadline"><CalendarMonthOutlinedIcon /> Deadline {scholarship.deadline}</p>}
-			<div className="scholarship-card-actions"><Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>View details<ArrowOutwardRoundedIcon /></Link></div>
+			<div className="scholarship-card-bottom-row">{scholarship.deadline && <p className="scholarship-deadline"><CalendarMonthOutlinedIcon /> Deadline {scholarship.deadline}</p>}<div className="scholarship-card-actions"><Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>View details<ArrowOutwardRoundedIcon /></Link></div></div>
 		</div>
 	</article>;
 };

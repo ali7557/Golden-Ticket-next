@@ -51,7 +51,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [sortingOpen, setSortingOpen] = useState(false);
-	const [filterSortName, setFilterSortName] = useState('Newest');
+	const [filterSortName, setFilterSortName] = useState('Recently Added');
 	const [likeTargetProperty] = useMutation(LIKE_TARGET_PROPERTY);
 	const { loading, error, refetch } = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'network-only', variables: { input: searchFilter }, notifyOnNetworkStatusChange: true,
@@ -62,11 +62,11 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	useEffect(() => {
 		if (!router.isReady) return;
 		const next = parseFilterInput(router.query.input, initialInput);
-		setSearchFilter(next); setCurrentPage(next.page || 1); setFilterSortName(next.direction === Direction.ASC ? 'Oldest' : 'Newest');
+		setSearchFilter(next); setCurrentPage(next.page || 1); setFilterSortName(next.sort === 'applicationDeadline' && next.direction === Direction.ASC ? 'Closing Soon' : 'Recently Added');
 	}, [initialInput, router.isReady, router.query.input]);
 
 	const pushFilter = async (next: PropertiesInquiry) => {
-		setSearchFilter(next); setCurrentPage(next.page || 1); setFilterSortName(next.direction === Direction.ASC ? 'Oldest' : 'Newest');
+		setSearchFilter(next); setCurrentPage(next.page || 1); setFilterSortName(next.sort === 'applicationDeadline' && next.direction === Direction.ASC ? 'Closing Soon' : 'Recently Added');
 		await router.push({ pathname: '/property', query: { input: JSON.stringify(next) } }, undefined, { scroll: false });
 	};
 	const likePropertyHandler = async (user: T, id: string) => {
@@ -76,8 +76,8 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		} catch (err: any) { sweetMixinErrorAlert(err.message).then(); }
 	};
 	const sortingHandler = async (event: React.MouseEvent<HTMLLIElement>) => {
-		const oldest = event.currentTarget.id === 'oldest'; setSortingOpen(false); setAnchorEl(null);
-		await pushFilter({ ...searchFilter, page: 1, sort: 'createdAt', direction: oldest ? Direction.ASC : Direction.DESC });
+		const closingSoon = event.currentTarget.id === 'closing-soon'; setSortingOpen(false); setAnchorEl(null);
+		await pushFilter({ ...searchFilter, page: 1, sort: closingSoon ? 'applicationDeadline' : 'createdAt', direction: closingSoon ? Direction.ASC : Direction.DESC });
 	};
 	return <main id="property-list-page">
 		<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
@@ -89,7 +89,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		</section>
 		<section className="scholarship-page-shell" id="scholarship-discovery">
 			<section className="featured-results" aria-labelledby="scholarship-results-title">
-				<div className="results-toolbar"><div><span>Curated opportunities</span><h2 id="scholarship-results-title">Featured Scholarships</h2><p>{loading ? 'Refreshing opportunities…' : `${total} opportunities available`}</p></div><div className="sort-control"><span>Sort by</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{filterSortName}</Button><Menu anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="newest">Newest</MenuItem><MenuItem onClick={sortingHandler} id="oldest">Oldest</MenuItem></Menu></div></div>
+				<div className="results-toolbar"><div><h2 id="scholarship-results-title">Explore Scholarships</h2><p>{loading ? 'Refreshing opportunities…' : `${total} opportunities available`}</p></div><div className="sort-control"><span>Sort by</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{filterSortName}</Button><Menu className="scholarship-sort-menu" anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="closing-soon">Closing Soon</MenuItem><MenuItem onClick={sortingHandler} id="recently-added">Recently Added</MenuItem></Menu></div></div>
 				{loading && !properties.length ? <div className="scholarship-grid">{Array.from({ length: 6 }).map((_, i) => <div className="scholarship-skeleton" key={i}><div /><span /><span /><span /></div>)}</div> : error ? <div className="results-state" role="alert"><ErrorOutlineRoundedIcon /><h3>We couldn’t load scholarships</h3><p>Please check your connection and try again.</p><button type="button" onClick={() => refetch({ input: searchFilter })}>Try again</button></div> : !properties.length ? <div className="results-state"><SearchRoundedIcon /><h3>No scholarships found</h3><p>Try another search or reset your filters.</p></div> : <div className="scholarship-grid" aria-busy={loading}>{scholarshipCards.map((item) => <ScholarshipCard scholarship={item} likePropertyHandler={likePropertyHandler} key={item.id} />)}</div>}
 				{!!properties.length && <div className="scholarship-pagination"><Pagination page={currentPage} count={Math.ceil(total / searchFilter.limit)} onChange={(_event: ChangeEvent<unknown>, page) => pushFilter({ ...searchFilter, page })} shape="rounded" color="primary" /><span>Page {currentPage} of {Math.max(1, Math.ceil(total / searchFilter.limit))}</span></div>}
 			</section>
