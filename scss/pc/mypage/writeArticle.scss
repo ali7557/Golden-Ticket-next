@@ -25,8 +25,8 @@
 	.toastui-editor-defaultUI button { padding: 4px; }
 	.toastui-editor-popup-body { padding: 20px; }
 	.article-editor-actions { justify-content: flex-end; }
-	.article-register-button { min-width: 156px; min-height: 40px; margin: 0; border-radius: 9px; background: #6840ad; font-weight: 700; box-shadow: none; }
-	.article-register-button:hover { background: #563392; box-shadow: none; }
+	.article-register-button { min-width: 156px; min-height: 40px; margin: 0; border-radius: 9px; background: #0b2554; color: #fff; font-weight: 700; box-shadow: none; }
+	.article-register-button:hover { background: #123566; color: #fff; box-shadow: none; }
 }
 @media (max-width: 700px) {
 	#pc-wrap #my-page #write-article-page {

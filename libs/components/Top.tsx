@@ -248,37 +248,37 @@ const Top = () => {
 			>
 				<img src={getMemberImageSrc(user?.memberImage)} alt="" />
 			</button>
-			<Menu id="account-menu" anchorEl={logoutAnchor} open={logoutOpen} onClose={closeAccountMenu} sx={{ mt: '5px' }}>
+			<Menu id="account-menu" anchorEl={logoutAnchor} open={logoutOpen} onClose={closeAccountMenu} sx={{ mt: '5px', '& .MuiMenuItem-root:hover, & .MuiMenuItem-root:focus-visible': { color: '#0b2554', backgroundColor: '#f1f5fa' } }}>
 				<MenuItem onClick={() => void navigateFromAccountMenu('/mypage')}>
-					<Person fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+					<Person fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 					{t('My Page')}
 				</MenuItem>
 				{user.memberType === 'ADMIN' && (
 					<MenuItem onClick={() => void navigateFromAccountMenu('/_admin/users')}>
-						<AdminPanelSettings fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+						<AdminPanelSettings fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 						{t('Admin Dashboard')}
 					</MenuItem>
 				)}
 				{user.memberType === 'AGENT' && (
 					<>
 						<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=addProperty')}>
-							<AddCircleOutline fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+							<AddCircleOutline fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 							{t('Add Scholarship')}
 						</MenuItem>
 						<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=myProperties')}>
-							<ListAlt fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+							<ListAlt fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 							{t('My Scholarships')}
 						</MenuItem>
 					</>
 				)}
 				{user.memberType === 'USER' && (
 					<MenuItem onClick={() => void navigateFromAccountMenu('/mypage?category=myFavorites')}>
-						<FavoriteBorder fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+						<FavoriteBorder fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 						{t('Saved Scholarships')}
 					</MenuItem>
 				)}
 				<MenuItem onClick={() => { closeAccountMenu(); logOut(); }}>
-					<Logout fontSize="small" style={{ color: '#4f2d93', marginRight: '10px' }} />
+					<Logout fontSize="small" style={{ color: '#0b2554', marginRight: '10px' }} />
 					{t('Logout')}
 				</MenuItem>
 			</Menu>

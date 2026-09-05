@@ -31,7 +31,7 @@ type AuthEditorialMediaConfig = { kind: 'image'; src: string } | { kind: 'video'
 
 const AUTH_EDITORIAL_MEDIA: AuthEditorialMediaConfig = {
 	kind: 'image',
-	src: '/img/hero/photo7.jpg',
+	src: '/img/hero/auth-student-community-panel.png',
 };
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';
@@ -42,8 +42,8 @@ const telegramStorageKeys = {
 	state: 'telegram_oidc_state',
 	referrer: 'telegram_oidc_referrer',
 };
-const DESKTOP_AUTH_TRANSITION_MS = 1300;
-const MOBILE_AUTH_TRANSITION_MS = 260;
+const DESKTOP_AUTH_TRANSITION_MS = 560;
+const MOBILE_AUTH_TRANSITION_MS = 560;
 
 type InertPanelProps = React.HTMLAttributes<HTMLDivElement> & { inert?: '' };
 
@@ -97,7 +97,7 @@ const AuthEditorialPanel = ({
 						: 'Sign in to continue building your path to a global education.'}
 				</p>
 				<Button className={'overlay-switch-button'} type="button" onClick={onSwitch} disabled={transitioning}>
-					{isLogin ? 'Create an account' : 'Sign in'}
+					{isLogin ? 'Sign Up' : 'Sign In'}
 				</Button>
 			</div>
 		</div>
@@ -174,7 +174,6 @@ const Join: NextPage = () => {
 	const router = useRouter();
 	const device = useDeviceDetect();
 	const [input, setInput] = useState({ nick: '', password: '', phone: '' });
-	const [signupIntent, setSignupIntent] = useState<'student' | 'mentor'>('student');
 	const [loginView, setLoginView] = useState<boolean>(true);
 	const [authTransitioning, setAuthTransitioning] = useState(false);
 	const [googleScriptReady, setGoogleScriptReady] = useState(false);
@@ -240,15 +239,11 @@ const Join: NextPage = () => {
 	const doSignUp = useCallback(async () => {
 		try {
 			await signUp(input.nick, input.password, input.phone, 'USER');
-			await router.push(
-				signupIntent === 'mentor'
-					? '/mypage?category=myProfile&section=mentor'
-					: getSafeRedirectTarget(router.query.referrer),
-			);
+			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
 		}
-	}, [input, router, signupIntent]);
+	}, [input, router]);
 
 	const loginSubmitHandler = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -561,30 +556,6 @@ const Join: NextPage = () => {
 									/>
 								</label>
 							</div>
-
-							<fieldset className={'member-type-selector'}>
-								<legend>Join as</legend>
-								<label className={signupIntent === 'student' ? 'selected' : ''}>
-									<input
-										type="radio"
-										name="signupIntent"
-										value="student"
-										checked={signupIntent === 'student'}
-										onChange={() => setSignupIntent('student')}
-									/>
-									Student
-								</label>
-								<label className={signupIntent === 'mentor' ? 'selected' : ''}>
-									<input
-										type="radio"
-										name="signupIntent"
-										value="mentor"
-										checked={signupIntent === 'mentor'}
-										onChange={() => setSignupIntent('mentor')}
-									/>
-									Mentor
-								</label>
-							</fieldset>
 
 							<Button
 								className={'auth-submit'}

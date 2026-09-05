@@ -43,20 +43,19 @@ const AgentCard = ({ mentor, index = 0 }: AgentCardProps) => {
 			<div className="mentor-card-content">
 				<div className="mentor-card-heading">
 					<div>
-						<Link href={profileHref} className="mentor-card-name">
-							{mentorName}
-						</Link>
+						<div className="mentor-card-name-row">
+							<Link href={profileHref} className="mentor-card-name">
+								{mentorName}
+							</Link>
+							{locationName && <span className="mentor-card-location">
+								{countryCode
+									? <span className={`mentor-country-flag fi fi-${countryCode.toLowerCase()}`} aria-hidden="true" />
+									: <PlaceOutlinedIcon aria-hidden="true" />}
+								{locationName}
+							</span>}
+						</div>
 						<span className="mentor-card-role">Mentor</span>
 					</div>
-				</div>
-
-				<div className="mentor-card-meta">
-					{locationName && <span className="mentor-card-location">
-						{countryCode
-							? <span className={`mentor-country-flag fi fi-${countryCode.toLowerCase()}`} aria-hidden="true" />
-							: <PlaceOutlinedIcon aria-hidden="true" />}
-						{locationName}
-					</span>}
 				</div>
 
 				{description && <p className="mentor-card-description">{description}</p>}

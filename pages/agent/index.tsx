@@ -12,12 +12,9 @@ import ManageSearchRoundedIcon from '@mui/icons-material/ManageSearchRounded';
 import PsychologyOutlinedIcon from '@mui/icons-material/PsychologyOutlined';
 import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import Diversity3OutlinedIcon from '@mui/icons-material/Diversity3Outlined';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import FlightTakeoffOutlinedIcon from '@mui/icons-material/FlightTakeoffOutlined';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
-import TranslateOutlinedIcon from '@mui/icons-material/TranslateOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
-import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined';
 import { useQuery } from '@apollo/client';
 import AgentCard from '../../libs/components/common/AgentCard';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -32,19 +29,36 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
-const discoveryTopics = [
-	{ label: 'Studying Abroad', icon: FlightTakeoffOutlinedIcon },
-	{ label: 'Admissions', icon: SchoolOutlinedIcon },
-	{ label: 'Language', icon: TranslateOutlinedIcon },
-	{ label: 'Career', icon: WorkOutlineOutlinedIcon },
-	{ label: 'Research', icon: ScienceOutlinedIcon },
-];
+type MentorGoal = 'all' | 'scholarship' | 'application' | 'study-abroad' | 'career' | 'student-life';
+
+const mentorGoals = [
+	{ id: 'all', label: 'All Mentors', icon: Diversity3OutlinedIcon },
+	{ id: 'scholarship', label: 'Scholarship Guidance', icon: SchoolOutlinedIcon },
+	{ id: 'application', label: 'Application Help', icon: ManageSearchRoundedIcon },
+	{ id: 'study-abroad', label: 'Study Abroad', icon: FlightTakeoffOutlinedIcon },
+	{ id: 'career', label: 'Career Advice', icon: WorkOutlineOutlinedIcon },
+	{ id: 'student-life', label: 'Student Life', icon: AutoStoriesOutlinedIcon },
+] as const;
+
+const mentorGoalTerms: Record<Exclude<MentorGoal, 'all'>, string[]> = {
+	scholarship: ['scholarship', 'funding', 'fully funded'],
+	application: ['application', 'admission', 'personal statement', 'sop', 'essay', 'interview', 'document', 'visa', 'university selection'],
+	'study-abroad': ['studying abroad', 'study abroad', 'living abroad', 'cultural adaptation', 'visa', 'academic guidance', 'university selection'],
+	career: ['career', 'internship', 'employment', 'professional development'],
+	'student-life': ['student life', 'living abroad', 'cultural adaptation', 'campus', 'lifestyle', 'settling abroad'],
+};
+
+const mentorMatchesGoal = (mentor: PublicMentorProfile, goal: MentorGoal): boolean => {
+	if (goal === 'all') return true;
+	const expertise = (mentor.expertise || []).map((value) => value.trim().toLowerCase());
+	return expertise.some((value) => mentorGoalTerms[goal].some((term) => value.includes(term)));
+};
 
 const mentorValues = [
-	{ title: 'Real experience', copy: 'From people who have been there', icon: AutoStoriesOutlinedIcon },
-	{ title: 'Diverse expertise', copy: 'Across many fields and backgrounds', icon: Diversity3OutlinedIcon },
-	{ title: 'Personalised guidance', copy: 'Tailored to your goals and situation', icon: HandshakeOutlinedIcon },
-	{ title: 'Safe & respectful', copy: 'A trusted community that respects everyone', icon: LockOutlinedIcon },
+	{ title: 'Been there before', copy: 'Advice from people with firsthand experience', icon: AutoStoriesOutlinedIcon },
+	{ title: 'Different paths', copy: 'Mentors across scholarships, study and careers', icon: Diversity3OutlinedIcon },
+	{ title: 'Guidance for you', copy: 'Support shaped around your goals', icon: HandshakeOutlinedIcon },
+	{ title: 'A trusted community', copy: 'Connect in a respectful environment', icon: LockOutlinedIcon },
 ];
 
 interface MentorListingInquiry {
@@ -83,6 +97,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 	const [mentors, setMentors] = useState<PublicMentorProfile[]>([]);
 	const [total, setTotal] = useState(0);
 	const [currentPage, setCurrentPage] = useState(initialInquiry.page || 1);
+	const [activeGoal, setActiveGoal] = useState<MentorGoal>('all');
 	const [matchingNoticeOpen, setMatchingNoticeOpen] = useState(false);
 
 	const {
@@ -127,6 +142,10 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 	};
 
 	const totalPages = Math.ceil(total / searchFilter.limit);
+	const filteredMentors = useMemo(
+		() => mentors.filter((mentor) => mentorMatchesGoal(mentor, activeGoal)),
+		[activeGoal, mentors],
+	);
 	const networkAvatarSources = mentors
 		.slice(0, 5)
 		.map((mentor) => getMemberImageSrc(mentor.member.memberImage));
@@ -152,7 +171,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 				<aside className="mentor-network-strip" aria-labelledby="mentor-network-strip-title">
 					<div className="mentor-network-strip-copy">
 						<span id="mentor-network-strip-title">Mentor Network</span>
-						<p>Connect with experienced mentors from around the world.</p>
+						<p>Connect with mentors who have already navigated scholarships and studying abroad.</p>
 					</div>
 					<div className="mentor-network-avatars" aria-hidden="true">
 						{networkAvatarSources.map((source, index) => (
@@ -170,30 +189,22 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 				<section className="mentor-discovery-board" id="mentor-discovery" aria-labelledby="mentor-discovery-title">
 					<div className="mentor-discovery-heading">
 						<div className="mentor-discovery-copy">
-							<span>Discover by your goals</span>
-							<h2 id="mentor-discovery-title">What do you need guidance on?</h2>
-							<p>Choose a goal to see mentors who can help.</p>
+							<h2 id="mentor-discovery-title">Find the right mentor</h2>
 						</div>
-						<aside className="mentor-search-note" aria-label="Mentor search availability">
-							<span className="mentor-search-note-icon" aria-hidden="true"><AutoAwesomeOutlinedIcon /></span>
-							<div>
-								<strong>Mentor search is coming soon</strong>
-								<p>We’re preparing a faster way to find mentors by experience, study goals, language, and field.</p>
-							</div>
-							<span className="mentor-search-status">Coming soon</span>
-						</aside>
 					</div>
-					<div className="mentor-discovery-topics" aria-label="Mentor guidance topics">
-						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" /><strong>{label}</strong></span>)}
+					<div className="mentor-discovery-topics" aria-label="Filter mentors by goal">
+						{mentorGoals.map(({ id, label, icon: Icon }) => (
+							<button type="button" className={activeGoal === id ? 'is-active' : ''} aria-pressed={activeGoal === id} onClick={() => setActiveGoal(id)} key={id}>
+								<Icon aria-hidden="true" /><strong>{label}</strong>
+							</button>
+						))}
 					</div>
 				</section>
 
 				<section className="mentor-stories" aria-labelledby="mentor-stories-title">
 					<div className="mentor-section-heading">
 						<div>
-							<span>Guidance grounded in experience</span>
-							<h2 id="mentor-stories-title">Stories from our mentors</h2>
-							<p>Explore real profiles and find someone whose experience speaks to your next step.</p>
+							<h2 id="mentor-stories-title">Meet our mentors</h2>
 						</div>
 					</div>
 
@@ -223,35 +234,36 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 							<h3>No mentors available yet</h3>
 							<p>Verified mentors will appear here when their profiles become active.</p>
 						</div>
+					) : filteredMentors.length === 0 ? (
+						<div className="mentor-results-state">
+							<ManageSearchRoundedIcon aria-hidden="true" />
+							<h3>No mentors match this goal yet</h3>
+							<p>Try another goal to explore the available mentor expertise.</p>
+						</div>
 					) : (
 						<div className="mentor-grid" aria-busy={getMentorsLoading}>
-							{mentors.map((mentor, index) => (
+							{filteredMentors.map((mentor, index) => (
 								<AgentCard mentor={mentor} index={index} key={mentor._id} />
 							))}
-							<article className="mentor-journey-card">
+							{activeGoal === 'all' && <article className="mentor-journey-card">
 								<div>
 									<span>Your next step</span><h3>Your journey<br />is easier together.</h3>
 									<p>We’ll connect you with mentors who have walked the path and can help you reach your goals.</p>
 									<button type="button" onClick={() => setMatchingNoticeOpen(true)}>Request a Mentor <ArrowForwardRoundedIcon aria-hidden="true" /></button>
 								</div>
-							</article>
+							</article>}
 						</div>
 					)}
 
-					{mentors.length > 0 && (
+					{activeGoal === 'all' && totalPages > 1 && (
 						<div className="mentor-pagination">
-							{totalPages > 1 && (
-								<Pagination
-									page={currentPage}
-									count={totalPages}
-									onChange={paginationChangeHandler}
-									shape="rounded"
-									color="primary"
-								/>
-							)}
-							<span>
-								{total} mentor{total === 1 ? '' : 's'} available
-							</span>
+							<Pagination
+								page={currentPage}
+								count={totalPages}
+								onChange={paginationChangeHandler}
+								shape="rounded"
+								color="primary"
+							/>
 						</div>
 					)}
 				</section>

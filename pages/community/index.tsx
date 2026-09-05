@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import {
@@ -11,8 +11,6 @@ import {
 	Typography,
 } from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import FavoriteIcon from '@mui/icons-material/Favorite';
@@ -90,6 +88,17 @@ const AcademicStory = ({ article, onOpen, onAuthor, onLike }: AcademicStoryProps
 					<Moment format="MMM D, YYYY">{article.createdAt}</Moment>
 				</Stack>
 				<Stack className="story-meta" aria-label="Story engagement">
+					<button
+						type="button"
+						className="story-read-action"
+						onClick={(event) => {
+							event.stopPropagation();
+							onOpen(article);
+						}}
+					>
+						<span>Read story</span>
+						<span className="story-read-arrow" aria-hidden="true">→</span>
+					</button>
 					<span><RemoveRedEyeOutlinedIcon /> {article.articleViews}</span>
 					<span><ChatBubbleOutlineRoundedIcon /> {article.articleComments}</span>
 					<span className="story-like">
@@ -107,15 +116,6 @@ const AcademicStory = ({ article, onOpen, onAuthor, onLike }: AcademicStoryProps
 type ScholarshipProgram = 'GKS' | 'MEXT' | 'ERASMUS_PLUS' | 'CHEVENING' | 'FULBRIGHT' | 'DAAD' | 'STIPENDIUM_HUNGARICUM' | 'TURKIYE_SCHOLARSHIPS' | 'CSC' | 'AUSTRALIA_AWARDS';
 
 const scholarshipCategories = [
-	{
-		id: 'all',
-		program: undefined,
-		label: 'All Stories',
-		imagePath: '/img/logo/golden-ticket-symbol.svg',
-		imageAlt: '',
-		title: 'All Stories',
-		description: 'Real experiences from government scholarship recipients around the world.',
-	},
 	{
 		id: 'gks',
 		program: 'GKS',
@@ -188,27 +188,9 @@ const scholarshipCategories = [
 		title: 'Türkiye Scholarships Stories',
 		description: 'Experiences from recipients who studied in Türkiye.',
 	},
-	{
-		id: 'csc-scholarship',
-		program: 'CSC',
-		label: 'CSC Scholarship',
-		imagePath: '/img/schoolarship/china scholarshi[p.jpg',
-		imageAlt: 'CSC Scholarship logo',
-		title: 'CSC Scholarship Stories',
-		description: 'Journeys from students who studied in China through the Chinese Government Scholarship.',
-	},
-	{
-		id: 'australia-awards',
-		program: 'AUSTRALIA_AWARDS',
-		label: 'Australia Awards',
-		imagePath: '/img/schoolarship/australia.jpg',
-		imageAlt: 'Australia Awards logo',
-		title: 'Australia Awards Stories',
-		description: 'Experiences from students supported by Australia Awards Scholarships.',
-	},
 ] as const;
 
-type ScholarshipId = typeof scholarshipCategories[number]['id'];
+type ScholarshipId = 'all' | typeof scholarshipCategories[number]['id'];
 type CommunityInquiry = Omit<BoardArticlesInquiry, 'search'> & {
 	search: BoardArticlesInquiry['search'] & { scholarshipProgram?: ScholarshipProgram };
 };
@@ -218,235 +200,35 @@ interface ScholarshipRailProps {
 	onSelect: (scholarship: ScholarshipId) => void;
 }
 
-const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps) => {
-	const railRef = useRef<HTMLDivElement>(null);
-	const frameRef = useRef<number>();
-	const lastFrameRef = useRef<number>();
-	const pauseUntilRef = useRef(0);
-	const hoveredRef = useRef(false);
-	const focusedRef = useRef(false);
-	const pointerActiveRef = useRef(false);
-	const resettingRef = useRef(false);
-	const resetTimersRef = useRef<number[]>([]);
-	const [canAutoplay, setCanAutoplay] = useState(false);
-	const [hasOverflow, setHasOverflow] = useState(false);
-	const [isAtStart, setIsAtStart] = useState(true);
-	const [isAtEnd, setIsAtEnd] = useState(false);
-	const [isResetting, setIsResetting] = useState(false);
-
-	const updateRailState = useCallback(() => {
-		const rail = railRef.current;
-		if (!rail) return;
-
-		const maxScroll = Math.max(rail.scrollWidth - rail.clientWidth, 0);
-		setHasOverflow(maxScroll > 2);
-		setIsAtStart(rail.scrollLeft <= 2);
-		setIsAtEnd(maxScroll <= 2 || rail.scrollLeft >= maxScroll - 2);
-	}, []);
-
-	const cancelReset = useCallback(() => {
-		resetTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-		resetTimersRef.current = [];
-		resettingRef.current = false;
-		setIsResetting(false);
-	}, []);
-
-	const pauseAutoplay = useCallback(
-		(duration = 2000) => {
-			pauseUntilRef.current = Math.max(pauseUntilRef.current, performance.now() + duration);
-			lastFrameRef.current = undefined;
-			cancelReset();
-		},
-		[cancelReset],
-	);
-
-	useEffect(() => {
-		const desktopQuery = window.matchMedia('(min-width: 861px) and (hover: hover) and (pointer: fine)');
-		const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const updateAutoplayEligibility = () => setCanAutoplay(desktopQuery.matches && !reducedMotionQuery.matches);
-
-		updateAutoplayEligibility();
-		desktopQuery.addEventListener('change', updateAutoplayEligibility);
-		reducedMotionQuery.addEventListener('change', updateAutoplayEligibility);
-
-		return () => {
-			desktopQuery.removeEventListener('change', updateAutoplayEligibility);
-			reducedMotionQuery.removeEventListener('change', updateAutoplayEligibility);
-		};
-	}, []);
-
-	useEffect(() => {
-		const rail = railRef.current;
-		if (!rail) return;
-
-		updateRailState();
-		const resizeObserver = new ResizeObserver(updateRailState);
-		resizeObserver.observe(rail);
-		Array.from(rail.children).forEach((child) => resizeObserver.observe(child));
-
-		return () => resizeObserver.disconnect();
-	}, [updateRailState]);
-
-	useEffect(() => {
-		if (!canAutoplay || !hasOverflow) return;
-
-		const tick = (timestamp: number) => {
-			const rail = railRef.current;
-			if (!rail) return;
-
-			const isPaused =
-				hoveredRef.current ||
-				focusedRef.current ||
-				pointerActiveRef.current ||
-				timestamp < pauseUntilRef.current ||
-				resettingRef.current;
-
-			if (!isPaused) {
-				const maxScroll = rail.scrollWidth - rail.clientWidth;
-
-				if (rail.scrollLeft >= maxScroll - 2) {
-					resettingRef.current = true;
-					const dwellTimer = window.setTimeout(() => {
-						if (hoveredRef.current || focusedRef.current || pointerActiveRef.current) {
-							cancelReset();
-							return;
-						}
-
-						setIsResetting(true);
-						const fadeTimer = window.setTimeout(() => {
-							rail.scrollLeft = 0;
-							updateRailState();
-							const revealTimer = window.setTimeout(() => {
-								resettingRef.current = false;
-								setIsResetting(false);
-								pauseUntilRef.current = performance.now() + 2000;
-							}, 180);
-							resetTimersRef.current.push(revealTimer);
-						}, 160);
-						resetTimersRef.current.push(fadeTimer);
-					}, 700);
-					resetTimersRef.current.push(dwellTimer);
-				} else {
-					const elapsed = lastFrameRef.current ? Math.min(timestamp - lastFrameRef.current, 64) : 0;
-					rail.scrollLeft += (elapsed / 1000) * 10;
-				}
-			}
-
-			lastFrameRef.current = timestamp;
-			frameRef.current = window.requestAnimationFrame(tick);
-		};
-
-		frameRef.current = window.requestAnimationFrame(tick);
-
-		return () => {
-			if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
-			lastFrameRef.current = undefined;
-			cancelReset();
-		};
-	}, [canAutoplay, cancelReset, hasOverflow, updateRailState]);
-
-	const scrollByCards = (direction: -1 | 1) => {
-		const rail = railRef.current;
-		const firstCard = rail?.querySelector<HTMLElement>('.scholarship-card');
-		if (!rail || !firstCard) return;
-
-		pauseAutoplay();
-		const styles = window.getComputedStyle(rail);
-		const gap = Number.parseFloat(styles.columnGap || styles.gap) || 0;
-		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		rail.scrollBy({
-			left: direction * (firstCard.offsetWidth + gap) * 3,
-			behavior: reducedMotion ? 'auto' : 'smooth',
-		});
-	};
-
-	return (
-		<section className="scholarship-rail-section" aria-labelledby="scholarship-rail-title">
-			<div className="scholarship-rail-heading">
-				<div>
-					<Typography component="h3" id="scholarship-rail-title">
-						Explore programmes
-					</Typography>
-				</div>
-				{hasOverflow && (
-					<div className="scholarship-rail-controls" aria-label="Scholarship programme navigation">
-						<IconButton
-							type="button"
-							aria-label="Previous scholarship programmes"
-							disabled={isAtStart}
-							onClick={() => scrollByCards(-1)}
-						>
-							<ChevronLeftRoundedIcon />
-						</IconButton>
-						<IconButton
-							type="button"
-							aria-label="Next scholarship programmes"
-							disabled={isAtEnd}
-							onClick={() => scrollByCards(1)}
-						>
-							<ChevronRightRoundedIcon />
-						</IconButton>
-					</div>
-				)}
+const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps) => (
+	<section className="scholarship-rail-section" aria-labelledby="scholarship-rail-title">
+		<div className="scholarship-rail-heading">
+			<div>
+				<Typography component="h3" id="scholarship-rail-title">
+					Browse by scholarship
+				</Typography>
 			</div>
-			<div
-				ref={railRef}
-				className={`scholarship-rail${isResetting ? ' is-resetting' : ''}`}
-				role="list"
-				aria-label="Explore stories by scholarship programme"
-				onScroll={updateRailState}
-				onMouseEnter={() => {
-					hoveredRef.current = true;
-					pauseAutoplay();
-				}}
-				onMouseLeave={() => {
-					hoveredRef.current = false;
-					pauseAutoplay();
-				}}
-				onFocusCapture={() => {
-					focusedRef.current = true;
-					pauseAutoplay();
-				}}
-				onBlurCapture={(event) => {
-					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-						focusedRef.current = false;
-						pauseAutoplay();
-					}
-				}}
-				onPointerDown={() => {
-					pointerActiveRef.current = true;
-					pauseAutoplay();
-				}}
-				onPointerUp={() => {
-					pointerActiveRef.current = false;
-					pauseAutoplay();
-				}}
-				onPointerCancel={() => {
-					pointerActiveRef.current = false;
-					pauseAutoplay();
-				}}
-				onWheel={() => pauseAutoplay()}
-				onKeyDown={() => pauseAutoplay()}
-			>
-				{scholarshipCategories.map((category) => (
-					<button
-						type="button"
-						role="listitem"
-						key={category.id}
-						className={`scholarship-card${selectedScholarship === category.id ? ' is-active' : ''}`}
-						aria-pressed={selectedScholarship === category.id}
-						onClick={() => onSelect(category.id)}
-					>
-						<span className="scholarship-logo-well">
-							<img src={category.imagePath} alt={category.imageAlt} />
-						</span>
-						<span className="scholarship-card-name">{category.label}</span>
-					</button>
-				))}
-			</div>
-		</section>
-	);
-};
+		</div>
+
+		<div className="scholarship-rail" role="list" aria-label="Explore stories by scholarship programme">
+			{scholarshipCategories.map((category) => (
+				<button
+					type="button"
+					role="listitem"
+					key={category.id}
+					className={`scholarship-card${selectedScholarship === category.id ? ' is-active' : ''}`}
+					aria-label={category.label}
+					aria-pressed={selectedScholarship === category.id}
+					onClick={() => onSelect(category.id)}
+				>
+					<span className="scholarship-logo-well">
+						<img src={category.imagePath} alt={category.imageAlt} />
+					</span>
+				</button>
+			))}
+		</div>
+	</section>
+);
 
 const Community: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
@@ -458,7 +240,11 @@ const Community: NextPage = ({ initialInput }: T) => {
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
 	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
-	const selectedTopic = searchCommunity.search.storyTopic ?? '';
+	const hasActiveStoryFilter = Boolean(
+		searchCommunity.search.storyTopic ||
+		searchCommunity.search.articleCategory ||
+		searchCommunity.search.scholarshipProgram,
+	);
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 
@@ -500,11 +286,12 @@ const Community: NextPage = ({ initialInput }: T) => {
 		}
 	}, [routeCategory, routeStoryTopic, router.isReady]);
 
-	const writeStoryHandler = () =>
-		router.push({
-			pathname: '/mypage',
-			query: { category: 'writeArticle' },
-		});
+	const writeStoryHandler = () => {
+		const writeStoryDestination = '/mypage?category=writeArticle';
+		return user._id
+			? router.push(writeStoryDestination)
+			: router.push({ pathname: '/account/join', query: { referrer: writeStoryDestination } });
+	};
 
 	const scholarshipSelectHandler = (scholarship: ScholarshipId) => {
 		const scholarshipProgram = scholarshipCategories.find((category) => category.id === scholarship)?.program;
@@ -528,11 +315,20 @@ const Community: NextPage = ({ initialInput }: T) => {
 	};
 
 	const communityTopicChangeHandler = (value: BoardArticleStoryTopic | '') => {
-		setSearchCommunity((current) => ({
-			...current,
-			page: 1,
-			search: { ...current.search, articleCategory: undefined, storyTopic: value || undefined },
-		}));
+		if (!value) setSelectedScholarship('all');
+		setSearchCommunity((current) => {
+			if (value) {
+				return {
+					...current,
+					page: 1,
+					search: { ...current.search, articleCategory: undefined, storyTopic: value },
+				};
+			}
+
+			const { articleCategory: _articleCategory, storyTopic: _storyTopic,
+				scholarshipProgram: _scholarshipProgram, ...search } = current.search;
+			return { ...current, page: 1, search };
+		});
 		router
 			.push(
 				value ? { pathname: '/community', query: { storyTopic: value } } : { pathname: '/community' },
@@ -568,43 +364,54 @@ const Community: NextPage = ({ initialInput }: T) => {
 		<div id="community-list-page">
 			<div className="container stories-container">
 				<main className="stories-content" id="community-stories">
-					<header className="library-heading" ref={storiesHeadingRef}>
-						<div>
-							<Typography component="h1" id="student-stories-title">Student Stories</Typography>
-							<Typography>Real experiences, practical advice, and scholarship journeys from students around the world.</Typography>
+					<section className="stories-hero" aria-labelledby="student-stories-title" ref={storiesHeadingRef}>
+						<div className="stories-hero-visual">
+							<img src="/img/hero/photo0.jpg" alt="" />
 						</div>
-						<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
-							Write a Story
-						</Button>
-					</header>
+						<div className="stories-hero-shade" />
+						<div className="stories-hero-content">
+							<Typography component="span" className="stories-hero-eyebrow">STUDENT COMMUNITY</Typography>
+							<Typography component="h1" id="student-stories-title">Student Stories</Typography>
+							<Typography className="stories-hero-description">
+								Scholarship journeys, lessons and life abroad — shared by students who lived them.
+							</Typography>
+							<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
+								Write a Story
+							</Button>
+						</div>
+					</section>
 
 					<div className="story-browsing-zone">
 						<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
 					</div>
 
-					<div className="story-filter-bar" aria-label="Community story filters">
-						<div className="story-category-pills">
+					<div className="story-results-toolbar">
+						<div className="story-results-controls">
 							<button
 								type="button"
-								className={selectedTopic === '' ? 'is-selected' : ''}
+								className="story-all-stories"
+								aria-pressed={!hasActiveStoryFilter}
 								onClick={() => communityTopicChangeHandler('')}
 							>
 								All Stories
 							</button>
-							{storyTopicValues.map((topic) => (
-								<button
-									type="button"
-									className={selectedTopic === topic ? 'is-selected' : ''}
-									onClick={() => communityTopicChangeHandler(topic)}
-									key={topic}
+							<label className="story-sort-control">
+								<span>Sort by</span>
+								<select
+									aria-label="Sort stories"
+									value={searchCommunity.direction}
+									onChange={(event) =>
+										setSearchCommunity((current) => ({
+											...current,
+											page: 1,
+											direction: event.target.value as CommunityInquiry['direction'],
+										}))
+									}
 								>
-									{BOARD_ARTICLE_STORY_TOPIC_LABELS[topic]}
-								</button>
-							))}
-						</div>
-						<div className="story-sort-control" aria-label="Story sorting: Latest">
-							<span>Sort by</span>
-							<strong>Latest</strong>
+									<option value="DESC">Latest</option>
+									<option value="ASC">Oldest</option>
+								</select>
+							</label>
 						</div>
 					</div>
 

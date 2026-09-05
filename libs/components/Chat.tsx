@@ -8,10 +8,11 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import { useRouter } from 'next/router';
 import ScrollableFeed from 'react-scrollable-feed';
-import { ApolloError, useMutation } from '@apollo/client';
+import { ApolloError, useMutation, useReactiveVar } from '@apollo/client';
 import { Messages } from '../config';
 import { sweetErrorAlert } from '../sweetAlert';
 import { AI_CHAT } from '../../apollo/user/mutation';
+import { userVar } from '../../apollo/store';
 
 const popularQuestions = [
 	'Find Scholarships',
@@ -57,10 +58,13 @@ interface AiChatMutationVariables {
 }
 
 const Chat = () => {
+	const user = useReactiveVar(userVar);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const messageIdRef = useRef(0);
 	const requestInFlightRef = useRef(false);
 	const greetingShownRef = useRef(false);
+	const greetingShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const greetingHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const [messagesList, setMessagesList] = useState<AiChatMessage[]>([]);
 	const [messageInput, setMessageInput] = useState<string>('');
 	const [conversationId, setConversationId] = useState<string | null>(null);
@@ -72,6 +76,8 @@ const Chat = () => {
 	const [greetingVisible, setGreetingVisible] = useState(false);
 	const router = useRouter();
 	const [aiChat, { loading }] = useMutation<AiChatMutationData, AiChatMutationVariables>(AI_CHAT);
+	const displayName = user._id ? user.memberFullName?.trim() || user.memberNick?.trim() : '';
+	const greeting = displayName ? `Hi ${displayName}! \u{1F44B} Need help?` : 'Hi! \u{1F44B} Need help?';
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -99,14 +105,32 @@ const Chat = () => {
 	useEffect(() => {
 		if (!openButton || !launcherVisible || open || greetingShownRef.current) return;
 
-		greetingShownRef.current = true;
-		setGreetingVisible(true);
-		const timeoutId = setTimeout(() => setGreetingVisible(false), 5000);
-		return () => clearTimeout(timeoutId);
+		if (window.sessionStorage.getItem('nova-auto-greeting-shown') === 'true') {
+			greetingShownRef.current = true;
+			return;
+		}
+
+		greetingShowTimerRef.current = setTimeout(() => {
+			greetingShownRef.current = true;
+			window.sessionStorage.setItem('nova-auto-greeting-shown', 'true');
+			setGreetingVisible(true);
+			greetingHideTimerRef.current = setTimeout(() => setGreetingVisible(false), 4000);
+		}, 5000);
+
+		return () => {
+			if (greetingShowTimerRef.current) clearTimeout(greetingShowTimerRef.current);
+			if (greetingHideTimerRef.current) clearTimeout(greetingHideTimerRef.current);
+			greetingShowTimerRef.current = null;
+			greetingHideTimerRef.current = null;
+		};
 	}, [launcherVisible, open, openButton]);
 
 	/** HANDLERS **/
 	const handleOpenChat = () => {
+		greetingShownRef.current = true;
+		window.sessionStorage.setItem('nova-auto-greeting-shown', 'true');
+		if (greetingShowTimerRef.current) clearTimeout(greetingShowTimerRef.current);
+		if (greetingHideTimerRef.current) clearTimeout(greetingHideTimerRef.current);
 		setGreetingVisible(false);
 		setOpen(true);
 	};
@@ -237,8 +261,9 @@ const Chat = () => {
 					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
 					<span className={`chat-tooltip ${greetingVisible ? 'is-visible' : ''}`} role="tooltip" aria-hidden={!greetingVisible}>
-						<strong>Hi, I&apos;m Nova 👋</strong>
-						<span>Need help?</span>
+						<strong>Nova</strong>
+						<span>{greeting}</span>
+						<small>Ask me anything about Golden Ticket.</small>
 					</span>
 				</button>
 			) : null}

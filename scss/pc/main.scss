@@ -31,6 +31,7 @@
 
 @import '/scss/pc/member/memberPage.scss';
 @import '/scss/pc/member/memberFollows.scss';
+@import '/scss/pc/mypage/mypageColors.scss';
 @import '/scss/pc/member/memberArticles.scss';
 @import '/scss/pc/member/memberProperties.scss';
 
@@ -1108,26 +1109,26 @@ body::-webkit-scrollbar {
 				position: absolute;
 				right: calc(100% + 20px);
 				top: 50%;
-				width: 155px;
-				padding: 11px 12px;
+				width: min(210px, calc(100vw - 112px));
+				padding: 11px 13px;
 				display: flex;
 				flex-direction: column;
-				gap: 2px;
+				gap: 3px;
 				box-sizing: border-box;
 				border: 1px solid #e2e5e9;
 				border-radius: 12px;
 				background: #fff;
-				box-shadow: 0 6px 18px rgba(17, 24, 39, 0.1);
+				box-shadow: 0 6px 18px rgba(15, 35, 64, 0.08);
 				color: #0b2554;
 				font-family: $font;
-				font-size: 10px;
+				font-size: 12px;
 				line-height: 1.35;
 				text-align: left;
 				opacity: 0;
 				visibility: hidden;
 				pointer-events: none;
-				transform: translate(-4px, -50%);
-				transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+				transform: translate(6px, -50%);
+				transition: opacity 240ms ease, transform 240ms ease, visibility 240ms ease;
 
 				&.is-visible {
 					opacity: 1;
@@ -1149,9 +1150,13 @@ body::-webkit-scrollbar {
 				}
 
 				strong {
+					color: #0b2554;
 					font-size: 11px;
 					font-weight: 700;
 				}
+
+				span { color: #10284d; font-size: 12px; font-weight: 600; }
+				small { color: #64748b; font-size: 10px; line-height: 1.4; }
 			}
 		}
 
@@ -4869,4 +4874,7 @@ body::-webkit-scrollbar {
 			transform: none !important;
 		}
 	}
+}
+@media (prefers-reduced-motion: reduce) {
+	#pc-wrap .chatting .chat-tooltip { transition: none; }
 }
