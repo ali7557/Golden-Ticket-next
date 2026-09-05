@@ -21,7 +21,7 @@ const FeaturedScholarships = () => {
 	const activeInquiry = useMemo<PropertiesInquiry>(() => {
 		const inquiry: PropertiesInquiry = {
 			page: 1,
-			limit: 8,
+			limit: 6,
 			sort: 'createdAt',
 			direction: Direction.DESC,
 			search: {},

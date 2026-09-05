@@ -7,6 +7,7 @@ import KeyboardArrowRightRoundedIcon from '@mui/icons-material/KeyboardArrowRigh
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -40,7 +41,7 @@ const destinations: ScholarshipDestination[] = [
 ];
 const parseFilterInput = (input: string | string[] | undefined, fallback: PropertiesInquiry): PropertiesInquiry => {
 	if (typeof input !== 'string') return fallback;
-	try { return JSON.parse(input) as PropertiesInquiry; } catch { return fallback; }
+	try { return { ...(JSON.parse(input) as PropertiesInquiry), limit: 9 }; } catch { return fallback; }
 };
 
 const PropertyList: NextPage = ({ initialInput }: any) => {
@@ -83,10 +84,11 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
 			<div className="scholarship-map-decoration" aria-hidden="true" />
 			<div className="hero-content">
-				<div className="hero-copy"><span className="hero-eyebrow">Explore opportunities</span><h1 id="scholarship-page-title">Scholarships Around the World</h1><p>Find fully funded scholarships from 180+ countries and top universities.</p></div>
-				<ScholarshipFilter currentInput={searchFilter} onFilterChange={pushFilter} destinations={destinations} />
+				<div className="hero-copy"><span className="hero-eyebrow">Explore global opportunities</span><h1 id="scholarship-page-title">Find a Scholarship<br />That Takes You Further</h1><p>Discover fully funded and merit-based opportunities from universities around the world.</p><div className="hero-value-points"><span><CheckCircleRoundedIcon />Fully funded opportunities</span><span><CheckCircleRoundedIcon />Global universities</span><span><CheckCircleRoundedIcon />All degree levels</span></div></div>
 			</div>
 		</section>
+		<ScholarshipFilter currentInput={searchFilter} onFilterChange={pushFilter} destinations={destinations} />
+		<div className="scholarship-results-spacer" aria-hidden="true" />
 		<section className="scholarship-page-shell" id="scholarship-discovery">
 			<section className="featured-results" aria-labelledby="scholarship-results-title">
 				<div className="results-toolbar"><div><h2 id="scholarship-results-title">Explore Scholarships</h2><p>{loading ? 'Refreshing opportunities…' : `${total} opportunities available`}</p></div><div className="sort-control"><span>Sort by</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{filterSortName}</Button><Menu className="scholarship-sort-menu" anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="closing-soon">Closing Soon</MenuItem><MenuItem onClick={sortingHandler} id="recently-added">Recently Added</MenuItem></Menu></div></div>
