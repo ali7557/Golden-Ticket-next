@@ -13,7 +13,7 @@ import { BoardArticleCategory } from '../../enums/board-article.enum';
 
 const CommunityBoards = () => {
 	const [articles, setArticles] = useState<BoardArticle[]>([]);
-	const [activeIndex, setActiveIndex] = useState(0);
+	const [activeIndex, setActiveIndex] = useState(1);
 	useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'network-only',
 		variables: {
@@ -39,6 +39,7 @@ const CommunityBoards = () => {
 				<div className="stories-carousel">
 					<Swiper
 						className="stories-swiper"
+						initialSlide={1}
 						slidesPerView="auto"
 						centeredSlides
 						spaceBetween={20}

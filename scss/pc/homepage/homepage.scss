@@ -780,7 +780,7 @@
 						width: 300px;
 						height: 420px;
 						border-radius: 12px;
-						opacity: 0.9;
+						opacity: 1;
 						cursor: pointer;
 						transition: opacity 0.4s;
 						&:hover {
@@ -996,7 +996,7 @@
 
 /* Homepage scholarship discovery refinement. */
 #pc-wrap .home-page .featured-scholarships.featured-scholarships.featured-scholarships {
-	padding: 88px 0;
+	padding: 72px 0 36px;
 	background: #ffffff;
 
 	> .container { width: min(1320px, calc(100% - 64px)); margin-right: auto; margin-left: auto; }
@@ -1005,8 +1005,8 @@
 		align-items: flex-end;
 		gap: 48px;
 
-		h2 { margin-top: 10px; color: #111827; font-family: 'Fraunces', serif; font-size: clamp(38px, 3vw, 48px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
-		p { max-width: 620px; margin-top: 16px; color: #5f6673; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 400; line-height: 1.6; }
+		h2 { margin-top: 8px; color: #111827; font-family: 'Fraunces', serif; font-size: clamp(38px, 3vw, 48px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+		p { max-width: 620px; margin-top: 12px; color: #5f6673; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 400; line-height: 1.6; }
 	}
 
 	.scholarship-tabs {
@@ -1032,7 +1032,7 @@
 		}
 	}
 
-	.scholarship-panels { margin-top: 38px; }
+	.scholarship-panels { margin-top: 28px; }
 
 	.scholarship-panel-section {
 		.card-box { width: 100%; }
@@ -1110,6 +1110,8 @@
 
 @media (max-width: 1099px) {
 	#pc-wrap .home-page .featured-scholarships.featured-scholarships.featured-scholarships {
+		padding: 64px 0 32px;
+
 		.featured-scholarships-heading { align-items: flex-start; flex-direction: column; gap: 28px; }
 		.scholarship-tabs { align-self: flex-end; }
 		.scholarship-panel-section .scholarship-home-card { min-height: 0; }
@@ -1170,7 +1172,7 @@
 		.info-box .left h2 { max-width: 680px; margin-top: 8px; color: #111827; font-family: 'Fraunces', serif; font-size: clamp(38px, 3vw, 42px); font-weight: 700; line-height: 1.08; letter-spacing: -.035em; }
 		.info-box .left .mentor-description { max-width: 520px; margin-top: 12px; color: #5f6673; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 400; line-height: 1.6; }
 		.mentors-link { flex: 0 0 auto; margin-bottom: 2px; background: #fff; box-shadow: none; }
-		.mentors-link::after { content: '??; margin-left: 7px; transition: transform 220ms ease; }
+		.mentors-link::after { content: '→'; margin-left: 7px; transition: transform 220ms ease; }
 		.mentors-link:hover::after { transform: translateX(3px); }
 		.mentor-spotlight { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,310px)); justify-content: start; gap: 20px; }
 		.mentor-supporting-grid { display: contents; }
@@ -2444,14 +2446,22 @@
 	}
 
 	.leading-universities {
-		padding: 44px 0;
+		width: 100%;
+		height: 112px;
+		margin: 0 auto;
+		padding: 0;
 		overflow: hidden;
-		background: #ffffff;
+		box-sizing: border-box;
+		border: 0;
+		border-top: 1px solid #e2e5e9;
+		border-radius: 0;
+		background: #f8f9fa;
+		box-shadow: none;
 		font-family: 'Plus Jakarta Sans', sans-serif;
 
 	.leading-universities-heading {
 		width: min(760px, calc(100% - 64px));
-		margin: 0 auto 28px;
+		margin: 0 auto 8px;
 		text-align: center;
 
 		.discover-eyebrow {
@@ -2473,7 +2483,7 @@
 			margin: 4px 0 0;
 			color: #111827;
 			font-family: 'Fraunces', serif;
-			font-size: clamp(30px, 2.25vw, 34px);
+			font-size: clamp(23px, 1.8vw, 26px);
 			font-weight: 700;
 			line-height: 1.1;
 			letter-spacing: -0.025em;
@@ -2490,13 +2500,17 @@
 
 	.university-marquee {
 		position: relative;
-		width: 100%;
+		width: min(1368px, calc(100% - 48px));
+		height: 100%;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
 		overflow-x: auto;
 		overflow-y: hidden;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
-		mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-		-webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+		mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
 	}
 	.university-marquee::-webkit-scrollbar {
 		display: none;
@@ -2504,14 +2518,18 @@
 
 	.university-track {
 		width: max-content;
+		height: 100%;
 		display: flex;
+		align-items: center;
 		will-change: transform;
 	}
 
 	.university-group {
-		padding: 0 18px;
+		height: 100%;
+		padding: 0;
 		display: flex;
-		gap: 36px;
+		align-items: center;
+		gap: 0;
 	}
 
 	@keyframes university-marquee {
@@ -2519,15 +2537,14 @@
 	}
 
 	.university-logo-card {
-		width: 152px;
-		height: 68px;
-		padding: 4px 8px;
+		width: calc(min(1368px, calc(100vw - 48px)) / 6);
+		height: 92px;
+		padding: 0;
+		flex: 0 0 calc(min(1368px, calc(100vw - 48px)) / 6);
 		position: relative;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 2px;
 		box-sizing: border-box;
 		border: 0;
 		border-radius: 0;
@@ -2547,62 +2564,53 @@
 			.university-logo-image {
 				opacity: 1;
 				filter: none;
-				transform: none;
 			}
 
-			.university-name {
-				color: var(--luxury-violet);
-				font-weight: 650;
-			}
 		}
 	}
 
 	.university-logo-image {
 		flex: 0 0 auto;
 		width: auto;
-		max-width: 120px;
-		height: 38px;
-		max-height: 38px;
+		max-width: 180px;
+		height: auto;
+		max-height: 84px;
 		object-fit: contain;
 		object-position: center;
-		opacity: 0.9;
+		opacity: 1;
+		filter: none;
 		transition: opacity 230ms ease-out, filter 230ms ease-out, transform 230ms ease-out;
 	}
 
-	.university-name {
-		width: 100%;
-		height: 1.2em;
-		display: block;
-		color: var(--luxury-ink);
-		font-size: 12px;
-		font-weight: 600;
-		line-height: 1.2;
-		overflow: hidden;
-		text-align: center;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		transition: color 230ms ease-out, font-weight 230ms ease-out;
+	.university-logo-card:nth-child(3) .university-logo-image {
+		transform: scale(1.1);
 	}
+
+	.university-logo-card:nth-child(4) .university-logo-image {
+		transform: scale(1.04);
+	}
+
+	.university-logo-card:nth-child(6) .university-logo-image {
+		transform: scale(1.08);
+	}
+
 	}
 }
 
 @media (max-width: 1050px) and (min-width: 769px) {
 	#pc-wrap .home-page {
 		.leading-universities .university-logo-card {
-			width: 132px;
-			height: 62px;
-			padding: 4px 8px;
+			width: 165px;
+			height: 76px;
+			padding: 0;
 		}
 
 		.leading-universities .university-logo-image {
-			max-width: 108px;
-			height: 36px;
-			max-height: 36px;
+			max-width: 155px;
+			height: auto;
+			max-height: 70px;
 		}
 
-		.leading-universities .university-name {
-			font-size: 11px;
-		}
 
 		.discover-future {
 			padding: 64px 0 58px;
@@ -3057,14 +3065,22 @@
 		}
 
 		.leading-universities {
-			padding: 30px 0;
+			width: 100%;
+			height: 84px;
+			margin: 0 auto;
+			padding: 0;
 			overflow: hidden;
-			background: #ffffff;
+			box-sizing: border-box;
+			border: 0;
+			border-top: 1px solid #e2e5e9;
+			border-radius: 0;
+			background: #f8f9fa;
+			box-shadow: none;
 			font-family: $font;
 
 		.leading-universities-heading {
 			width: calc(100% - 32px);
-			margin: 0 auto 22px;
+			margin: 0 auto 8px;
 			text-align: center;
 
 			.discover-eyebrow {
@@ -3073,7 +3089,7 @@
 			h2 {
 				margin: 4px 0 0;
 				color: var(--luxury-ink);
-				font-size: clamp(22px, 6vw, 26px);
+				font-size: clamp(20px, 5.5vw, 24px);
 				font-weight: 700;
 				line-height: 1.1;
 				letter-spacing: -0.025em;
@@ -3087,7 +3103,11 @@
 		}
 
 		.university-marquee {
-			width: 100%;
+			width: calc(100% - 32px);
+			height: 100%;
+			margin: 0 auto;
+			display: flex;
+			align-items: center;
 			overflow-x: auto;
 			overflow-y: hidden;
 			overscroll-behavior-x: contain;
@@ -3101,13 +3121,17 @@
 
 		.university-track {
 			width: max-content;
+			height: 100%;
 			display: flex;
+			align-items: center;
 			will-change: transform;
 		}
 		.university-group {
+			height: 100%;
 			padding: 0 12px;
 			display: flex;
-			gap: 22px;
+			align-items: center;
+			gap: 36px;
 		}
 
 		@keyframes university-marquee {
@@ -3115,13 +3139,12 @@
 	}
 
 	.university-logo-card {
-			width: 110px;
-			height: 58px;
-			padding: 4px 7px;
+			width: 145px;
+			height: 66px;
+			padding: 0;
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			gap: 2px;
 			box-sizing: border-box;
 			border: 0;
 			border-radius: 0;
@@ -3131,16 +3154,13 @@
 
 		.university-logo-image {
 			width: auto;
-			max-width: 92px;
-			height: 34px;
-			max-height: 34px;
+			max-width: 135px;
+			height: auto;
+			max-height: 58px;
 			object-fit: contain;
 			object-position: center;
 		}
 
-		.university-name {
-			font-size: 11px;
-		}
 		}
 	}
 }
@@ -3321,7 +3341,7 @@
 	position: relative;
 	width: min(1320px, calc(100% - 64px));
 	height: 410px;
-	margin: 72px auto;
+	margin: 24px auto 56px;
 	overflow: hidden;
 	border: 1px solid rgba(11, 37, 84, 0.08);
 	border-radius: 16px;
@@ -3358,7 +3378,7 @@
 }
 @keyframes opportunity-banner-drift { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 @media (max-width: 1100px) and (min-width: 769px) {
-	#pc-wrap .home-page .opportunity-banner { height: 400px; }
+	#pc-wrap .home-page .opportunity-banner { height: 400px; margin: 20px auto 48px; }
 	#pc-wrap .home-page .opportunity-banner .opportunity-banner-content { width: min(460px, 58%); padding: 42px 46px; }
 	#pc-wrap .home-page .opportunity-banner h2 { font-size: 42px; }
 	#pc-wrap .home-page .opportunity-banner .opportunity-banner-media img { object-position: 58% center; }

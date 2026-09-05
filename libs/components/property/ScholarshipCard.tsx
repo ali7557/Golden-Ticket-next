@@ -87,15 +87,15 @@ const ScholarshipCard = ({ scholarship, likePropertyHandler }: ScholarshipCardPr
 	return <article className="scholarship-card">
 		<Link className="scholarship-card-image" href={{ pathname: '/property/detail', query: { id: scholarship.id } }} aria-label={`View ${scholarship.title}`}>
 			<img src={scholarship.image} alt="" loading="lazy" onError={(event) => { if (!event.currentTarget.src.endsWith(scholarship.imageFallback)) event.currentTarget.src = scholarship.imageFallback; }} />
+			{scholarship.country && <span className="scholarship-country-badge">{scholarship.countryCode && <i className={`fi fi-${scholarship.countryCode}`} />}<span>{scholarship.country}</span></span>}
 		</Link>
 		<div className="scholarship-card-body">
-			<div className="scholarship-identity-row"><span className="scholarship-logo-tile" aria-hidden="true"><span className="scholarship-logo-fallback">{scholarship.initials}</span>{scholarship.logo && <img src={scholarship.logo} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />}</span><div><strong>{scholarship.provider || 'Scholarship provider'}</strong>{scholarship.country && <span>{scholarship.countryCode && <i className={`fi fi-${scholarship.countryCode}`} />}{scholarship.country}</span>}</div></div>
-			<div className="scholarship-badges">{scholarship.funding && <span>{scholarship.funding}</span>}{scholarship.type && <span>{scholarship.type}</span>}</div>
+			<div className="scholarship-identity-row"><span className="scholarship-logo-tile" aria-hidden="true"><span className="scholarship-logo-fallback">{scholarship.initials}</span>{scholarship.logo && <img src={scholarship.logo} alt="" loading="lazy" onError={(event) => event.currentTarget.remove()} />}</span><IconButton className="save-scholarship" onClick={() => likePropertyHandler(user, scholarship.id)} aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}>{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}</IconButton></div>
 			<Link className="scholarship-title" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>{scholarship.title}</Link>
-			{scholarship.degrees?.length ? <p className="scholarship-metadata">{scholarship.degrees.join(', ')}{scholarship.fields?.length ? ` · ${scholarship.fields.slice(0, 2).join(', ')}` : ''}</p> : null}
-			{scholarship.description && <p className="scholarship-description">{scholarship.description}</p>}
+			{scholarship.provider && <p className="scholarship-organization">{scholarship.provider}</p>}
+			<div className="scholarship-badges">{scholarship.funding && <span>{scholarship.funding}</span>}{scholarship.type && <span>{scholarship.type}</span>}</div>
 			{scholarship.deadline && <p className="scholarship-deadline"><CalendarMonthOutlinedIcon /> Deadline {scholarship.deadline}</p>}
-			<div className="scholarship-card-actions"><Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>View details<ArrowOutwardRoundedIcon /></Link><IconButton className="save-scholarship" onClick={() => likePropertyHandler(user, scholarship.id)} aria-label={scholarship.liked ? `Remove ${scholarship.title} from saved` : `Save ${scholarship.title}`}>{scholarship.liked ? <FavoriteIcon /> : <FavoriteBorderRoundedIcon />}</IconButton></div>
+			<div className="scholarship-card-actions"><Link className="details-link" href={{ pathname: '/property/detail', query: { id: scholarship.id } }}>View details<ArrowOutwardRoundedIcon /></Link></div>
 		</div>
 	</article>;
 };

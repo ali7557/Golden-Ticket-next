@@ -60,6 +60,7 @@ const Chat = () => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const messageIdRef = useRef(0);
 	const requestInFlightRef = useRef(false);
+	const greetingShownRef = useRef(false);
 	const [messagesList, setMessagesList] = useState<AiChatMessage[]>([]);
 	const [messageInput, setMessageInput] = useState<string>('');
 	const [conversationId, setConversationId] = useState<string | null>(null);
@@ -67,21 +68,46 @@ const Chat = () => {
 	const [open, setOpen] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 	const [openButton, setOpenButton] = useState(false);
+	const [launcherVisible, setLauncherVisible] = useState(false);
+	const [greetingVisible, setGreetingVisible] = useState(false);
 	const router = useRouter();
 	const [aiChat, { loading }] = useMutation<AiChatMutationData, AiChatMutationVariables>(AI_CHAT);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
+		const isHomepage = router.pathname === '/';
+		const updateLauncherVisibility = () => {
+			const isVisible = !isHomepage || window.scrollY >= 350;
+			setLauncherVisible(isVisible);
+			if (!isVisible) setGreetingVisible(false);
+		};
+
 		setOpen(false);
 		setExpanded(false);
 		setOpenButton(false);
+		updateLauncherVisibility();
 
 		const timeoutId = setTimeout(() => setOpenButton(true), 100);
-		return () => clearTimeout(timeoutId);
+		if (isHomepage) window.addEventListener('scroll', updateLauncherVisibility, { passive: true });
+
+		return () => {
+			clearTimeout(timeoutId);
+			if (isHomepage) window.removeEventListener('scroll', updateLauncherVisibility);
+		};
 	}, [router.pathname]);
+
+	useEffect(() => {
+		if (!openButton || !launcherVisible || open || greetingShownRef.current) return;
+
+		greetingShownRef.current = true;
+		setGreetingVisible(true);
+		const timeoutId = setTimeout(() => setGreetingVisible(false), 5000);
+		return () => clearTimeout(timeoutId);
+	}, [launcherVisible, open, openButton]);
 
 	/** HANDLERS **/
 	const handleOpenChat = () => {
+		setGreetingVisible(false);
 		setOpen(true);
 	};
 
@@ -201,7 +227,7 @@ const Chat = () => {
 		<Stack className="chatting">
 			{openButton && !open ? (
 				<button
-					className="chat-launcher"
+					className={`chat-launcher ${launcherVisible ? 'is-visible' : ''}`}
 					type="button"
 					onClick={handleOpenChat}
 					aria-label="Open Nova AI assistant"
@@ -210,8 +236,9 @@ const Chat = () => {
 						<GoldenRobotMascot />
 					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
-					<span className="chat-tooltip" role="tooltip">
-						Nova AI Assistant
+					<span className={`chat-tooltip ${greetingVisible ? 'is-visible' : ''}`} role="tooltip" aria-hidden={!greetingVisible}>
+						<strong>Hi, I&apos;m Nova 👋</strong>
+						<span>Need help?</span>
 					</span>
 				</button>
 			) : null}

@@ -151,14 +151,14 @@ const Top = () => {
 		/>
 	))(({ theme }) => ({
 		'& .MuiPaper-root': {
-			border: '1px solid rgba(79, 45, 147, 0.22)',
-			borderRadius: 16,
+			border: '1px solid #e2e5e9',
+			borderRadius: 10,
 			marginTop: theme.spacing(1),
 			minWidth: 210,
 			overflow: 'hidden',
-			color: '#33215f',
-			background: 'linear-gradient(145deg, #ffffff 0%, #faf8ff 100%)',
-			boxShadow: '0 18px 42px rgba(43, 25, 84, 0.16), 0 5px 14px rgba(79, 45, 147, 0.1)',
+			color: '#111827',
+			background: '#ffffff',
+			boxShadow: '0 10px 28px rgba(11, 37, 84, 0.10)',
 			'& .MuiMenu-list': {
 				padding: '7px',
 			},
@@ -168,8 +168,8 @@ const Top = () => {
 				borderRadius: 10,
 				gap: 11,
 				transition: 'color 180ms ease, background-color 180ms ease',
-				'&:hover, &:focus-visible': { color: '#4f2d93', backgroundColor: '#f1ebff' },
-				'&.Mui-selected, &.Mui-selected:hover': { color: '#4f2d93', backgroundColor: '#ece3ff' },
+				'&:hover, &:focus-visible': { color: '#111827', backgroundColor: '#f8fafc' },
+				'&.Mui-selected, &.Mui-selected:hover': { color: '#0b2554', backgroundColor: '#f1f5fa' },
 			},
 		},
 	}));

@@ -59,7 +59,7 @@ const FeaturedScholarships = () => {
 				<div className="featured-scholarships-heading">
 					<div>
 						<span className="section-eyebrow">Golden opportunities</span>
-						<h2 id="featured-scholarships-title">Explore Scholarships<br />Worldwide</h2>
+						<h2 id="featured-scholarships-title">Explore Scholarships Worldwide</h2>
 						<p>Discover and apply for life-changing opportunities<br />from around the world.</p>
 					</div>
 					<div className="scholarship-tabs" role="tablist" aria-label="Featured scholarship categories">

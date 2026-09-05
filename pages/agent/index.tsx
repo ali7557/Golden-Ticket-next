@@ -184,7 +184,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 						</aside>
 					</div>
 					<div className="mentor-discovery-topics" aria-label="Mentor guidance topics">
-						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" /><strong>{label}</strong><small>Get guidance <ArrowForwardRoundedIcon aria-hidden="true" /></small></span>)}
+						{discoveryTopics.map(({ label, icon: Icon }) => <span key={label}><Icon aria-hidden="true" /><strong>{label}</strong></span>)}
 					</div>
 				</section>
 

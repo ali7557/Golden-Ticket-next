@@ -97,11 +97,8 @@ const withLayoutMain = (Component: any) => {
 					</Box>
 
 					<Stack className={'hero-stats'}>
-						{scholarshipStats.map(({ value, label, iconSrc, iconAlt }) => (
+						{scholarshipStats.map(({ value, label }) => (
 							<Box component="div" className={'stat-card'} key={label}>
-								<span className={'stat-icon'}>
-									<img src={iconSrc} alt={iconAlt} tabIndex={-1} />
-								</span>
 								<span className={'stat-copy'}>
 									<strong>{value}</strong>
 									<span>{t(label)}</span>

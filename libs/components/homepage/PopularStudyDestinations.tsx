@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react';
-import { Box, useMediaQuery } from '@mui/material';
-import TravelExploreRoundedIcon from '@mui/icons-material/TravelExploreRounded';
+import React from 'react';
+import { Box } from '@mui/material';
 import Image from 'next/image';
-import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
+import Link from 'next/link';
 
 interface StudyDestination {
 	id: string;
@@ -86,7 +85,7 @@ const destinations: StudyDestination[] = [
 	},
 	{
 		id: 'south-korea',
-		displayName: 'Seoul',
+		displayName: 'South Korea',
 		description: 'Innovation meets tradition.',
 		imagePath: '/img/location/seoul.jpg',
 		flagPath: '/img/countries/korea.jpg',
@@ -126,112 +125,49 @@ const destinations: StudyDestination[] = [
 	},
 ];
 
-const DESTINATION_CAPACITY = 15;
-const DESTINATION_MARQUEE_DURATION = 41;
-const destinationPlaceholders = Array.from(
-	{ length: Math.max(0, DESTINATION_CAPACITY - destinations.length) },
-	(_, index) => ({ id: `future-destination-${index + 1}` }),
-);
+const homepageDestinationIds = new Set([
+	'australia',
+	'united-kingdom',
+	'france',
+	'india',
+	'uzbekistan',
+	'south-korea',
+]);
 
 const PopularStudyDestinations = () => {
-	const controls = useAnimationControls();
-	const shouldReduceMotion = useReducedMotion();
-	const isDesktopMarquee = useMediaQuery('(min-width: 1025px) and (any-hover: hover) and (any-pointer: fine)');
-	const isMarqueeActive = isDesktopMarquee && !shouldReduceMotion;
-
-	useEffect(() => {
-		if (!isMarqueeActive) {
-			controls.set({ x: 0 });
-			return;
-		}
-
-		controls.start({
-			x: ['0%', '-50%'],
-			transition: { duration: DESTINATION_MARQUEE_DURATION, ease: 'linear', repeat: Infinity },
-		});
-	}, [controls, isMarqueeActive]);
-
-	const resumeMarquee = () => {
-		if (!isMarqueeActive) return;
-		controls.start({
-			x: ['0%', '-50%'],
-			transition: { duration: DESTINATION_MARQUEE_DURATION, ease: 'linear', repeat: Infinity },
-		});
-	};
-
-	const renderDestinationGroup = (isDuplicate: boolean) => (
-		<ul
-			className="popular-destinations-group"
-			aria-hidden={isDuplicate || undefined}
-			key={isDuplicate ? 'duplicate' : 'primary'}
-		>
-			{destinations.map((destination) => (
-				<motion.li
-					className="popular-destination-card"
-					key={`${destination.id}-${isDuplicate ? 'duplicate' : 'primary'}`}
-				>
-					<div className="popular-destination-photo">
-						<Image
-							className="popular-destination-image"
-							src={destination.imagePath}
-							alt={`${destination.displayName} study destination`}
-							fill
-							sizes="(max-width: 767px) 175px, (max-width: 1024px) 195px, 210px"
-							style={{ objectPosition: destination.imagePosition }}
-						/>
-						<span className="popular-destination-flag-badge" aria-hidden="true">
-							<Image src={destination.flagPath} alt="" width={38} height={26} />
-						</span>
-					</div>
-					<div className="popular-destination-content">
-						<span className="popular-destination-name">{destination.displayName}</span>
-						<span className="popular-destination-subtitle">
-							{destination.description ?? 'Popular study destination'}
-						</span>
-					</div>
-				</motion.li>
-			))}
-			{destinationPlaceholders.map((placeholder) => (
-				<li
-					className="popular-destination-card popular-destination-card-placeholder"
-					key={`${placeholder.id}-${isDuplicate ? 'duplicate' : 'primary'}`}
-				>
-					<div className="popular-destination-photo popular-destination-photo-placeholder">
-						<TravelExploreRoundedIcon aria-hidden="true" />
-					</div>
-					<div className="popular-destination-content popular-destination-content-placeholder">
-						<span className="popular-destination-name">New destination</span>
-					</div>
-				</li>
-			))}
-		</ul>
-	);
-
 	return (
 		<Box component="section" className="popular-study-destinations" aria-labelledby="popular-destinations-title">
 			<div className="popular-destinations-heading">
-				<span className="popular-destinations-eyebrow">Explore by country</span>
 				<h2 id="popular-destinations-title">Popular Study Destinations</h2>
 				<p>Discover scholarship opportunities in leading study destinations around the world.</p>
 			</div>
 
-			<div
-				className={`popular-destinations-scroll ${isMarqueeActive ? 'is-marquee-active' : 'is-marquee-inactive'}`}
-				tabIndex={isMarqueeActive ? -1 : 0}
-				role="region"
-				aria-label="Popular study destinations"
-			>
-				<motion.div
-					className="popular-destinations-track"
-					animate={controls}
-					onHoverStart={() => controls.stop()}
-					onHoverEnd={resumeMarquee}
-					onFocusCapture={() => controls.stop()}
-					onBlurCapture={resumeMarquee}
-				>
-					{[false, true].map(renderDestinationGroup)}
-				</motion.div>
+			<div className="popular-destinations-grid" role="list" aria-label="Popular study destinations">
+				{destinations.filter((destination) => homepageDestinationIds.has(destination.id)).map((destination) => (
+					<div className="popular-destination-card" role="listitem" key={destination.id}>
+						<div className="popular-destination-photo">
+							<Image
+								className="popular-destination-image"
+								src={destination.imagePath}
+								alt={`${destination.displayName} study destination`}
+								fill
+								sizes="(max-width: 767px) calc((100vw - 44px) / 2), (max-width: 1024px) calc((100vw - 60px) / 2), 428px"
+								style={{ objectPosition: destination.imagePosition }}
+							/>
+						</div>
+						<div className="popular-destination-content">
+							<span className="popular-destination-flag-badge" aria-hidden="true">
+								<Image src={destination.flagPath} alt="" width={32} height={22} />
+							</span>
+							<span className="popular-destination-name">{destination.displayName}</span>
+						</div>
+					</div>
+				))}
 			</div>
+
+			<Link href="/property" className="popular-destinations-cta">
+				View all destinations
+			</Link>
 		</Box>
 	);
 };
