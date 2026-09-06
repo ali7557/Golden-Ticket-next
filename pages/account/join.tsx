@@ -190,6 +190,34 @@ const Join: NextPage = () => {
 	const hasInitializedView = useRef(false);
 	const authTransitionTimeoutRef = useRef<number | null>(null);
 	const authTransitioningRef = useRef(false);
+	const markGoogleScriptReady = useCallback(() => {
+		if (!window.google?.accounts?.id) return;
+		setGoogleScriptFailed(false);
+		setGoogleScriptReady(true);
+	}, []);
+
+	useEffect(() => {
+		if (window.google?.accounts?.id) {
+			markGoogleScriptReady();
+			return;
+		}
+
+		const readinessInterval = window.setInterval(() => {
+			if (!window.google?.accounts?.id) return;
+			window.clearInterval(readinessInterval);
+			window.clearTimeout(readinessTimeout);
+			markGoogleScriptReady();
+		}, 100);
+		const readinessTimeout = window.setTimeout(() => {
+			window.clearInterval(readinessInterval);
+			if (!window.google?.accounts?.id) setGoogleScriptFailed(true);
+		}, 10000);
+
+		return () => {
+			window.clearInterval(readinessInterval);
+			window.clearTimeout(readinessTimeout);
+		};
+	}, [markGoogleScriptReady]);
 
 	useEffect(() => {
 		if (!router.isReady || hasInitializedView.current) return;
@@ -399,10 +427,8 @@ const Join: NextPage = () => {
 				id="google-identity-services"
 				src="https://accounts.google.com/gsi/client"
 				strategy="afterInteractive"
-				onReady={() => {
-					setGoogleScriptFailed(false);
-					setGoogleScriptReady(true);
-				}}
+				onLoad={markGoogleScriptReady}
+				onReady={markGoogleScriptReady}
 				onError={() => {
 					setGoogleScriptReady(false);
 					setGoogleScriptFailed(true);

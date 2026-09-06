@@ -3114,7 +3114,7 @@ $surface: #f6f7fa;
 /* Scholarships premium redesign: Mentor Directory frame geometry and discovery system. */
 #pc-wrap #property-list-page { padding-top: 80px; }
 #property-list-page {
-	.scholarship-hero { width: 100%; height: auto; min-height: 430px; margin: 0; overflow: visible; border: 0; border-bottom: 1px solid #e2e5e9; border-radius: 0; background: #f8f9fa url('/img/hero/scholarship-campus-hero.png') 60% center / cover no-repeat; box-shadow: none; }
+	.scholarship-hero { width: 100%; height: auto; min-height: 430px; margin: 0; overflow: visible; border: 0; border-bottom: 1px solid #e2e5e9; border-radius: 0; background: #f8f9fa url('/img/hero/scholarship.jpg') center 44% / cover no-repeat; box-shadow: none; }
 	.scholarship-hero::before { position: absolute; z-index: 0; inset: 0; display: block; background: linear-gradient(90deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.68) 34%,rgba(255,255,255,.16) 62%,transparent 78%); content: ''; pointer-events: none; }
 	.scholarship-map-decoration { position: absolute; z-index: 0; top: 0; right: 0; width: 42%; height: 100%; opacity: .07; pointer-events: none; }
 	.hero-content { position: relative; z-index: 1; left: auto; bottom: auto; width: min(1520px,calc(50vw + 640px),calc(100% - 48px)); height: 100%; min-height: inherit; margin: 0 auto; padding: 34px 0 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 0; }
@@ -3123,7 +3123,7 @@ $surface: #f6f7fa;
 	.hero-copy > p { max-width: 620px; margin-top: 6px; color: #5f6673; font-size: 14px; line-height: 1.45; }
 	.hero-value-points { display: none; }
 	@media (min-width: 1025px) {
-		.scholarship-hero { background-image: url('/img/hero/scholarship-global-campus-hero.jpg'); background-position: center 44%; }
+		.scholarship-hero { background-image: url('/img/hero/scholarship.jpg'); background-position: center 44%; }
 		.scholarship-hero::before { background: linear-gradient(90deg,rgba(255,255,255,.84) 0%,rgba(255,255,255,.58) 30%,rgba(255,255,255,.18) 45%,rgba(255,255,255,.04) 55%,transparent 62%); }
 		.hero-content { padding: 62px 0 46px; justify-content: flex-start; }
 		.hero-copy { max-width: 600px; }
@@ -3173,6 +3173,8 @@ $surface: #f6f7fa;
 	.scholarship-filter .reset-filter { color: #0b2554; font-size: 10px; font-weight: 700; }
 	.discovery-form { min-height: 58px; display: grid; grid-template-columns: 1.55fr repeat(4,1fr) 198px; border: 1px solid #dfe3e8; border-radius: 15px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgba(17,24,39,.055); }
 	.discovery-form label { min-width: 0; padding: 6px 12px; display: flex; align-items: center; gap: 9px; border-right: 1px solid #e2e5e9; }
+	.filter-toggle { display: none; }
+	.secondary-filters { display: contents; }
 	.filter-field-icon { flex: 0 0 auto; color: #0b2554; font-size: 17px; opacity: .82; }
 	.filter-field-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; justify-content: center; }
 	.filter-field-copy > .filter-label { display: block; margin-bottom: 1px; color: #6b7280; font-size: 9px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
@@ -3321,7 +3323,24 @@ $surface: #f6f7fa;
 		.discovery-submit { width: calc(100% - 10px); min-width: 0; height: 34px; min-height: 34px; }
 	}
 }
-@media (max-width: 600px) {
+@media (max-width: 767px) {
+	#property-list-page {
+		.scholarship-filter { top: auto; width: calc(100% - 24px); margin: 24px auto 0; padding: 0; }
+		.discovery-form { min-height: 0; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+		.discovery-form .keyword-filter { min-width: 0; min-height: 44px; padding: 4px 8px; border: 1px solid #e2e5e9; border-radius: 8px; background: #fff; }
+		.keyword-filter .filter-field-icon { display: none; }
+		.filter-toggle { min-height: 44px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #cfd5dc; border-radius: 8px; background: #fff; color: #0b2554; font-size: 12px; font-weight: 750; cursor: pointer; }
+		.filter-toggle:focus-visible { outline: 2px solid rgba(11,37,84,.28); outline-offset: 2px; }
+		.secondary-filters { grid-column: 1 / -1; display: none; grid-template-columns: 1fr; gap: 8px; }
+		.secondary-filters.is-expanded { display: grid; }
+		.secondary-filters label { min-height: 48px; padding: 6px 10px; border: 1px solid #e2e5e9; border-radius: 8px; background: #fff; }
+		.discovery-actions { display: contents; }
+		.discovery-actions .reset-filter { grid-column: 1 / -1; min-height: 36px; padding: 0 4px; display: none; justify-self: start; color: #5f6673; }
+		.discovery-form:has(.secondary-filters.is-expanded) .reset-filter { display: inline-flex; align-items: center; }
+		.discovery-actions .discovery-submit { grid-column: 3; grid-row: 1; width: auto; min-width: 82px; height: 44px; min-height: 44px; margin: 0; padding: 0 12px; }
+		.scholarship-page-shell { padding-top: 24px; }
+	}
+}@media (max-width: 600px) {
 	#mobile-wrap #property-list-page, #pc-wrap #property-list-page { padding-top: 10px; }
 	#property-list-page {
 		.scholarship-hero { height: auto; min-height: 0; border-radius: 0; }
@@ -3330,11 +3349,8 @@ $surface: #f6f7fa;
 		.hero-copy h1 { font-size: 28px; line-height: 1.1; }
 		.hero-copy > p { margin-top: 6px; font-size: 13px; }
 		.scholarship-map-decoration { display: none; }
-		.scholarship-filter { width: calc(100% - 24px); margin: -20px auto 0; padding: 10px 12px; }
 		.discovery-heading { min-height: 20px; margin-bottom: 8px; }
-		.discovery-form { grid-template-columns: 1fr; gap: 10px; border: 0; overflow: visible; }
-		.discovery-actions .discovery-submit { width: auto; flex: 1; }
-		.discovery-form label { min-height: 48px; padding: 6px 10px; border: 1px solid #e2e5e9; border-radius: 8px; }
+		.discovery-form { grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; border: 0; overflow: visible; }
 		.filter-field-copy > .filter-label { margin-bottom: 2px; font-size: 9px; }
 		.discovery-form input, .discovery-form select { height: 32px; font-size: 13px; }
 		.discovery-submit { width: 100%; min-width: 0; height: 44px; min-height: 44px; margin: 0; font-size: 12px; }
@@ -3342,7 +3358,7 @@ $surface: #f6f7fa;
 		.quick-filters { margin-top: 10px; flex-wrap: wrap; overflow-x: visible; font-size: 10px; scrollbar-width: none; }
 		.quick-filters::-webkit-scrollbar { display: none; }
 		.quick-filters button { min-height: 28px; padding: 0 10px; flex: 0 0 auto; font-size: 10px; }
-		.scholarship-page-shell { width: calc(100% - 24px); padding-top: 28px; padding-bottom: 48px; }
+		.scholarship-page-shell { width: calc(100% - 24px); padding-top: 24px; padding-bottom: 48px; }
 		.scholarship-grid { grid-template-columns: 1fr; }
 		.scholarship-card-image { height: 140px; flex-basis: 140px; }
 		.scholarship-card-body { padding: 10px 12px; }

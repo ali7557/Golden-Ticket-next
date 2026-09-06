@@ -1455,7 +1455,7 @@
 @media(prefers-reduced-motion:reduce){#mobile-wrap .home-page .events *{transition:none!important;animation:none!important}}
 /* Cinematic opportunity banner */
 #mobile-wrap .home-page .opportunity-banner {
-	position: relative; width: calc(100% - 36px); height: 450px; margin: 20px auto 44px; overflow: hidden;
+	position: relative; width: calc(100% - 36px); height: 450px; margin: 20px auto 0; overflow: hidden;
 	border: 1px solid rgba(11,37,84,.08); border-radius: 16px; background: #071c41; box-shadow: 0 12px 32px rgba(17,24,39,.1);
 	.opportunity-banner-media,.opportunity-banner-overlay { position: absolute; inset: 0; }
 	.opportunity-banner-media img { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; animation: opportunity-banner-mobile-drift 18s ease-in-out infinite; will-change: transform; }
@@ -2546,14 +2546,94 @@
 	#mobile-wrap .join-page {
 		min-height: auto;
 
-		.auth-card,
-		.form-panel {
+		.auth-card {
 			height: auto;
 			min-height: 0;
 		}
 
+		.form-panel {
+			height: auto;
+			min-height: 0;
+			padding: 12px 18px 8px;
+		}
+
+		.auth-subtitle {
+			margin: 2px 0 6px;
+		}
+
+		.social-login-group {
+			gap: 4px;
+
+			.google-login-slot {
+				width: 100% !important;
+				height: 40px !important;
+				box-sizing: border-box;
+				border: 0;
+				border-radius: 4px;
+				background: #ffffff;
+				overflow: hidden;
+			}
+
+			.google-login-button,
+			.google-login-button > div {
+				width: 100% !important;
+				height: 100% !important;
+			}
+
+			.google-login-button iframe {
+				width: 100% !important;
+				height: 40px !important;
+				max-width: 100%;
+				margin: 0;
+			}
+
+			.social-login-button.MuiButton-root {
+				width: 100%;
+				height: 40px;
+				border-color: #747775;
+				border-radius: 4px;
+
+				.MuiButton-startIcon {
+					left: 12px;
+
+					svg {
+						width: 18px;
+						height: 18px;
+					}
+				}
+			}
+		}
+
+		.auth-divider {
+			margin: 4px 0;
+		}
+
+		.auth-fields {
+			gap: 6px;
+		}
+
+		.auth-field {
+			gap: 3px;
+		}
+
+		.remember-row {
+			margin-top: 2px;
+		}
+
+		.auth-submit.MuiButton-root {
+			margin-top: 6px;
+		}
+
+		.auth-switch-link {
+			margin-top: 6px;
+		}
+
 		.auth-overlay {
-			height: 200px;
+			height: 235px;
+		}
+
+		.auth-editorial-media {
+			object-position: 50% 72%;
 		}
 	}
 }
@@ -2758,13 +2838,14 @@
 
 			.chat-tooltip {
 				position: absolute;
-				right: calc(100% + 16px);
+				right: calc(100% + 10px);
 				top: 50%;
-				width: min(190px, calc(100vw - 96px));
-				padding: 10px 12px;
+				width: max-content;
+				max-width: min(170px, calc(100vw - 90px));
+				padding: 7px 10px;
 				display: flex;
 				flex-direction: column;
-				gap: 2px;
+				gap: 0;
 				box-sizing: border-box;
 				border: 1px solid #e2e5e9;
 				border-radius: 12px;
@@ -4851,9 +4932,19 @@
 @media (max-width: 767px) {
 	#pc-wrap .home-page,
 	#mobile-wrap .home-page {
+		.opportunity-banner {
+			margin-top: 14px;
+			margin-bottom: 16px;
+		}
+
+		.top-agents {
+			padding-top: 16px;
+		}
 
 
 		.featured-scholarships {
+			padding-bottom: 0;
+
 			> .container {
 				width: 100%;
 				padding-right: 16px;
@@ -4872,6 +4963,10 @@
 
 
 
+	}
+
+	#mobile-wrap .home-page .featured-scholarships {
+		padding-bottom: 24px;
 	}
 
 }
@@ -4965,6 +5060,29 @@
 			gap: 16px;
 		}
 
+		.phone-header-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.login-user {
+			width: 40px;
+			height: 40px;
+			min-width: 40px;
+			padding: 0;
+			border: 1px solid #d8dde4;
+			border-radius: 50%;
+			background: #ffffff;
+			overflow: hidden;
+
+			img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+		}
+
 		.golden-ticket-logo-link {
 			width: min(166px, 52vw);
 			height: 48px;
@@ -4998,6 +5116,7 @@
 			background: #eef4fa;
 		}
 
+		.login-user:focus-visible,
 		.phone-menu-trigger.MuiIconButton-root:focus-visible,
 		.golden-ticket-logo-link:focus-visible {
 			outline: 3px solid rgba(11, 37, 69, 0.24);

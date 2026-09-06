@@ -377,16 +377,19 @@ const Top = () => {
 			<Stack className={`top phone-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="phone-header-row">
 					<GoldenTicketLogo />
-					<IconButton
-						className="phone-menu-trigger"
-						onClick={() => setPhoneMenuOpen(true)}
-						aria-label={t('Open navigation menu')}
-						aria-haspopup="dialog"
-						aria-expanded={phoneMenuOpen}
-						aria-controls="phone-navigation-drawer"
-					>
-						<MenuRounded aria-hidden="true" />
-					</IconButton>
+					<div className="phone-header-actions">
+						{authInitialized && user?._id ? accountControls : null}
+						<IconButton
+							className="phone-menu-trigger"
+							onClick={() => setPhoneMenuOpen(true)}
+							aria-label={t('Open navigation menu')}
+							aria-haspopup="dialog"
+							aria-expanded={phoneMenuOpen}
+							aria-controls="phone-navigation-drawer"
+						>
+							<MenuRounded aria-hidden="true" />
+						</IconButton>
+					</div>
 				</div>
 				<Drawer
 					anchor="top"

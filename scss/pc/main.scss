@@ -1091,13 +1091,14 @@ body::-webkit-scrollbar {
 
 			.chat-tooltip {
 				position: absolute;
-				right: calc(100% + 20px);
+				right: calc(100% + 12px);
 				top: 50%;
-				width: min(210px, calc(100vw - 112px));
-				padding: 11px 13px;
+				width: max-content;
+				max-width: min(190px, calc(100vw - 104px));
+				padding: 8px 11px;
 				display: flex;
 				flex-direction: column;
-				gap: 3px;
+				gap: 0;
 				box-sizing: border-box;
 				border: 1px solid #e2e5e9;
 				border-radius: 12px;
@@ -2901,6 +2902,11 @@ body::-webkit-scrollbar {
 }
 
 @media (max-width: 767px) {
+	#pc-wrap .public-floating-actions {
+		--floating-actions-gap: 46px;
+		--floating-actions-greeting-gap: 66px;
+	}
+
 	#pc-wrap #footer.home-footer-shell,
 	#mobile-wrap #footer.home-footer-shell {
 		height: auto;
@@ -4931,12 +4937,12 @@ body::-webkit-scrollbar {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: 32px;
+		gap: var(--floating-actions-gap, 32px);
 		pointer-events: none;
 	}
 
 	#pc-wrap .public-floating-actions:has(.chat-tooltip.is-visible) {
-		gap: 52px;
+		gap: var(--floating-actions-greeting-gap, 52px);
 	}
 
 	#pc-wrap .public-floating-actions > .back-to-top,

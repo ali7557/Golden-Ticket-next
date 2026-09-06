@@ -1600,7 +1600,7 @@
 		.popular-property-swiper,
 		.trend-property-swiper,
 		.top-property-swiper {
-			height: 414px;
+			height: auto;
 			padding: 8px 4px;
 			box-sizing: border-box;
 		}
@@ -1609,6 +1609,12 @@
 		.top-property-slide {
 			margin: 0 0 0 10px;
 		}
+        .card-box .popular-property-swiper .popular-property-slide {
+            margin: 0;
+        }
+        .card-box .popular-card-box {
+            width: 100%;
+        }
 		.popular-card-box,
 		.trend-card-box,
 		.top-card-box {
@@ -1701,6 +1707,31 @@
 		.scholarship-tabs {
 			align-self: flex-start;
 		}
+	}
+}
+
+@media (min-width: 768px) {
+	#pc-wrap .home-page .featured-scholarships {
+		padding-bottom: 8px;
+	}
+
+	#pc-wrap .home-page .featured-scholarships .scholarship-panel-section .card-box .popular-property-swiper {
+		height: auto;
+		width: calc(100% + 56px);
+		margin: -24px -28px -40px;
+		padding: 32px 32px 48px;
+	}
+
+	#pc-wrap .home-page .featured-scholarships .scholarship-panel-section .popular-property-swiper .swiper-wrapper {
+		align-items: flex-start;
+	}
+
+	#pc-wrap .home-page .featured-scholarships .scholarship-cta {
+		margin-top: 4px;
+	}
+
+	#pc-wrap .home-page .opportunity-banner {
+		margin-top: 8px;
 	}
 }
 

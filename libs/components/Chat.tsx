@@ -259,9 +259,7 @@ const Chat = () => {
 					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
 					<span className={`chat-tooltip ${greetingVisible ? 'is-visible' : ''}`} role="tooltip" aria-hidden={!greetingVisible}>
-						<strong>Nova</strong>
 						<span>{greeting}</span>
-						<small>Ask me anything about Golden Ticket.</small>
 					</span>
 				</button>
 			) : null}
