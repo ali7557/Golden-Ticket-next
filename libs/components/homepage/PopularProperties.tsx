@@ -59,14 +59,15 @@ const PopularProperties = ({ initialInput, embedded }: PopularPropertiesProps) =
 								className="popular-property-swiper"
 								slidesPerView={1}
 								spaceBetween={18}
+								autoHeight
 								modules={[Autoplay, Navigation, Pagination]}
 								observer
 								observeParents
 								watchOverflow
 								breakpoints={{
-									768: { slidesPerView: 2 },
-									1100: { slidesPerView: 3 },
-									1400: { slidesPerView: 4, spaceBetween: 24 },
+									768: { slidesPerView: 2, autoHeight: false },
+									1100: { slidesPerView: 3, autoHeight: false },
+									1400: { slidesPerView: 4, spaceBetween: 24, autoHeight: false },
 								}}
 								navigation={{ nextEl: '.swiper-popular-next', prevEl: '.swiper-popular-prev' }}
 								pagination={{ el: '.swiper-popular-pagination', clickable: true }}

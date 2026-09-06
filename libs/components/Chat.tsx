@@ -62,9 +62,8 @@ const Chat = () => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const messageIdRef = useRef(0);
 	const requestInFlightRef = useRef(false);
-	const greetingShownRef = useRef(false);
-	const greetingShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const greetingHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const hasOpenedChatRef = useRef(false);
+	const greetingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const [messagesList, setMessagesList] = useState<AiChatMessage[]>([]);
 	const [messageInput, setMessageInput] = useState<string>('');
 	const [conversationId, setConversationId] = useState<string | null>(null);
@@ -103,34 +102,33 @@ const Chat = () => {
 	}, [router.pathname]);
 
 	useEffect(() => {
-		if (!openButton || !launcherVisible || open || greetingShownRef.current) return;
-
-		if (window.sessionStorage.getItem('nova-auto-greeting-shown') === 'true') {
-			greetingShownRef.current = true;
-			return;
-		}
-
-		greetingShowTimerRef.current = setTimeout(() => {
-			greetingShownRef.current = true;
-			window.sessionStorage.setItem('nova-auto-greeting-shown', 'true');
-			setGreetingVisible(true);
-			greetingHideTimerRef.current = setTimeout(() => setGreetingVisible(false), 4000);
-		}, 5000);
-
-		return () => {
-			if (greetingShowTimerRef.current) clearTimeout(greetingShowTimerRef.current);
-			if (greetingHideTimerRef.current) clearTimeout(greetingHideTimerRef.current);
-			greetingShowTimerRef.current = null;
-			greetingHideTimerRef.current = null;
+		const clearGreetingTimer = () => {
+			if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+			greetingTimerRef.current = null;
 		};
-	}, [launcherVisible, open, openButton]);
+
+		clearGreetingTimer();
+		setGreetingVisible(false);
+		if (open) return clearGreetingTimer;
+
+		const showGreeting = () => {
+			setGreetingVisible(true);
+			greetingTimerRef.current = setTimeout(() => {
+				setGreetingVisible(false);
+				greetingTimerRef.current = setTimeout(showGreeting, 20000);
+			}, 4000);
+		};
+
+		greetingTimerRef.current = setTimeout(showGreeting, hasOpenedChatRef.current ? 10000 : 5000);
+
+		return clearGreetingTimer;
+	}, [open]);
 
 	/** HANDLERS **/
 	const handleOpenChat = () => {
-		greetingShownRef.current = true;
-		window.sessionStorage.setItem('nova-auto-greeting-shown', 'true');
-		if (greetingShowTimerRef.current) clearTimeout(greetingShowTimerRef.current);
-		if (greetingHideTimerRef.current) clearTimeout(greetingHideTimerRef.current);
+		hasOpenedChatRef.current = true;
+		if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+		greetingTimerRef.current = null;
 		setGreetingVisible(false);
 		setOpen(true);
 	};

@@ -181,18 +181,18 @@ const destinationPhoto = (scholarship?: Property | null): DestinationPhoto => {
 const PropertyDetail: NextPage = () => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
-	const [propertyId, setPropertyId] = useState<string | null>(null);
-	const [property, setProperty] = useState<Property | null>(null);
+	const propertyId = router.isReady && typeof router.query.id === 'string' ? router.query.id : null;
 	const [destinationProperties, setDestinationProperties] = useState<Property[]>([]);
 	const [heroFailed, setHeroFailed] = useState(false);
 	const [likeTargetProperty] = useMutation(LIKE_TARGET_PROPERTY);
 
-	const { loading, refetch: refetchProperty } = useQuery(GET_PROPERTY, {
+	const { data: propertyData, loading, error, refetch: refetchProperty } = useQuery(GET_PROPERTY, {
 		fetchPolicy: 'network-only',
 		variables: { input: propertyId },
 		skip: !propertyId,
-		onCompleted: (data: T) => setProperty(data?.getProperty ?? null),
+		context: { suppressGlobalErrorAlert: true },
 	});
+	const property: Property | null = propertyData?.getProperty ?? null;
 
 	const { refetch: refetchRelated } = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'cache-and-network',
@@ -212,9 +212,6 @@ const PropertyDetail: NextPage = () => {
 			),
 	});
 
-	useEffect(() => {
-		if (router.query.id) setPropertyId(router.query.id as string);
-	}, [router.query.id]);
 	useEffect(() => setHeroFailed(false), [property?._id]);
 
 	const photo = useMemo(() => destinationPhoto(property), [property]);
@@ -247,10 +244,17 @@ const PropertyDetail: NextPage = () => {
 		}
 	};
 
-	if (loading || !property)
+	if (!router.isReady || (propertyId && loading))
 		return (
 			<Stack className="scholarship-detail-loading">
 				<CircularProgress size="4rem" />
+			</Stack>
+		);
+
+	if (!propertyId || error || !property)
+		return (
+			<Stack className="scholarship-detail-loading">
+				<Typography>No data found!</Typography>
 			</Stack>
 		);
 

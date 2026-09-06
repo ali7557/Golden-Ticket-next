@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { Button } from '@mui/material';
 import GitHubIcon from '@mui/icons-material/GitHub';
@@ -5,6 +6,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { useTranslation } from 'next-i18next';
 import { motion, useReducedMotion } from 'motion/react';
 
@@ -136,45 +138,51 @@ const Footer = ({ variant = 'marketing' }: FooterProps) => {
 					</motion.div>
 
 					{footerColumns.map((column) => (
-						<motion.nav
-							className="home-footer-nav"
-							aria-label={t(column.title)}
-							variants={columnVariants}
-							key={column.title}
-						>
-							<h3>{t(column.title)}</h3>
-							{column.links.map((item) =>
-								item.href ? (
-									<motion.div
-										className="home-footer-link-wrap"
-										whileHover={shouldReduceMotion ? undefined : { x: 3 }}
-										key={item.label}
-									>
-										<Link href={item.href}>{t(item.label)}</Link>
-									</motion.div>
-								) : (
-									<span className="home-footer-link-disabled" aria-disabled="true" key={item.label}>
-										{t(item.label)}
-									</span>
-								),
-							)}
-						</motion.nav>
-					))}
+						<Fragment key={column.title}>
+							<motion.details className="home-footer-accordion" variants={columnVariants}>
+								<summary>
+									<span>{t(column.title)}</span>
+									<KeyboardArrowDownRoundedIcon aria-hidden="true" />
+								</summary>
+								<nav className="home-footer-accordion-content" aria-label={t(column.title)}>
+									{column.links.map((item) =>
+										item.href ? (
+											<div className="home-footer-link-wrap" key={item.label}>
+												<Link href={item.href}>{t(item.label)}</Link>
+											</div>
+										) : (
+											<span className="home-footer-link-disabled" aria-disabled="true" key={item.label}>
+												{t(item.label)}
+											</span>
+										),
+									)}
+								</nav>
+							</motion.details>
 
-					<motion.section
-						className="home-footer-newsletter"
-						aria-labelledby="footer-newsletter-title"
-						variants={columnVariants}
-					>
-						<h3 id="footer-newsletter-title">{t('Stay Updated')}</h3>
-						<p>{t('Join our newsletter for scholarship updates and study abroad opportunities.')}</p>
-						<div className="home-newsletter-preview" aria-label={t('Newsletter coming soon')}>
-							<input type="email" placeholder={t('Email address')} aria-label={t('Email address')} disabled />
-							<Button type="button" disabled>
-								{t('Coming Soon')}
-							</Button>
-						</div>
-					</motion.section>
+							<motion.nav
+								className="home-footer-nav"
+								aria-label={t(column.title)}
+								variants={columnVariants}
+							>
+								<h3>{t(column.title)}</h3>
+								{column.links.map((item) =>
+									item.href ? (
+										<motion.div
+											className="home-footer-link-wrap"
+											whileHover={shouldReduceMotion ? undefined : { x: 3 }}
+											key={item.label}
+										>
+											<Link href={item.href}>{t(item.label)}</Link>
+										</motion.div>
+									) : (
+										<span className="home-footer-link-disabled" aria-disabled="true" key={item.label}>
+											{t(item.label)}
+										</span>
+									),
+								)}
+							</motion.nav>
+						</Fragment>
+					))}
 				</motion.div>
 
 				<motion.div className="home-footer-bottom" variants={columnVariants}>

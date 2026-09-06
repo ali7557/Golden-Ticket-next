@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter, withRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { getJwtToken, logOut, updateUserInfo } from '../auth';
-import { Stack, Box, useMediaQuery } from '@mui/material';
+import { Stack, Box, Drawer, IconButton, useMediaQuery } from '@mui/material';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
@@ -14,7 +14,7 @@ import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { AddCircleOutline, AdminPanelSettings, Check, FavoriteBorder, Language, ListAlt, Logout, Person } from '@mui/icons-material';
+import { AddCircleOutline, AdminPanelSettings, Check, CloseRounded, FavoriteBorder, Language, ListAlt, Logout, MenuRounded, Person } from '@mui/icons-material';
 import { getMemberImageSrc } from '../utils';
 
 const languages = [
@@ -46,7 +46,8 @@ const GoldenTicketLogo = () => {
 
 const Top = () => {
 	const device = useDeviceDetect();
-	const compactNavigation = useMediaQuery('(max-width:1279px)', { noSsr: true });
+	const compactNavigation = useMediaQuery('(max-width:1279px)', { defaultMatches: false });
+	const phoneNavigation = useMediaQuery('(max-width:767px)', { defaultMatches: false });
 	const user = useReactiveVar(userVar);
 	const { t } = useTranslation('common');
 	const router = useRouter();
@@ -60,6 +61,7 @@ const Top = () => {
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
 	const [authInitialized, setAuthInitialized] = useState(false);
+	const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -93,6 +95,16 @@ const Top = () => {
 		}
 	}, []);
 
+	useEffect(() => {
+		const closePhoneMenu = () => setPhoneMenuOpen(false);
+		router.events.on('routeChangeStart', closePhoneMenu);
+		return () => router.events.off('routeChangeStart', closePhoneMenu);
+	}, [router.events]);
+
+	useEffect(() => {
+		if (!phoneNavigation) setPhoneMenuOpen(false);
+	}, [phoneNavigation]);
+
 	/** HANDLERS **/
 	const langClick = (e: any) => {
 		setAnchorEl2(e.currentTarget);
@@ -107,18 +119,24 @@ const Top = () => {
 			setLang(locale);
 			localStorage.setItem('locale', locale);
 			setAnchorEl2(null);
+			setPhoneMenuOpen(false);
 			await router.push(router.asPath, router.asPath, { locale });
 		},
 		[router],
 	);
 
-	const changeNavbarColor = () => {
-		if (window.scrollY >= 50) {
-			setColorChange(true);
-		} else {
-			setColorChange(false);
-		}
-	};
+	useEffect(() => {
+		const changeNavbarColor = () => {
+			if (window.scrollY >= 50) {
+				setColorChange(true);
+			} else {
+				setColorChange(false);
+			}
+		};
+
+		window.addEventListener('scroll', changeNavbarColor);
+		return () => window.removeEventListener('scroll', changeNavbarColor);
+	}, []);
 
 	const handleClose = () => {
 		setAnchorEl(null);
@@ -173,6 +191,8 @@ const Top = () => {
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
 	const isScholarshipsPage = router.pathname === '/property';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
+	const isPhoneActiveRoute = (pathname: string) =>
+		pathname === '/' ? router.pathname === '/' : router.pathname === pathname || router.pathname.startsWith(`${pathname}/`);
 	const navigationItems = [
 		{ href: '/', pathname: '/', label: 'Home' },
 		{ href: '/property', pathname: '/property', label: 'Scholarships' },
@@ -278,6 +298,46 @@ const Top = () => {
 				</MenuItem>
 			</Menu>
 		</>
+	) : phoneNavigation ? (
+		<>
+			<button
+				type="button"
+				className="mobile-account-trigger"
+				onClick={(event) => setLogoutAnchor(event.currentTarget)}
+				aria-label={t('Open account menu')}
+				aria-haspopup="menu"
+				aria-expanded={logoutOpen}
+				aria-controls={logoutOpen ? 'mobile-auth-menu' : undefined}
+			>
+				<Person aria-hidden="true" />
+			</button>
+			<StyledMenu
+				id="mobile-auth-menu"
+				anchorEl={logoutAnchor}
+				open={logoutOpen}
+				onClose={closeAccountMenu}
+				transitionDuration={180}
+				MenuListProps={{ 'aria-label': t('Account') }}
+				sx={{
+					mt: '4px',
+					'& .MuiMenuItem-root.mobile-auth-sign-up': {
+						backgroundColor: '#0b2554',
+						color: '#ffffff',
+						'&:hover, &:focus-visible': { backgroundColor: '#071c41', color: '#ffffff' },
+					},
+				}}
+			>
+				<MenuItem onClick={() => void navigateFromAccountMenu('/account/join')}>
+					{t('Sign In')}
+				</MenuItem>
+				<MenuItem
+					className="mobile-auth-sign-up"
+					onClick={() => void navigateFromAccountMenu('/account/join?view=signup')}
+				>
+					{t('Sign Up')}
+				</MenuItem>
+			</StyledMenu>
+		</>
 	) : (
 		<Stack className="auth-links">
 			<Link href="/account/join"><span className="login-link">{t('Sign In')}</span></Link>
@@ -285,8 +345,87 @@ const Top = () => {
 		</Stack>
 	);
 
-	if (typeof window !== 'undefined') {
-		window.addEventListener('scroll', changeNavbarColor);
+	const closePhoneMenu = () => setPhoneMenuOpen(false);
+	const navigateFromPhoneMenu = async (href: string) => {
+		closePhoneMenu();
+		await router.push(href);
+	};
+	const phoneAccountActions = !authInitialized ? (
+		<span className="phone-menu-loading" aria-label={t('Loading account')} />
+	) : user?._id ? (
+		<div className="phone-menu-account-actions">
+			<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage')}><Person aria-hidden="true" />{t('My Page')}</button>
+			{user.memberType === 'ADMIN' && <button type="button" onClick={() => void navigateFromPhoneMenu('/_admin/users')}><AdminPanelSettings aria-hidden="true" />{t('Admin Dashboard')}</button>}
+			{user.memberType === 'AGENT' && (
+				<>
+					<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=addProperty')}><AddCircleOutline aria-hidden="true" />{t('Add Scholarship')}</button>
+					<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=myProperties')}><ListAlt aria-hidden="true" />{t('My Scholarships')}</button>
+				</>
+			)}
+			{user.memberType === 'USER' && <button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=myFavorites')}><FavoriteBorder aria-hidden="true" />{t('Saved Scholarships')}</button>}
+			<button type="button" onClick={() => { closePhoneMenu(); logOut(); }}><Logout aria-hidden="true" />{t('Logout')}</button>
+		</div>
+	) : (
+		<div className="phone-menu-auth-actions">
+			<Link href="/account/join" onClick={closePhoneMenu}>{t('Sign In')}</Link>
+			<Link href="/account/join?view=signup" className="phone-menu-sign-up" onClick={closePhoneMenu}>{t('Sign Up')}</Link>
+		</div>
+	);
+
+	if (phoneNavigation) {
+		return (
+			<Stack className={`top phone-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
+				<div className="phone-header-row">
+					<GoldenTicketLogo />
+					<IconButton
+						className="phone-menu-trigger"
+						onClick={() => setPhoneMenuOpen(true)}
+						aria-label={t('Open navigation menu')}
+						aria-haspopup="dialog"
+						aria-expanded={phoneMenuOpen}
+						aria-controls="phone-navigation-drawer"
+					>
+						<MenuRounded aria-hidden="true" />
+					</IconButton>
+				</div>
+				<Drawer
+					anchor="top"
+					open={phoneMenuOpen}
+					onClose={closePhoneMenu}
+					className="phone-navigation-drawer"
+					ModalProps={{ keepMounted: true }}
+					PaperProps={{ id: 'phone-navigation-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': t('Navigation menu') }}
+				>
+					<div className="phone-navigation-panel">
+						<div className="phone-navigation-heading">
+							<strong>{t('Menu')}</strong>
+							<IconButton onClick={closePhoneMenu} aria-label={t('Close navigation menu')}><CloseRounded aria-hidden="true" /></IconButton>
+						</div>
+						<nav className="phone-navigation-links" aria-label={t('Primary navigation')}>
+							{navigationItems.map((item) => (
+								<Link
+									href={item.href}
+									key={item.label}
+									className={isPhoneActiveRoute(item.pathname) ? 'is-active' : undefined}
+									aria-current={isPhoneActiveRoute(item.pathname) ? 'page' : undefined}
+									onClick={closePhoneMenu}
+								>
+									{t(item.label)}
+								</Link>
+							))}
+						</nav>
+						<div className="phone-navigation-settings">
+							<span className="phone-navigation-label">{t('Language')}</span>
+							{languageSelector}
+						</div>
+						<div className="phone-navigation-account">
+							<span className="phone-navigation-label">{t('Account')}</span>
+							{phoneAccountActions}
+						</div>
+					</div>
+				</Drawer>
+			</Stack>
+		);
 	}
 
 	if (device == 'mobile' || compactNavigation) {
@@ -294,7 +433,7 @@ const Top = () => {
 			<Stack className={`top compact-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="mobile-top-row">
 					<GoldenTicketLogo />
-					<div className="mobile-account-box">{accountControls}{languageSelector}</div>
+					<div className="mobile-account-box">{languageSelector}{accountControls}</div>
 				</div>
 				<Stack className={'mobile-router'}>
 					{navigationItems.map((item) => (
