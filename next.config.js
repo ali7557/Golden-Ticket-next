@@ -7,6 +7,9 @@ const backendStaticBaseUrl = (process.env.REACT_APP_API_URL || graphqlUrl.replac
 
 const nextConfig = {
 	reactStrictMode: true,
+	devIndicators: {
+		buildActivity: false,
+	},
 	env: {
 		REACT_APP_API_URL: backendStaticBaseUrl,
 		REACT_APP_API_GRAPHQL_URL: graphqlUrl,
