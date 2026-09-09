@@ -908,3 +908,12 @@ $resources-warm-white: #fffefa;
 @media (max-width: 420px) {
 	.resources-category-grid { grid-template-columns: 1fr; }
 }
+
+/* Desktop hero typography alignment with the Golden Ticket editorial system. */
+@media (min-width: 1101px) {
+	.resources-hero-copy { width: min(660px, 58%); padding: 58px clamp(52px, 4vw, 72px); justify-content: center; }
+	.resources-breadcrumb { gap: 9px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+	.resources-eyebrow { margin-top: 16px; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+	.resources-hero-copy h1 { max-width: 620px; margin-top: 10px; font-family: 'Fraunces', serif; font-size: 47px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
+	.resources-hero-copy > p { max-width: 570px; margin-top: 16px; font-size: 16.5px; line-height: 1.55; }
+}

@@ -1893,3 +1893,18 @@ $mentor-surface: #faf9fc;
 @media (max-width: 767px) { .mentors-page .mentors-hero { height: 270px; min-height: 270px; } }
 @media (max-width: 680px) { .mentors-page .mentors-hero { width: calc(100vw - 16px); margin-left: calc(50% - 50vw + 8px); border-radius: 10px; } }
 @media (max-width: 559px) { .mentors-page .mentors-hero { height: 230px; min-height: 230px; } }
+
+/* Desktop hero typography alignment with the Golden Ticket editorial system. */
+@media (min-width: 1101px) {
+	.mentors-page {
+		.mentors-hero-copy { bottom: 66px; width: min(600px, calc(100% - 144px)); }
+		.mentors-breadcrumb { gap: 9px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+		.mentors-hero-copy h1 { max-width: 600px; margin-top: 14px; font-family: 'Fraunces', serif; font-size: 47px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
+		.mentors-hero-copy > p { max-width: 560px; margin-top: 16px; font-size: 16.5px; line-height: 1.55; }
+		.mentor-story-card { height: 430px; min-height: 430px; max-height: 430px; }
+		.mentor-card-content { min-height: 220px; }
+		.mentor-card-footer { padding-top: 10px; }
+		.mentor-card-skeleton { height: 430px; }
+		.mentor-journey-card { height: 430px; min-height: 430px; max-height: 430px; }
+	}
+}

@@ -92,6 +92,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const [updatedCommentId, setUpdatedCommentId] = useState('');
 	const [likeLoading, setLikeLoading] = useState(false);
 	const [boardArticle, setBoardArticle] = useState<BoardArticle>();
+	const [articleExpanded, setArticleExpanded] = useState(false);
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 	const [createComment] = useMutation(CREATE_COMMENT);
@@ -118,13 +119,10 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	});
 
 	useEffect(() => {
+		setArticleExpanded(false);
 		if (articleId) setSearchFilter((current) => ({ ...current, search: { commentRefId: articleId } }));
 	}, [articleId]);
 
-	const tabChangeHandler = (value: string) => {
-		if (!value) return void router.replace('/community').then();
-		router.replace({ pathname: '/community', query: { storyTopic: value } }, '/community', { shallow: true }).then();
-	};
 
 	const likeBoardArticleHandler = async (member: any, id: string) => {
 		try {
@@ -216,25 +214,6 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 			</section>
 
 			<div className="container story-detail-workspace">
-				<aside className="story-detail-left">
-					<div className="detail-sidebar-card category-navigation-card">
-						<Typography className="sidebar-heading">{categoryLabel} Stories</Typography>
-						<span className="heading-accent" />
-						<Typography className="sidebar-subtitle">Express your opinions freely</Typography>
-						<Button className="write-story-button" onClick={() => router.push({ pathname: '/mypage', query: { category: 'writeArticle' } })}>
-							Write a Story
-						</Button>
-						<div className="sidebar-divider" />
-						<nav className="category-navigation" aria-label="Student story categories">
-							<button type="button" onClick={() => tabChangeHandler('')}>All Stories</button>
-							{Object.values(BoardArticleStoryTopic).map((value) => (
-								<button type="button" className={storyTopic === value ? 'active' : ''} onClick={() => tabChangeHandler(value)} key={value}>
-									{BOARD_ARTICLE_STORY_TOPIC_LABELS[value]}
-								</button>
-							))}
-						</nav>
-					</div>
-				</aside>
 
 				<main className="story-detail-main">
 					<article className="article-card">
@@ -259,7 +238,10 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 								<img src={coverImageSrc} alt={boardArticle?.articleTitle || 'Story cover'} />
 							</div>
 						)}
-						<div className="article-body"><ToastViewerComponent markdown={boardArticle?.articleContent} className="ytb_play" /></div>
+						<div className={`article-body${articleExpanded ? ' is-expanded' : ''}`}><ToastViewerComponent markdown={boardArticle?.articleContent} className="ytb_play" /></div>
+						<button type="button" className="article-expand-toggle" aria-expanded={articleExpanded} onClick={() => setArticleExpanded((expanded) => !expanded)}>
+							{articleExpanded ? 'Show less \u2191' : 'Read full story \u2193'}
+						</button>
 						{boardArticle?.youtubeUrl && (
 							<section className={'article-video' + (youtubeVideoId ? '' : ' article-video--link-only')}>
 								{youtubeVideoId && (

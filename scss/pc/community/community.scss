@@ -957,7 +957,7 @@
 				gap: 5px;
 			}
 
-			.story-read-action {
+			.academic-story-card .story-meta .story-read-action {
 				padding: 0;
 				display: inline-flex;
 				align-items: center;
@@ -1680,5 +1680,51 @@
 		.story-results-toolbar { align-items: stretch; flex-direction: column; }
 		.story-sort-control { width: 100%; }
 		.community-general-card-config.story-card .story-card-copy { min-height: 220px; }
+	}
+}
+
+/* Desktop scholarship browser refinement. */
+@media (min-width: 1101px) {
+	#community-list-page {
+		.stories-content { width: 100%; max-width: 1360px; margin-right: auto; margin-left: auto; }
+		.story-browsing-zone { margin-bottom: 28px; }
+		.scholarship-rail-heading { margin-bottom: 24px; }
+		.scholarship-rail-heading h3 { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 650; line-height: 1.15; letter-spacing: -.025em; }
+		.scholarship-rail-description { margin: 7px 0 0; color: #5f6673; font-size: 14px; font-weight: 500; line-height: 1.5; }
+		.scholarship-rail { display: flex; justify-content: space-between; gap: 0; }
+		.scholarship-card { width: clamp(116px, 9vw, 136px); min-width: clamp(116px, 9vw, 136px); height: 86px; padding: 7px; border: 1px solid #e2e5e9; border-radius: 10px; background: #fff; box-shadow: 0 3px 10px rgba(17,24,39,.06); }
+		.scholarship-card:hover { border-color: #cbd5e1; background: #fff; box-shadow: 0 5px 14px rgba(17,24,39,.09); transform: translateY(-1px); }
+		.scholarship-card.is-active { border-color: rgba(11,37,84,.38); background: #f3f6fa; box-shadow: inset 0 0 0 1px rgba(11,37,84,.08), 0 4px 12px rgba(17,24,39,.07); }
+		.scholarship-card.is-active::after { right: 14px; bottom: 4px; left: 14px; height: 2px; background: #0b2554; }
+		.scholarship-logo-well { width: 100%; min-width: 0; height: 70px; padding: 7px 10px; border: 0; border-radius: 7px; background: #fff; }
+		.scholarship-logo-well img { width: 100%; height: 100%; max-width: 100px; max-height: 56px; object-fit: contain; }
+		.story-filter-bar { width: 100%; margin: 0 0 10px; padding: 0; display: block; border: 0; }
+		.story-category-pills { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+		.story-category-pills button { width: 116px; min-width: 116px; height: 36px; padding: 0 12px; }
+		.story-category-pills button:nth-child(3), .story-category-pills button:nth-child(7) { width: 164px; min-width: 164px; }
+		.story-category-pills button.is-selected { border-color: rgba(11, 37, 84, .24); background: #eaf0f8; box-shadow: none; color: #0b2554; }
+		.story-category-pills button:hover { border-color: rgba(11,37,84,.24); color: #0b2554; }
+		.story-category-pills button:focus-visible { outline-color: rgba(11,37,84,.24); }
+		.story-results-toolbar { margin: 0 0 16px; justify-content: flex-end; }
+		.stories-empty { width: 100%; min-height: 180px; margin: 0 auto; padding: 24px; border-color: #e2e5e9; border-radius: 10px; background: #fff; }
+		.stories-empty img { width: 40px; height: 40px; margin-bottom: 10px; }
+		.stories-empty h3 { font-size: 22px; }
+		.stories-empty h3 + p { margin-top: 6px; line-height: 1.5; }
+		.stories-empty .MuiButton-root { min-width: 142px; height: 40px; margin-top: 14px; border-radius: 9px; background: #0b2554; box-shadow: 0 6px 14px rgba(11,37,84,.14); color: #fff; }
+		.stories-empty .MuiButton-root:hover { background: #071c41; box-shadow: 0 8px 18px rgba(11,37,84,.18); }
+		.stories-empty .MuiButton-root:focus-visible { outline-color: rgba(11,37,84,.28); }
+		.academic-story-card .story-meta .story-read-action { min-height: 32px; padding: 0 10px; gap: 6px; border-radius: 8px; background: #0b2554; color: #fff; font-size: 12px; line-height: 1; }
+		.academic-story-card .story-meta .story-read-action:hover { background: #071c41; color: #fff; }
+		.academic-story-card .story-meta .story-read-action:focus-visible { border-radius: 8px; outline-color: rgba(11,37,84,.3); }
+	}
+}
+/* Desktop hero typography alignment with the Golden Ticket editorial system. */
+@media (min-width: 1101px) {
+	#community-list-page .stories-hero {
+		.stories-hero-content { left: clamp(52px, 4vw, 72px); bottom: 48px; width: min(580px, calc(100% - 144px)); }
+		.stories-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+		h1 { margin-top: 10px; font-family: 'Fraunces', serif; font-size: 47px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
+		.stories-hero-description { max-width: 560px; margin-top: 16px; font-size: 16px; line-height: 1.55; }
+		.write-story-button.MuiButton-root { min-width: 164px; height: 48px; margin-top: 20px; font-size: 14px; }
 	}
 }

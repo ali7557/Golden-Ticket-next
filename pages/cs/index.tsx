@@ -123,7 +123,7 @@ const CS: NextPage = () => {
 		<main className="resources-page">
 			<div className="resources-shell">
 				<section className="resources-hero" aria-labelledby="resources-page-title">
-					<img className="resources-hero-image" src="/img/hero/help-center-guidance-hero.jpg" alt="" />
+					<img className="resources-hero-image" src="/img/hero/helppage.png" alt="" />
 					<div className="resources-hero-shade" aria-hidden="true" />
 					<div className="resources-hero-copy">
 						<nav className="resources-breadcrumb" aria-label="Breadcrumb">

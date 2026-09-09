@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import {
@@ -207,6 +207,9 @@ const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps
 				<Typography component="h3" id="scholarship-rail-title">
 					Browse by scholarship
 				</Typography>
+				<Typography className="scholarship-rail-description">
+					Explore student stories from leading scholarship programmes.
+				</Typography>
 			</div>
 		</div>
 
@@ -233,18 +236,13 @@ const ScholarshipRail = ({ selectedScholarship, onSelect }: ScholarshipRailProps
 const Community: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
-	const storiesHeadingRef = useRef<HTMLElement>(null);
 	const routeCategory = router.query?.articleCategory as BoardArticleCategory | undefined;
 	const routeStoryTopic = router.query?.storyTopic as BoardArticleStoryTopic | undefined;
 	const [searchCommunity, setSearchCommunity] = useState<CommunityInquiry>(initialInput);
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
 	const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipId>('all');
-	const hasActiveStoryFilter = Boolean(
-		searchCommunity.search.storyTopic ||
-		searchCommunity.search.articleCategory ||
-		searchCommunity.search.scholarshipProgram,
-	);
+
 
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 
@@ -302,16 +300,6 @@ const Community: NextPage = ({ initialInput }: T) => {
 				...current, page: 1, search: scholarshipProgram ? { ...search, scholarshipProgram } : search,
 			};
 		});
-		window.requestAnimationFrame(() => {
-			const heading = storiesHeadingRef.current;
-			if (!heading) return;
-
-			const bounds = heading.getBoundingClientRect();
-			if (bounds.top >= 96 && bounds.bottom <= window.innerHeight) return;
-
-			const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-		});
 	};
 
 	const communityTopicChangeHandler = (value: BoardArticleStoryTopic | '') => {
@@ -364,7 +352,7 @@ const Community: NextPage = ({ initialInput }: T) => {
 		<div id="community-list-page">
 			<div className="container stories-container">
 				<main className="stories-content" id="community-stories">
-					<section className="stories-hero" aria-labelledby="student-stories-title" ref={storiesHeadingRef}>
+					<section className="stories-hero" aria-labelledby="student-stories-title">
 						<div className="stories-hero-visual">
 							<img src="/img/hero/photo0.jpg" alt="" />
 						</div>
@@ -385,16 +373,19 @@ const Community: NextPage = ({ initialInput }: T) => {
 						<ScholarshipRail selectedScholarship={selectedScholarship} onSelect={scholarshipSelectHandler} />
 					</div>
 
+					<div className="story-filter-bar">
+						<nav className="story-category-pills" aria-label="Student story categories">
+							<button type="button" className={!searchCommunity.search.storyTopic ? 'is-selected' : ''} onClick={() => communityTopicChangeHandler('')}>All Stories</button>
+							{Object.values(BoardArticleStoryTopic).map((value) => (
+								<button type="button" className={searchCommunity.search.storyTopic === value ? 'is-selected' : ''} onClick={() => communityTopicChangeHandler(value)} key={value}>
+									{BOARD_ARTICLE_STORY_TOPIC_LABELS[value]}
+								</button>
+							))}
+						</nav>
+					</div>
 					<div className="story-results-toolbar">
 						<div className="story-results-controls">
-							<button
-								type="button"
-								className="story-all-stories"
-								aria-pressed={!hasActiveStoryFilter}
-								onClick={() => communityTopicChangeHandler('')}
-							>
-								All Stories
-							</button>
+
 							<label className="story-sort-control">
 								<span>Sort by</span>
 								<select
