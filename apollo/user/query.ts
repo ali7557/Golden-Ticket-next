@@ -61,6 +61,8 @@ const MENTOR_EXPERIENCE_FIELDS = gql`
 			providerName
 			hostCountry
 			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
 			publicationStatus
 		}
 	}
@@ -149,6 +151,8 @@ export const GET_MENTOR_DETAIL = gql`
 					providerName
 					hostCountry
 					scholarshipImages
+					scholarshipLogo
+					scholarshipCoverImage
 					publicationStatus
 				}
 			}
@@ -255,6 +259,8 @@ export const GET_PROPERTY = gql`
 			officialApplicationUrl
 			description
 			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
 			publicationStatus
 			propertyType
 			propertyStatus
@@ -328,6 +334,8 @@ export const GET_PROPERTIES = gql`
 				applicationDeadline
 				description
 				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				publicationStatus
 				propertyType
 				propertyStatus
@@ -410,6 +418,8 @@ export const GET_AGENT_PROPERTIES = gql`
 				officialApplicationUrl
 				description
 				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				publicationStatus
 				propertyType
 				propertyStatus
@@ -458,6 +468,8 @@ export const GET_FAVORITES = gql`
 				fundingCoverage
 				description
 				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				propertyTitle
 				propertyAddress
 				propertyViews
@@ -486,6 +498,8 @@ export const GET_VISITED = gql`
 				fundingCoverage
 				description
 				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				propertyTitle
 				propertyAddress
 				propertyViews

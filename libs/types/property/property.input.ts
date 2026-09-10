@@ -23,6 +23,8 @@ export interface PropertyInput {
 	applicationDeadline: Date | string;
 	officialApplicationUrl: string;
 	description: string;
+	scholarshipLogo: string;
+	scholarshipCoverImage: string;
 	scholarshipImages: string[];
 	submissionAction?: ScholarshipSubmissionAction;
 }

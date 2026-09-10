@@ -12,7 +12,31 @@
 			.scholarship-management-card .image-box { border: 0; background: transparent; cursor: pointer; flex: 0 0 110px; }
 			.scholarship-management-card .scholarship-meta, .scholarship-management-card .deadline { color: #7b7184; font-size: 11px; margin-top: 5px; }
 			.scholarship-management-card .action-box { margin-left: auto; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-			.scholarship-management-card .action-box .MuiButton-root { min-height: 34px; padding: 5px 10px; border: 1px solid #ddd2e8; border-radius: 9px; color: #6840ad; font-size: 11px; font-weight: 750; text-transform: none; }
+			.scholarship-management-card .action-box .MuiButton-root {
+				min-height: 34px;
+				padding: 5px 10px;
+				border: 1px solid #0B2545;
+				border-radius: 9px;
+				background: transparent;
+				color: #0B2545;
+				font-size: 11px;
+				font-weight: 750;
+				text-transform: none;
+				transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+				&:hover {
+					background: #eaf2fb;
+					border-color: #0B2545;
+					color: #0B2545;
+				}
+				&:focus,
+				&:focus-visible {
+					outline: none;
+					background: #0B2545;
+					border-color: #0B2545;
+					color: #fff;
+					box-shadow: 0 0 0 2px rgba(11, 37, 69, .2);
+				}
+			}
 			@media (max-width: 900px) { .scholarship-management-card { flex-wrap: wrap; } .scholarship-management-card .information-box { width: calc(100% - 155px); } .scholarship-management-card .date-box, .scholarship-management-card .status-box, .scholarship-management-card .views-box { width: auto; margin-right: 0; } .scholarship-management-card .action-box { width: 100%; } }
 			.main-title-box {
 				width: auto;
@@ -53,9 +77,9 @@
 					align-items: center;
 					gap: 6px;
 					overflow-x: auto;
-					border: 1px solid #e5ddea;
+					border: 1px solid #d8e1ec;
 					border-radius: 12px;
-					background: #f7f3fb;
+					background: #edf3f8;
 					.tab-name {
 						width: auto;
 						min-width: max-content;
@@ -65,12 +89,17 @@
 						justify-content: center;
 						align-items: center;
 						cursor: pointer;
-						color: #71667b;
+						color: #475467;
 						font-family: $font;
 						font-size: 12px;
 						font-style: normal;
 						font-weight: 500;
 						line-height: 1.2;
+						transition: background-color .2s ease, color .2s ease;
+						&:hover {
+							background: #eaf2fb;
+							color: #0B2545;
+						}
 					}
 					.active-tab-name {
 						width: auto;
@@ -82,7 +111,7 @@
 						align-items: center;
 						border: 0;
 						border-radius: 9px;
-						background: #6840ad;
+						background: #0B2545;
 						cursor: pointer;
 						color: #fff;
 						font-family: $font;

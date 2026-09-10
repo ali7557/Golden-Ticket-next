@@ -117,6 +117,8 @@ export const GET_ALL_PROPERTIES_BY_ADMIN = gql`
 				officialApplicationUrl
 				description
 				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				publicationStatus
 				adminReviewNote
 				featured

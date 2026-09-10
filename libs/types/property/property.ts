@@ -31,6 +31,8 @@ export interface Property {
 	applicationDeadline?: Date;
 	officialApplicationUrl?: string;
 	description?: string;
+	scholarshipLogo?: string;
+	scholarshipCoverImage?: string;
 	scholarshipImages?: string[];
 	publicationStatus?: ScholarshipStatus;
 	adminReviewNote?: string;

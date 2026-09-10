@@ -11,7 +11,6 @@ import {
 	FavoriteBorderOutlined,
 	GroupOutlined,
 	HistoryOutlined,
-	PendingActionsOutlined,
 	RemoveRedEyeOutlined,
 	SchoolOutlined,
 } from '@mui/icons-material';
@@ -33,13 +32,11 @@ const MyPageOverview = () => {
 	const isAgent = user.memberType === 'AGENT';
 	const memberCounters = user as typeof user & Pick<Member, 'memberFollowers' | 'memberFollowings'>;
 	const published = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.PUBLISHED) }, skip: !isAgent });
-	const pending = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.PENDING_REVIEW) }, skip: !isAgent });
 	const drafts = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.DRAFT) }, skip: !isAgent });
 	const recent = useQuery(GET_AGENT_PROPERTIES, { variables: { input: { page: 1, limit: 4, sort: 'updatedAt', search: {} } }, fetchPolicy: 'network-only', skip: !isAgent });
 	const favorites = useQuery(GET_FAVORITES, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType === 'ADMIN' });
 	const visited = useQuery(GET_VISITED, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType !== 'USER' });
 	const publishedTotal = queryTotal(published.data, 'getAgentProperties', published.loading, published.error);
-	const pendingTotal = queryTotal(pending.data, 'getAgentProperties', pending.loading, pending.error);
 	const draftTotal = queryTotal(drafts.data, 'getAgentProperties', drafts.loading, drafts.error);
 	const savedTotal = queryTotal(favorites.data, 'getFavorites', favorites.loading, favorites.error);
 	const visitedTotal = queryTotal(visited.data, 'getVisited', visited.loading, visited.error);
@@ -47,7 +44,6 @@ const MyPageOverview = () => {
 	let metrics: Metric[];
 	if (isAgent) metrics = [
 		{ label: 'Published', value: publishedTotal, icon: <CheckCircleOutline />, tone: 'green' },
-		{ label: 'Pending Review', value: pendingTotal, icon: <PendingActionsOutlined />, tone: 'amber' },
 		{ label: 'Drafts', value: draftTotal, icon: <DescriptionOutlined />, tone: 'blue' },
 		{ label: 'Saved', value: savedTotal, icon: <FavoriteBorderOutlined />, tone: 'rose' },
 		{ label: 'Profile Views', value: realNumber(user.memberViews), icon: <RemoveRedEyeOutlined />, tone: 'violet' },
@@ -104,7 +100,7 @@ const MyPageOverview = () => {
 					{isAgent && recent.loading ? <div className="dashboard-state"><CircularProgress size={24} /><span>Loading scholarships…</span></div> : isAgent && recent.error ? <div className="dashboard-state">Scholarships are unavailable right now.</div> : isAgent && scholarships.length ? <div className="recent-scholarship-list">
 						{scholarships.map((scholarship) => <article className="recent-scholarship-row" key={scholarship._id}>
 							<button className="recent-scholarship-image" type="button" onClick={() => router.push({ pathname: '/property/detail', query: { id: scholarship._id } })}>
-								{scholarship.scholarshipImages?.[0] ? <img src={`${process.env.REACT_APP_API_URL}/${scholarship.scholarshipImages[0]}`} alt="" /> : <SchoolOutlined />}
+								{(scholarship.scholarshipCoverImage || scholarship.scholarshipImages?.[0]) ? <img src={`${process.env.REACT_APP_API_URL}/${(scholarship.scholarshipCoverImage || scholarship.scholarshipImages![0]).replace(/^\/+/, '')}`} alt="" /> : <SchoolOutlined />}
 							</button>
 							<div className="recent-scholarship-copy"><strong>{scholarship.scholarshipTitle || 'Untitled scholarship'}</strong><span>{[scholarship.providerName, scholarship.hostCountry].filter(Boolean).join(' · ') || 'Details unavailable'}</span><small>{scholarship.degreeLevels?.map(formatEnum).join(', ') || 'Degree level unavailable'}</small></div>
 							<div className="recent-scholarship-meta"><span className={`scholarship-status status-${scholarship.publicationStatus?.toLowerCase()}`}>{formatEnum(scholarship.publicationStatus)}</span><small>Updated <Moment format="DD MMM YYYY">{scholarship.updatedAt}</Moment></small><small>{scholarship.propertyViews?.toLocaleString() ?? 0} views</small></div>

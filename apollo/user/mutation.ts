@@ -258,6 +258,8 @@ export const CREATE_PROPERTY = gql`
 			officialApplicationUrl
 			description
 			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
 			publicationStatus
 			propertyType
 			propertyStatus
@@ -307,6 +309,8 @@ export const UPDATE_PROPERTY = gql`
 			officialApplicationUrl
 			description
 			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
 			publicationStatus
 			propertyType
 			propertyStatus

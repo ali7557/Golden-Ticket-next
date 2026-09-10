@@ -78,6 +78,8 @@ export const UPDATE_PROPERTY_BY_ADMIN = gql`
 			fundingCoverage
 			applicationDeadline
 			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
 			publicationStatus
 			adminReviewNote
 			featured

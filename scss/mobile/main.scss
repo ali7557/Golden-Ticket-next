@@ -1273,27 +1273,39 @@
 	#member-follows-page .info, #member-follows-page .details-box, #member-follows-page .action-box { width: 100%; }
 	#member-follows-page .info .image-box { width: 64px; height: 64px; margin-right: 14px; }
 	#add-property-page .scholarship-form { gap: 16px; padding: 0; }
-	#add-property-page .form-section { padding: 18px 14px; border: 1px solid #e8e1ee; border-radius: 20px; background: #fffdfa; }
-	#add-property-page .section-heading { margin-bottom: 18px; display: flex; gap: 11px; }
-	#add-property-page .section-heading > span { width: 30px; height: 30px; display: inline-flex; flex: 0 0 30px; align-items: center; justify-content: center; border-radius: 9px; background: #eee8fb; color: #6840ad; font-size: 10px; font-weight: 800; }
-	#add-property-page .section-title { margin: 0; color: #2e2537; font-size: 16px; font-weight: 750; }
-	#add-property-page .section-heading p:not(.section-title) { margin: 3px 0 0; color: #82778b; font-size: 10px; line-height: 1.45; }
-	#add-property-page .field-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+	#add-property-page .scholarship-section-nav { position: sticky; z-index: 5; top: 8px; padding: 5px; display: flex; gap: 4px; overflow-x: auto; border: 1px solid #dbe3ee; border-radius: 11px; background: rgba(255,255,255,.96); box-shadow: 0 5px 16px rgba(11,37,69,.06); scrollbar-width: none; }
+	#add-property-page .scholarship-section-nav::-webkit-scrollbar { display: none; }
+	#add-property-page .scholarship-section-nav button { min-width: max-content; min-height: 32px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font-size: 10px; font-weight: 700; }
+	#add-property-page .scholarship-section-nav button.is-active { background: #0B2545; color: #fff; }
+	#add-property-page .form-section { padding: 16px 14px; scroll-margin-top: 68px; border: 1px solid #e7edf4; border-radius: 18px; background: #fff; }
+	#add-property-page .section-heading { margin-bottom: 14px; display: flex; gap: 10px; }
+	#add-property-page .section-heading > span { width: 30px; height: 30px; display: inline-flex; flex: 0 0 30px; align-items: center; justify-content: center; border-radius: 9px; background: #eaf1f8; color: #0B2545; font-size: 10px; font-weight: 800; }
+	#add-property-page .section-title { margin: 0; color: #172033; font-size: 16px; font-weight: 750; }
+	#add-property-page .section-heading p:not(.section-title) { margin: 3px 0 0; color: #64748b; font-size: 10px; line-height: 1.45; }
+	#add-property-page .field-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
 	#add-property-page .field-span-two { grid-column: auto; }
 	#add-property-page .scholarship-field { min-width: 0; gap: 7px; }
-	#add-property-page .scholarship-field > label { color: #3b3144; font-size: 11px; font-weight: 750; }
-	#add-property-page .scholarship-field > input, #add-property-page .scholarship-field > select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #ddd5e4; border-radius: 11px; background: #fff; }
-	#add-property-page .scholarship-field textarea { width: 100%; min-height: 170px; padding: 12px; border: 1px solid #ddd5e4; border-radius: 11px; resize: vertical; }
+	#add-property-page .scholarship-field > label { color: #27384d; font-size: 11px; font-weight: 750; }
+	#add-property-page .scholarship-field > input, #add-property-page .scholarship-field > select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #cfd9e5; border-radius: 11px; background: #fff; }
+	#add-property-page .scholarship-field textarea { width: 100%; min-height: 160px; padding: 12px; border: 1px solid #cfd9e5; border-radius: 11px; resize: vertical; }
 	#add-property-page .MuiAutocomplete-root .MuiOutlinedInput-root { min-height: 48px; border-radius: 11px; background: #fff; }
-	#add-property-page .field-helper { color: #8b8192; font-size: 9px; }.field-error { color: #bc3f55; font-size: 10px; }
-	#add-property-page .description-control { position: relative; }.description-control > span { position: absolute; right: 11px; bottom: 9px; color: #988e9e; font-size: 9px; }
-	#add-property-page .upload-zone { min-height: 150px; padding: 20px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1.5px dashed #bba8d4; border-radius: 16px; background: #faf7fd; color: #766b80; text-align: center; }
-	#add-property-page .upload-zone > svg { color: #744db0; }.upload-zone strong { color: #44364f; font-size: 12px; }.upload-zone span { font-size: 9px; }
+	#add-property-page .field-helper { color: #64748b; font-size: 9px; }.field-error { color: #bc3f55; font-size: 10px; }
+	#add-property-page .description-control { position: relative; }.description-control > span { position: absolute; right: 11px; bottom: 9px; color: #64748b; font-size: 9px; }
+	#add-property-page .upload-zone { min-height: 140px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; border: 1.5px dashed #9fb0c5; border-radius: 14px; background: #f8fafc; color: #64748b; text-align: center; }
+	#add-property-page .upload-zone > svg { color: #0B2545; }.upload-zone strong { color: #27384d; font-size: 12px; }.upload-zone span { font-size: 9px; }
 	#add-property-page .upload-zone .MuiLinearProgress-root { width: 90%; margin-top: 7px; }
+	#add-property-page .media-upload-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+	#add-property-page .media-upload { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+	#add-property-page .media-upload > h3 { margin: 0; color: #27384d; font-size: 13px; font-weight: 750; }
+	#add-property-page .media-upload > p { margin: 0; color: #64748b; font-size: 10px; line-height: 1.5; }
 	#add-property-page .image-previews { margin-top: 14px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-	#add-property-page .image-preview { position: relative; aspect-ratio: 4/3; overflow: hidden; border-radius: 11px; }.image-preview img { width: 100%; height: 100%; object-fit: cover; }.image-preview button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(42,31,50,.82); color: #fff; }
-	#add-property-page .submission-actions { position: sticky; z-index: 4; bottom: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #e5ddea; border-radius: 16px; background: rgba(255,253,250,.97); box-shadow: 0 -7px 24px rgba(48,31,68,.08); }
-	#add-property-page .draft-note { display: flex; align-items: center; gap: 9px; }.draft-note > span { width: 8px; height: 8px; border-radius: 50%; background: #8a63c3; }.draft-note > div { display: flex; flex-direction: column; }.draft-note strong { color: #45394d; font-size: 10px; }.draft-note small { color: #8a7f91; font-size: 8px; }
+	#add-property-page .image-preview { position: relative; aspect-ratio: 4/3; overflow: hidden; border-radius: 11px; }.image-preview img { width: 100%; height: 100%; object-fit: cover; }.image-preview button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(11,37,69,.86); color: #fff; }
+	#add-property-page .media-upload .image-preview { margin-top: 4px; border: 1px solid #dbe5f0; background: #f8fafc; }
+	#add-property-page .media-upload .logo-preview { width: 104px; aspect-ratio: 1; }
+	#add-property-page .media-upload .logo-preview img { object-fit: contain; background: #fff; }
+	#add-property-page .media-upload .cover-preview { width: 100%; aspect-ratio: 16/9; }
+	#add-property-page .submission-actions { position: sticky; z-index: 4; bottom: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #dbe3ee; border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 -7px 24px rgba(11,37,69,.08); }
+	#add-property-page .draft-note { display: flex; align-items: center; gap: 9px; }.draft-note > span { width: 8px; height: 8px; border-radius: 50%; background: #0B2545; }.draft-note > div { display: flex; flex-direction: column; }.draft-note strong { color: #27384d; font-size: 10px; }.draft-note small { color: #64748b; font-size: 8px; }
 	#add-property-page .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.action-buttons button { min-height: 42px; border-radius: 10px; font-size: 10px; text-transform: none; }.action-buttons .MuiButton-contained { background: #0b2554; color: #fff; }
 	#my-property-page .list-box { padding: 20px 16px; border-radius: 16px; }
 }

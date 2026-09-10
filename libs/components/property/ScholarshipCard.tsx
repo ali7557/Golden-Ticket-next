@@ -68,8 +68,10 @@ export const toScholarshipCardViewModel = (property: Property): ScholarshipCardV
 	const code = /^[A-Za-z]{2}$/.test(property.hostCountry || '') ? property.hostCountry!.toUpperCase() : undefined;
 	const fallback = destinationImages[code || ''] || '/img/hero/scholarship.jpg';
 	const provider = property.providerName || property.propertyAddress;
-	const scholarshipImage = property.scholarshipImages?.[0]
-		? `${REACT_APP_API_URL}/${property.scholarshipImages[0]}`
+	const coverPath = property.scholarshipCoverImage || property.scholarshipImages?.[0];
+	const coverImage = coverPath ? `${REACT_APP_API_URL}/${coverPath.replace(/^\/+/, '')}` : undefined;
+	const logoImage = property.scholarshipLogo
+		? `${REACT_APP_API_URL}/${property.scholarshipLogo.replace(/^\/+/, '')}`
 		: undefined;
 	const existingScholarshipLogo = scholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider);
 	return {
@@ -79,9 +81,9 @@ export const toScholarshipCardViewModel = (property: Property): ScholarshipCardV
 		funding: formatValue(property.fundingCoverage), type: formatValue(property.scholarshipType),
 		fields: property.fieldOfStudy, deadline: formatDeadline(property.applicationDeadline),
 		description: cleanDescription(property.description),
-		image: fallback,
+		image: coverImage || fallback,
 		imageFallback: fallback, initials: providerInitials(provider),
-		logo: scholarshipImage || existingScholarshipLogo, logoFallback: scholarshipImage ? existingScholarshipLogo : undefined, views: property.propertyViews,
+		logo: logoImage || existingScholarshipLogo, logoFallback: logoImage ? existingScholarshipLogo : undefined, views: property.propertyViews,
 		liked: Boolean(property.meLiked?.[0]?.myFavorite), original: property,
 	};
 };

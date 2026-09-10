@@ -128,7 +128,7 @@ const MyPage: NextPage = () => {
 
 	return (
 		<div id="my-page">
-			<div className={`mypage-shell${category === 'myProfile' ? ' is-profile-page' : ''}`}>
+			<div className={`mypage-shell${category === 'myProfile' ? ' is-profile-page' : ''}${category === 'addProperty' ? ' is-add-property-page' : ''}`}>
 				<Stack className="back-frame">
 					<Stack className="left-config">
 						<MyMenu mentorProfile={mentorProfileQuery.data?.getMyMentorProfile} />

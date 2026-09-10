@@ -19,6 +19,8 @@ export interface PropertyUpdate {
 	applicationDeadline?: Date | string;
 	officialApplicationUrl?: string;
 	description?: string;
+	scholarshipLogo?: string;
+	scholarshipCoverImage?: string;
 	scholarshipImages?: string[];
 	submissionAction?: ScholarshipSubmissionAction;
 	publicationStatus?: ScholarshipStatus;

@@ -170,6 +170,7 @@ const staticMediaUrl = (path?: string): string | undefined => {
 
 const destinationPhoto = (scholarship?: Property | null): DestinationPhoto => {
 	const title = scholarship?.scholarshipTitle ?? scholarship?.propertyTitle ?? '';
+	if (scholarship?.scholarshipCoverImage) return { src: staticMediaUrl(scholarship.scholarshipCoverImage)! };
 	const uploaded = scholarship?.scholarshipImages?.[0] ?? scholarship?.propertyImages?.[0];
 	const filename = uploaded?.split('/').pop() ?? '';
 	if (uploaded && !KNOWN_LOGO_UPLOADS.has(filename)) return { src: staticMediaUrl(uploaded)! };

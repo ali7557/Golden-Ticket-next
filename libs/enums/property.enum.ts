@@ -51,6 +51,7 @@ export enum ScholarshipStatus {
 export enum ScholarshipSubmissionAction {
 	SAVE_DRAFT = 'SAVE_DRAFT',
 	SUBMIT_FOR_REVIEW = 'SUBMIT_FOR_REVIEW',
+	PUBLISH = 'PUBLISH',
 	ARCHIVE = 'ARCHIVE',
 }
 
