@@ -159,3 +159,126 @@
 	.mypage-menu-toggle { border-color: var(--mypage-border); color: var(--mypage-navy); box-shadow: 0 6px 18px var(--mypage-shadow); }
 	.mypage-menu-close { background: var(--mypage-selected); color: var(--mypage-navy); }
 }
+
+/* Phone-only My Page finish. Keep tablet and desktop unchanged. */
+@media (max-width: 767px) {
+	:is(#pc-wrap, #mobile-wrap) #my-page {
+		--mypage-navy: #0b2545;
+		--mypage-navy-hover: #071b34;
+		--mypage-selected: #eef4f8;
+		--mypage-surface-blue: #f3f6f9;
+		--mypage-border: #d8e1ea;
+		--mypage-border-soft: #e5ebf1;
+		--mypage-shadow: rgba(11, 37, 69, .06);
+
+		/* Gold is reserved for small editorial brand accents. */
+		.dashboard-eyebrow, .panel-kicker, .profile-eyebrow, .mentor-kicker { color: #d4a72c; }
+		.mypage-menu-toggle, .mypage-menu-close, .mypage-menu-row:hover, .mypage-menu-row.is-active,
+		.mypage-sidebar-profile span, .profile-section-nav button:hover, .profile-section-nav button.is-active,
+		.mentor-accordion-chevron, .mentor-accordion-trigger:hover .mentor-accordion-chevron,
+		.mentor-profile-status:not(.status-success):not(.status-error) strong,
+		.mentor-availability .MuiSwitch-switchBase.Mui-checked { color: var(--mypage-navy); }
+		.mypage-menu-row.is-active, .mypage-menu-close, .mentor-accordion-number,
+		.mentor-editor-card > header > div > span, .metric-icon-violet, .activity-mark,
+		.recent-scholarship-image { background: var(--mypage-selected); }
+		.profile-section-nav button.is-active::after, .profile-strength-panel .MuiLinearProgress-bar,
+		.mentor-progress .MuiLinearProgress-bar,
+		.mentor-availability .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background-color: var(--mypage-navy); }
+		.MuiAutocomplete-tag .MuiChip-deleteIcon,
+		.MuiAutocomplete-root .MuiChip-deleteIcon { color: var(--mypage-navy); }
+		.dashboard-welcome-copy button, .dashboard-state button, .profile-strength-panel > button,
+		.profile-save-row button, .mentor-editor-card .MuiButton-contained,
+		.mentor-profile-actions .MuiButton-contained { box-shadow: 0 5px 12px rgba(11, 37, 69, .18); }
+		.dashboard-welcome-copy button:hover, .dashboard-state button:hover, .profile-strength-panel > button:hover,
+		.profile-save-row button:hover, .mentor-editor-card .MuiButton-contained:hover,
+		.mentor-profile-actions .MuiButton-contained:hover { box-shadow: 0 7px 16px rgba(11, 37, 69, .22); }
+		.mypage-menu-toggle:focus-visible, .mypage-menu-close:focus-visible,
+		.mypage-menu-row:focus-visible, .profile-section-nav button:focus-visible,
+		.mentor-accordion-trigger:focus-visible { outline-color: rgba(11, 37, 69, .32); }
+
+		/* Final phone palette audit across every My Page route and drawer state. */
+		.mypage-category-header h1, .main-title-box .main-title, .section-title,
+		.article-editor-label, .profile-field-grid label > span, .mentor-editor-card h3 { color: var(--mypage-ink); }
+		.mypage-category-header p, .main-title-box .sub-title, .field-helper,
+		.cover-image-copy span, .mentor-editor-card header p { color: var(--mypage-secondary); }
+		.mypage-menu-label { color: var(--mypage-muted); }
+		.mypage-menu-backdrop { background: rgba(15, 23, 42, .42); }
+		.mypage-sidebar { box-shadow: 16px 0 40px rgba(11, 37, 69, .18); }
+		.mypage-menu-row, .mypage-menu-row.is-indented { color: #475569; }
+		.mypage-menu-row:hover, .mypage-menu-row.is-active { background: var(--mypage-selected); color: var(--mypage-navy); }
+		.mypage-menu-row svg, .mypage-menu-row:hover svg, .mypage-menu-row.is-active svg,
+		.mypage-menu-toggle svg, .mypage-menu-close svg { color: currentColor; }
+		.mypage-sidebar-profile { border-color: var(--mypage-border-soft); }
+		.mypage-sidebar-profile strong { color: var(--mypage-ink); }
+		.mypage-sidebar-profile span:not(.state-verified) { color: var(--mypage-navy); }
+
+		.dashboard-welcome, .profile-identity-card, .mentor-completeness-card, .mentor-onboarding-empty {
+			border-color: var(--mypage-border);
+			background: linear-gradient(125deg, #fff 0%, #fbfdff 60%, #f3f6f9 100%);
+			box-shadow: 0 9px 26px rgba(11, 37, 69, .06);
+		}
+		.dashboard-metric, .dashboard-panel, .profile-information-card, .form-section,
+		.article-editor-card, .mentor-editor-card, .mentor-section-stack, .mentor-experiences-section {
+			border-color: var(--mypage-border-soft);
+			box-shadow: 0 7px 22px rgba(11, 37, 69, .05);
+		}
+		.profile-identity-main > img { box-shadow: 0 6px 16px rgba(11, 37, 69, .12); }
+		.submission-actions { border-color: var(--mypage-border); box-shadow: 0 -8px 30px rgba(11, 37, 69, .08); }
+		.metric-icon-violet, .dashboard-empty > svg, .recent-scholarship-actions button,
+		.dashboard-panel > header button, .section-heading > span, .upload-zone > svg,
+		.profile-photo-copy label { color: var(--mypage-navy); }
+		.profile-photo-copy label, .upload-zone, .mentor-availability,
+		.provider-upload-grid > div { border-color: var(--mypage-border); background: var(--mypage-surface); }
+		.cover-image-upload, .toastui-editor-defaultUI { border-color: var(--mypage-border); background: #fff; }
+		.toastui-editor-toolbar { background: var(--mypage-surface); }
+		.mentor-experience-locked { color: var(--mypage-secondary); }
+		.mentor-experience-locked strong { color: var(--mypage-ink); }
+		.mentor-experience-locked span { color: var(--mypage-secondary); }
+		.provider-summary-grid a { color: var(--mypage-navy); }
+		.mentor-state-badge:not(.state-pending):not(.state-verified):not(.state-rejected),
+		.mentor-status-draft, .funding-badge, .MuiAutocomplete-root .MuiChip-root,
+		.MuiAutocomplete-tag { border-color: var(--mypage-border); background: var(--mypage-selected); color: var(--mypage-navy); }
+		.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+		.profile-field-grid input:focus, .scholarship-field input:focus,
+		.scholarship-field select:focus, .scholarship-field textarea:focus {
+			border-color: var(--mypage-navy);
+			box-shadow: 0 0 0 3px rgba(11, 37, 69, .09);
+		}
+		.article-register-button, .action-buttons .MuiButton-contained,
+		#my-property-page .add-button, #my-favorites-page .details-link {
+			background: var(--mypage-navy); color: #fff;
+		}
+		.article-register-button:hover, .action-buttons .MuiButton-contained:hover,
+		#my-property-page .add-button:hover, #my-favorites-page .details-link:hover {
+			background: var(--mypage-navy-hover); color: #fff;
+		}
+		.MuiPaginationItem-root.Mui-selected { background: var(--mypage-navy); color: #fff; }
+		.MuiPaginationItem-root.Mui-selected:hover { background: var(--mypage-navy-hover); }
+
+		/* Keep every mobile profile section in normal document flow. */
+		.unified-profile-workspace .mentor-section-stack, .unified-profile-workspace .mentor-accordion,
+		.unified-profile-workspace .mentor-accordion-panel, .unified-profile-workspace .mentor-editor-card,
+		.unified-profile-workspace .mentor-form-grid { overflow: visible; }
+		.unified-profile-workspace .mentor-editor-card, .unified-profile-workspace .mentor-accordion,
+		.unified-profile-workspace .mentor-accordion-panel, .unified-profile-workspace .mentor-form-grid,
+		.unified-profile-workspace .mentor-expertise-panel { height: auto; min-height: 0; }
+		.unified-profile-workspace .mentor-biography-field {
+			width: 100%; display: block; align-self: stretch; height: auto; min-height: 0;
+			margin-bottom: 2px; overflow: visible;
+		}
+		.unified-profile-workspace .mentor-biography-field .MuiInputBase-root {
+			width: 100%; height: auto; min-height: 156px; padding: 14px;
+			align-items: flex-start; overflow: visible;
+		}
+		.unified-profile-workspace .mentor-biography-field textarea.MuiInputBase-input {
+			width: 100% !important; min-height: 126px; padding: 0; box-sizing: border-box;
+			white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.55;
+		}
+		.unified-profile-workspace .mentor-biography-field .MuiFormHelperText-root {
+			position: static; width: auto; min-height: 17px; margin: 7px 2px 0; line-height: 1.45;
+		}
+		.unified-profile-workspace .mentor-accordion-trigger,
+		.unified-profile-workspace .mentor-accordion-panel,
+		.unified-profile-workspace .mentor-form-grid > * { position: relative; top: auto; bottom: auto; }
+	}
+}

@@ -588,3 +588,46 @@
 		.article-expand-toggle:focus-visible { outline: 3px solid rgba(11, 37, 84, .24); outline-offset: 3px; }
 	}
 }
+
+/* Phone-only story preview; video and engagement remain in normal flow below it. */
+@media (max-width: 767px) {
+	#community-detail-page {
+		.article-body {
+			position: relative;
+			max-height: 320px;
+			overflow: hidden;
+			scroll-margin-top: 84px;
+		}
+		.article-body::after {
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			height: 64px;
+			background: linear-gradient(transparent, #fff);
+			content: '';
+			pointer-events: none;
+		}
+		.article-body.is-expanded { max-height: none; overflow: visible; }
+		.article-body.is-expanded::after { display: none; }
+		.article-expand-toggle {
+			min-height: 40px;
+			margin: 14px auto 0;
+			padding: 0 16px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 0;
+			border-radius: 9px;
+			background: #0b2545;
+			color: #fff;
+			font-family: $font;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+		}
+		.article-expand-toggle:hover { background: #071b34; }
+		.article-expand-toggle:focus-visible { outline: 3px solid rgba(11, 37, 69, .24); outline-offset: 3px; }
+		.article-video { margin-top: 24px; }
+	}
+}

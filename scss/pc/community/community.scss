@@ -1728,3 +1728,130 @@
 		.write-story-button.MuiButton-root { min-width: 164px; height: 48px; margin-top: 20px; font-size: 14px; }
 	}
 }
+
+/* Phone-only scholarship and category browser. */
+@media (max-width: 700px) {
+	#mobile-wrap #community-list-page,
+	#community-list-page {
+		.story-browsing-zone { margin: 0 0 10px; padding: 0; }
+		.scholarship-rail-heading { margin-bottom: 8px; }
+		.scholarship-rail-heading h3 { font-size: 17px; }
+		.scholarship-rail-description { margin: 4px 0 0; color: #64748b; font-size: 12px; line-height: 1.4; }
+
+		.scholarship-rail {
+			width: 100%;
+			padding: 0 1px 5px;
+			display: flex;
+			justify-content: flex-start;
+			gap: 6px;
+			overflow-x: auto;
+			overflow-y: hidden;
+			scroll-snap-type: x proximity;
+			scrollbar-width: none;
+		}
+		.scholarship-rail::-webkit-scrollbar { display: none; }
+		.scholarship-card {
+			width: clamp(84px, 27vw, 104px);
+			min-width: clamp(84px, 27vw, 104px);
+			height: 72px;
+			padding: 5px;
+			flex: 0 0 clamp(84px, 27vw, 104px);
+			display: flex;
+			align-items: stretch;
+			justify-content: center;
+			box-sizing: border-box;
+			border: 1px solid #d8e1ea;
+			border-radius: 9px;
+			background: #fff;
+			box-shadow: none;
+			scroll-snap-align: start;
+		}
+		.scholarship-card:hover { border-color: #b8c6d5; background: #fff; color: #0b2545; }
+		.scholarship-card.is-active {
+			border-color: #0b2545;
+			background: #eef4f8;
+			box-shadow: inset 0 0 0 1px #0b2545;
+			color: #0b2545;
+		}
+		.scholarship-card.is-active::after { right: 10px; bottom: 3px; left: 10px; height: 2px; background: #0b2545; }
+		.scholarship-card:focus-visible { outline: 3px solid rgba(11, 37, 69, .24); outline-offset: 2px; }
+		.scholarship-logo-well {
+			width: 100%;
+			min-width: 0;
+			height: 60px;
+			padding: 4px 6px;
+			border: 0;
+			border-radius: 6px;
+			background: #fff;
+		}
+		.scholarship-logo-well img { width: 100%; height: 100%; max-width: 88px; max-height: 52px; object-fit: contain; }
+
+		.story-filter-bar { width: 100%; margin: 0 0 8px; padding: 0; overflow: visible; border: 0; }
+		.story-category-pills {
+			width: 100%;
+			padding: 1px 1px 5px;
+			display: flex;
+			flex-wrap: nowrap;
+			justify-content: flex-start;
+			gap: 7px;
+			overflow-x: auto;
+			overflow-y: hidden;
+			scrollbar-width: none;
+		}
+		.story-category-pills::-webkit-scrollbar { display: none; }
+		.story-category-pills button {
+			width: auto;
+			min-width: max-content;
+			height: 36px;
+			padding: 0 14px;
+			border-color: #d8e1ea;
+			background: #fff;
+			color: #334155;
+			box-shadow: none;
+		}
+		.story-category-pills button:hover { border-color: #b8c6d5; color: #0b2545; transform: none; }
+		.story-category-pills button.is-selected { border-color: #0b2545; background: #0b2545; box-shadow: none; color: #fff; }
+		.story-category-pills button:focus-visible { outline: 3px solid rgba(11, 37, 69, .24); outline-offset: 2px; }
+
+		.story-results-toolbar { width: 100%; margin: 0 0 18px; align-items: stretch; }
+		.story-results-controls { width: 100%; }
+		.story-sort-control { width: 100%; border-color: #d8e1ea; }
+		.story-sort-control select { color: #0b2545; }
+
+		/* Match the approved desktop story action without changing its behavior. */
+		.academic-story-card .story-meta .story-read-action {
+			min-height: 32px;
+			padding: 0 10px;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			border: 0;
+			border-radius: 8px;
+			background: #0b2545;
+			color: #fff;
+			font-family: $font;
+			font-size: 12px;
+			font-weight: 700;
+			line-height: 1;
+		}
+		.academic-story-card .story-meta .story-read-action:hover { background: #071b34; color: #fff; }
+		.academic-story-card .story-meta .story-read-action:focus-visible {
+			border-radius: 8px;
+			outline: 3px solid rgba(11, 37, 69, .3);
+			outline-offset: 2px;
+		}
+
+		/* Preserve the empty-state button's dimensions; replace only its legacy palette. */
+		.stories-empty .MuiButton-root {
+			background: #0b2545;
+			box-shadow: 0 6px 14px rgba(11, 37, 69, .14);
+			color: #fff;
+		}
+		.stories-empty .MuiButton-root:hover {
+			background: #071b34;
+			box-shadow: 0 8px 18px rgba(11, 37, 69, .18);
+			color: #fff;
+		}
+		.stories-empty .MuiButton-root:focus-visible { outline-color: rgba(11, 37, 69, .28); }
+	}
+}

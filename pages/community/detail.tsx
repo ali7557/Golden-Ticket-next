@@ -197,6 +197,14 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const memberName = boardArticle?.memberData?.memberFullName || boardArticle?.memberData?.memberNick || 'Golden Ticket Member';
 	const coverImageSrc = getArticleImageSrc(boardArticle?.articleImage);
 	const youtubeVideoId = getYoutubeVideoId(boardArticle?.youtubeUrl);
+	const toggleArticleExpanded = () => {
+		if (articleExpanded && typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+			setArticleExpanded(false);
+			window.requestAnimationFrame(() => document.querySelector('#community-detail-page .article-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+			return;
+		}
+		setArticleExpanded((expanded) => !expanded);
+	};
 
 	return (
 		<div id="community-detail-page">
@@ -239,7 +247,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 							</div>
 						)}
 						<div className={`article-body${articleExpanded ? ' is-expanded' : ''}`}><ToastViewerComponent markdown={boardArticle?.articleContent} className="ytb_play" /></div>
-						<button type="button" className="article-expand-toggle" aria-expanded={articleExpanded} onClick={() => setArticleExpanded((expanded) => !expanded)}>
+						<button type="button" className="article-expand-toggle" aria-expanded={articleExpanded} onClick={toggleArticleExpanded}>
 							{articleExpanded ? 'Show less \u2191' : 'Read full story \u2193'}
 						</button>
 						{boardArticle?.youtubeUrl && (
@@ -249,10 +257,10 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 										<Typography component="h3">Video</Typography>
 										<div className="article-video-frame">
 											<iframe
-												src={'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeVideoId)}
+												src={'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeVideoId) + '?playsinline=1'}
 												title={(boardArticle.articleTitle || 'Student story') + ' video'}
 												loading="lazy"
-												allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+												allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 												allowFullScreen
 											/>
 										</div>
