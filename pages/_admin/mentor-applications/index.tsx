@@ -9,6 +9,7 @@ import withAdminLayout from '../../../libs/components/layout/LayoutAdmin';
 import { MentorVerificationStatus } from '../../../libs/enums/mentor.enum';
 import { MentorApplicationReviewInput, MentorApplicationsInquiry } from '../../../libs/types/mentor/mentor.input';
 import { MentorProfilesAdmin } from '../../../libs/types/mentor/mentor';
+import { isNoDataFoundError } from '../../../libs/utils';
 
 const statuses = [
 	MentorVerificationStatus.PENDING,
@@ -21,9 +22,10 @@ const AdminMentorApplications: NextPage = () => {
 	const [inquiry, setInquiry] = useState<MentorApplicationsInquiry>({ page: 1, limit: 10 });
 	const { data, loading, error, refetch } = useQuery<{ getMentorApplicationsByAdmin: MentorProfilesAdmin }>(
 		GET_MENTOR_APPLICATIONS_BY_ADMIN,
-		{ variables: { input: inquiry }, fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true },
+		{ variables: { input: inquiry }, fetchPolicy: 'network-only', context: { allowNoDataFound: true }, notifyOnNetworkStatusChange: true },
 	);
 	const [reviewMentor] = useMutation(REVIEW_MENTOR_APPLICATION_BY_ADMIN);
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 	const applications = data?.getMentorApplicationsByAdmin?.list ?? [];
 	const total = data?.getMentorApplicationsByAdmin?.metaCounter?.[0]?.total ?? 0;
 
@@ -50,7 +52,7 @@ const AdminMentorApplications: NextPage = () => {
 						</Button>
 					))}
 				</Stack>
-				{error && <Alert severity="error">{error.message}</Alert>}
+				{queryError && <Alert severity="error">{queryError.message}</Alert>}
 				{loading && !applications.length ? <Typography className="scholarship-loading">Loading mentor applications…</Typography> : <MentorApplicationsList applications={applications} onReview={review} />}
 				<TablePagination rowsPerPageOptions={[10, 20, 40, 60]} component="div" count={total} rowsPerPage={inquiry.limit} page={inquiry.page - 1} onPageChange={(_, page) => setInquiry({ ...inquiry, page: page + 1 })} onRowsPerPageChange={(event) => setInquiry({ ...inquiry, page: 1, limit: parseInt(event.target.value, 10) })} />
 			</div>

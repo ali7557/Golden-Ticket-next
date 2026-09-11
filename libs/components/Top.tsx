@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { AddCircleOutline, AdminPanelSettings, Check, CloseRounded, FavoriteBorder, Language, ListAlt, Logout, MenuRounded, Person } from '@mui/icons-material';
-import { getMemberImageSrc } from '../utils';
+import MemberAvatar from './common/MemberAvatar';
 
 const languages = [
 	{ locale: 'en', label: 'English', flag: 'fi-us' },
@@ -261,7 +261,7 @@ const Top = () => {
 				aria-expanded={logoutOpen}
 				aria-controls={logoutOpen ? 'account-menu' : undefined}
 			>
-				<img src={getMemberImageSrc(user?.memberImage)} alt="" />
+				<MemberAvatar memberImage={user.memberImage} name={user.memberFullName || user.memberNick} />
 			</button>
 			<Menu id="account-menu" anchorEl={logoutAnchor} open={logoutOpen} onClose={closeAccountMenu} sx={{ mt: '5px', '& .MuiMenuItem-root:hover, & .MuiMenuItem-root:focus-visible': { color: '#0b2554', backgroundColor: '#f1f5fa' } }}>
 				<MenuItem onClick={() => void navigateFromAccountMenu('/mypage')}>

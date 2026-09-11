@@ -24,7 +24,7 @@ import { useTranslation } from 'next-i18next';
 import { userVar } from '../../../apollo/store';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert } from '../../sweetAlert';
-import { getMemberImageSrc } from '../../utils';
+import MemberAvatar from '../common/MemberAvatar';
 import { MentorStatus, MentorVerificationStatus } from '../../enums/mentor.enum';
 import { MentorProfile } from '../../types/mentor/mentor';
 
@@ -118,7 +118,7 @@ const MyMenu = ({ mentorProfile }: { mentorProfile?: MentorProfile }) => {
 			</nav>
 
 			<div className="mypage-sidebar-profile">
-				<img src={getMemberImageSrc(user.memberImage)} alt="" />
+				<MemberAvatar memberImage={user.memberImage} name={user.memberFullName || user.memberNick} />
 				<div><strong>{user.memberFullName || user.memberNick}</strong>{isVerifiedMentor && <span><VerifiedOutlined sx={{ fontSize: 12, marginRight: '3px', verticalAlign: 'text-bottom' }} />Verified Mentor</span>}</div>
 			</div>
 		</Stack>

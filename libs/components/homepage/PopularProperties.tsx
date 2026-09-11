@@ -13,6 +13,7 @@ import { GET_PROPERTIES } from '../../../apollo/user/query';
 import { LIKE_TARGET_PROPERTY } from '../../../apollo/user/mutation';
 import { T } from '../../types/common';
 import { Message } from '../../enums/common.enum';
+import { isNoDataFoundError } from '../../utils';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 
 interface PopularPropertiesProps {
@@ -26,9 +27,12 @@ const PopularProperties = ({ initialInput, embedded }: PopularPropertiesProps) =
 	const { loading, error, refetch } = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => setProperties(data?.getProperties?.list || []),
 	});
+
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 
 	const likePropertyHandler = async (user: T, id: string) => {
 		try {
@@ -47,10 +51,10 @@ const PopularProperties = ({ initialInput, embedded }: PopularPropertiesProps) =
 			<Stack className="container">
 				{loading && properties.length === 0 ? (
 					<div className="scholarship-panel-empty" role="status">Loading scholarships…</div>
-				) : error || properties.length === 0 ? (
+				) : queryError || properties.length === 0 ? (
 					<div className="scholarship-panel-empty" role="status">
 						<SearchOffRoundedIcon aria-hidden="true" />
-						<span>{error ? 'Scholarships could not be loaded.' : 'No scholarships found in this category.'}</span>
+						<span>{queryError ? 'Scholarships could not be loaded.' : 'No scholarships found in this category.'}</span>
 					</div>
 				) : (
 					<>

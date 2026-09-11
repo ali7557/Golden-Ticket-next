@@ -26,6 +26,7 @@ const MyFavorites: NextPage = () => {
 	} = useQuery(GET_FAVORITES, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchFavorites },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMyFavorites(data.getFavorites?.list);

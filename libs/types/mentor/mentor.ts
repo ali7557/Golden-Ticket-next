@@ -57,6 +57,8 @@ export interface MentorScholarshipSummary {
 	scholarshipTitle?: string;
 	providerName?: string;
 	hostCountry?: string;
+	scholarshipLogo?: string;
+	scholarshipCoverImage?: string;
 	scholarshipImages?: string[];
 	publicationStatus?: ScholarshipStatus;
 }

@@ -41,6 +41,7 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 	} = useQuery(GET_ALL_BOARD_ARTICLES_BY_ADMIN, {
 		fetchPolicy: 'network-only',
 		variables: { input: communityInquiry },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setArticles(data?.getAllBoardArticlesByAdmin?.list);

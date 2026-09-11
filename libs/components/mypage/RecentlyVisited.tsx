@@ -26,6 +26,7 @@ const RecentlyVisited: NextPage = () => {
 	} = useQuery(GET_VISITED, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchVisited },
+		context: { allowNoDataFound: true },
 		onCompleted: (data: T) => {
 			setRecentlyVisited(data.getVisited?.list);
 			setTotal(data.getVisited?.metaCounter?.[0]?.total || 0);

@@ -32,6 +32,7 @@ const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
 	} = useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchFilter },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
 			setMemberBoArticles(data?.getBoardArticles?.list);

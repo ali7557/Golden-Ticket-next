@@ -81,3 +81,6 @@
 		.profile-save-row button { width: 100%; }
 	}
 }
+.profile-identity-main > .member-avatar-placeholder { width: 88px; height: 88px; flex: 0 0 88px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(11, 37, 69, .12); }
+.profile-photo .member-avatar-placeholder { width: 100%; height: 100%; }
+@media (max-width: 767px) { .profile-identity-main > .member-avatar-placeholder { width: 74px; height: 74px; flex-basis: 74px; } }

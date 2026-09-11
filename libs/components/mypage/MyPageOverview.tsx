@@ -19,23 +19,24 @@ import { userVar } from '../../../apollo/store';
 import { ScholarshipStatus } from '../../enums/property.enum';
 import { Member } from '../../types/member/member';
 import { Property } from '../../types/property/property';
+import { isNoDataFoundError } from '../../utils';
 
 type Metric = { label: string; value: number | string; icon: React.ReactNode; tone: string };
 
 const countInput = (publicationStatus: ScholarshipStatus) => ({ page: 1, limit: 1, search: { publicationStatus } });
 const formatEnum = (value?: string) => value ? value.toLowerCase().replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase()) : '—';
-const queryTotal = (data: any, key: string, loading: boolean, error?: Error) => loading || error ? '—' : data?.[key]?.metaCounter?.[0]?.total ?? 0;
+const queryTotal = (data: any, key: string, loading: boolean, error?: Error) => loading || (error && !isNoDataFoundError(error)) ? '—' : data?.[key]?.metaCounter?.[0]?.total ?? 0;
 
 const MyPageOverview = () => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const isAgent = user.memberType === 'AGENT';
 	const memberCounters = user as typeof user & Pick<Member, 'memberFollowers' | 'memberFollowings'>;
-	const published = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.PUBLISHED) }, skip: !isAgent });
-	const drafts = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.DRAFT) }, skip: !isAgent });
-	const recent = useQuery(GET_AGENT_PROPERTIES, { variables: { input: { page: 1, limit: 4, sort: 'updatedAt', search: {} } }, fetchPolicy: 'network-only', skip: !isAgent });
-	const favorites = useQuery(GET_FAVORITES, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType === 'ADMIN' });
-	const visited = useQuery(GET_VISITED, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType !== 'USER' });
+	const published = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.PUBLISHED) }, skip: !isAgent, context: { allowNoDataFound: true } });
+	const drafts = useQuery(GET_AGENT_PROPERTIES, { variables: { input: countInput(ScholarshipStatus.DRAFT) }, skip: !isAgent, context: { allowNoDataFound: true } });
+	const recent = useQuery(GET_AGENT_PROPERTIES, { variables: { input: { page: 1, limit: 4, sort: 'updatedAt', search: {} } }, fetchPolicy: 'network-only', skip: !isAgent, context: { allowNoDataFound: true } });
+	const favorites = useQuery(GET_FAVORITES, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType === 'ADMIN', context: { allowNoDataFound: true } });
+	const visited = useQuery(GET_VISITED, { variables: { input: { page: 1, limit: 1 } }, fetchPolicy: 'network-only', skip: user.memberType !== 'USER', context: { allowNoDataFound: true } });
 	const publishedTotal = queryTotal(published.data, 'getAgentProperties', published.loading, published.error);
 	const draftTotal = queryTotal(drafts.data, 'getAgentProperties', drafts.loading, drafts.error);
 	const savedTotal = queryTotal(favorites.data, 'getFavorites', favorites.loading, favorites.error);
@@ -97,7 +98,7 @@ const MyPageOverview = () => {
 			<div className="dashboard-panels">
 				<section className="dashboard-panel recent-scholarships-panel">
 					<header><div><span className="panel-kicker">Workspace</span><h2>Recent Scholarships</h2></div>{isAgent && <button type="button" onClick={() => router.push('/mypage?category=myProperties')}>View all</button>}</header>
-					{isAgent && recent.loading ? <div className="dashboard-state"><CircularProgress size={24} /><span>Loading scholarships…</span></div> : isAgent && recent.error ? <div className="dashboard-state">Scholarships are unavailable right now.</div> : isAgent && scholarships.length ? <div className="recent-scholarship-list">
+					{isAgent && recent.loading ? <div className="dashboard-state"><CircularProgress size={24} /><span>Loading scholarships…</span></div> : isAgent && recent.error && !isNoDataFoundError(recent.error) ? <div className="dashboard-state">Scholarships are unavailable right now.</div> : isAgent && scholarships.length ? <div className="recent-scholarship-list">
 						{scholarships.map((scholarship) => <article className="recent-scholarship-row" key={scholarship._id}>
 							<button className="recent-scholarship-image" type="button" onClick={() => router.push({ pathname: '/property/detail', query: { id: scholarship._id } })}>
 								{(scholarship.scholarshipCoverImage || scholarship.scholarshipImages?.[0]) ? <img src={`${process.env.REACT_APP_API_URL}/${(scholarship.scholarshipCoverImage || scholarship.scholarshipImages![0]).replace(/^\/+/, '')}`} alt="" /> : <SchoolOutlined />}

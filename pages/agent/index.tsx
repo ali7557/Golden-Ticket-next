@@ -21,7 +21,7 @@ import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { PublicMentorProfile } from '../../libs/types/mentor/mentor';
 import { GET_MENTORS } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
-import { getMemberImageSrc } from '../../libs/utils';
+import { getMemberImageSrc, isNoDataFoundError } from '../../libs/utils';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -107,12 +107,15 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 	} = useQuery(GET_MENTORS, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchFilter },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMentors(data?.getMentors?.list || []);
 			setTotal(data?.getMentors?.metaCounter?.[0]?.total || 0);
 		},
 	});
+
+	const mentorsError = isNoDataFoundError(getMentorsError) ? undefined : getMentorsError;
 
 	useEffect(() => {
 		if (!router.isReady) return;
@@ -219,7 +222,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 								</div>
 							))}
 						</div>
-					) : getMentorsError ? (
+					) : mentorsError ? (
 						<div className="mentor-results-state" role="alert">
 							<ErrorOutlineRoundedIcon aria-hidden="true" />
 							<h3>We couldn’t load mentors</h3>

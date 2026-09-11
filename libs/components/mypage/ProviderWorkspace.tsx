@@ -12,6 +12,7 @@ import { COUNTRY_CODES, isCountryCode } from '../../constants/countries';
 import { MemberType } from '../../enums/member.enum';
 import { ProviderOrganizationType, ProviderVerificationStatus } from '../../enums/provider-profile.enum';
 import { ProviderApplicationInput, ProviderProfile } from '../../types/provider/provider';
+import { isNoDataFoundError } from '../../utils';
 
 type FormState = Omit<ProviderApplicationInput, 'organizationType' | 'verificationDocuments'> & {
 	organizationType: ProviderOrganizationType | '';
@@ -59,10 +60,10 @@ const ProviderWorkspace = () => {
 	const documentInput = useRef<HTMLInputElement>(null);
 	const logoInput = useRef<HTMLInputElement>(null);
 	const query = useQuery<{ getMyProviderApplication: ProviderProfile }>(GET_MY_PROVIDER_APPLICATION, {
-		skip: !user._id, fetchPolicy: 'network-only', errorPolicy: 'all',
+		skip: !user._id, fetchPolicy: 'network-only', errorPolicy: 'all', context: { allowNoDataFound: true },
 	});
 	const profile = query.data?.getMyProviderApplication;
-	const profileMissing = !profile && Boolean(query.error?.message.match(/no data|not found/i));
+	const profileMissing = !profile && isNoDataFoundError(query.error);
 	const [apply, applyState] = useMutation(APPLY_FOR_PROVIDER);
 	const [update, updateState] = useMutation(UPDATE_MY_PROVIDER_APPLICATION);
 

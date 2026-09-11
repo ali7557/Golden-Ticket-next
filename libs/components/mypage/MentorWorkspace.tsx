@@ -21,7 +21,8 @@ import { MentorProfileInput, MentorScholarshipExperienceInput } from '../../type
 import { Property } from '../../types/property/property';
 import { sweetConfirmAlert } from '../../sweetAlert';
 import { userVar } from '../../../apollo/store';
-import { getMemberImageSrc } from '../../utils';
+import MemberAvatar from '../common/MemberAvatar';
+import { isNoDataFoundError } from '../../utils';
 import { useRouter } from 'next/router';
 import ProviderWorkspace from './ProviderWorkspace';
 
@@ -133,12 +134,13 @@ const MentorWorkspace = ({ personalInformation, profileQuery }: { personalInform
 	const sectionInitializationRef = useRef(false);
 
 	const profile = profileQuery.data?.getMyMentorProfile;
-	const profileMissing = !profile && Boolean(profileQuery.error?.message.match(/no data|not found/i));
+	const profileMissing = !profile && isNoDataFoundError(profileQuery.error);
 	const verifiedActive = profile?.verificationStatus === MentorVerificationStatus.VERIFIED
 		&& profile?.mentorStatus === MentorStatus.ACTIVE;
 	const experiencesQuery = useQuery(GET_MY_MENTOR_SCHOLARSHIP_EXPERIENCES, {
-		variables: { input: { page: 1, limit: 100 } }, skip: !verifiedActive, fetchPolicy: 'network-only',
+		variables: { input: { page: 1, limit: 100 } }, skip: !verifiedActive, fetchPolicy: 'network-only', context: { allowNoDataFound: true },
 	});
+	const experiencesError = isNoDataFoundError(experiencesQuery.error) ? undefined : experiencesQuery.error;
 	const experiences: MentorScholarshipExperience[] = experiencesQuery.data?.getMyMentorScholarshipExperiences?.list ?? [];
 
 	const [startOnboarding, startState] = useMutation(START_MENTOR_ONBOARDING);
@@ -323,7 +325,7 @@ const MentorWorkspace = ({ personalInformation, profileQuery }: { personalInform
 			</header>
 			{!verifiedActive && <div className="mentor-experience-locked"><LockOutlined /><div><strong>Scholarship Experience locked</strong><span>Scholarship experiences become available after your Mentor Profile is Verified and Active.</span></div></div>}
 			{verifiedActive && experiencesQuery.loading && <CircularProgress size={24} />}
-			{verifiedActive && experiencesQuery.error && <Alert severity="error" action={<Button onClick={() => experiencesQuery.refetch()}>Retry</Button>}>{experiencesQuery.error.message}</Alert>}
+			{verifiedActive && experiencesError && <Alert severity="error" action={<Button onClick={() => experiencesQuery.refetch()}>Retry</Button>}>{experiencesError.message}</Alert>}
 			{verifiedActive && !experiencesQuery.loading && !experiences.length && <div className="mentor-experience-empty"><SchoolOutlined /><strong>No scholarship experiences yet</strong><span>Add your first verified scholarship journey.</span></div>}
 			<div className="mentor-experience-list">{experiences.map((experience) => <ExperienceCard key={experience._id} experience={experience} onEdit={() => { setEditingExperience(experience); setEditorOpen(true); }} onRemoved={() => experiencesQuery.refetch()} />)}</div>
 		</section>}
@@ -344,7 +346,7 @@ const ProfileIdentity = ({ profile, completeness, strengthItems, onPrimaryAction
 	const user = useReactiveVar(userVar);
 	const displayName = user.memberFullName?.trim() || user.memberNick?.trim() || 'Golden Ticket member';
 	const stateLabel = !profile ? 'Student Profile' : profile.verificationStatus === MentorVerificationStatus.VERIFIED ? 'Verified Mentor' : profile.verificationStatus === MentorVerificationStatus.PENDING ? 'Mentor Applicant' : STATUS_LABELS[profile.verificationStatus];
-	return <section className="profile-identity-card"><div className="profile-identity-main"><img src={getMemberImageSrc(user.memberImage)} alt="" /><div><span className={`mentor-state-badge state-${profile?.verificationStatus?.toLowerCase() ?? 'member'}`}>{stateLabel}</span><h1>{displayName}</h1><p>@{user.memberNick}{profile?.homeCountry ? ` · ${countryLabel(profile.homeCountry)}` : ''}</p><small>{profile?.biography || 'Manage your personal identity and build a trusted mentor presence in one place.'}</small></div></div><div className="profile-strength-panel"><div className="profile-strength-top"><strong>{completeness}%</strong><span>Profile completeness</span></div><LinearProgress variant="determinate" value={completeness} /><div className="profile-strength-list">{strengthItems.map((item) => <span className={item.complete ? 'is-complete' : ''} key={item.label}><Check />{item.label}</span>)}</div><Button variant="contained" disabled={primaryDisabled} onClick={onPrimaryAction}>{primaryLabel}</Button></div></section>;
+	return <section className="profile-identity-card"><div className="profile-identity-main"><MemberAvatar memberImage={user.memberImage} name={displayName} /><div><span className={`mentor-state-badge state-${profile?.verificationStatus?.toLowerCase() ?? 'member'}`}>{stateLabel}</span><h1>{displayName}</h1><p>@{user.memberNick}{profile?.homeCountry ? ` · ${countryLabel(profile.homeCountry)}` : ''}</p><small>{profile?.biography || 'Manage your personal identity and build a trusted mentor presence in one place.'}</small></div></div><div className="profile-strength-panel"><div className="profile-strength-top"><strong>{completeness}%</strong><span>Profile completeness</span></div><LinearProgress variant="determinate" value={completeness} /><div className="profile-strength-list">{strengthItems.map((item) => <span className={item.complete ? 'is-complete' : ''} key={item.label}><Check />{item.label}</span>)}</div><Button variant="contained" disabled={primaryDisabled} onClick={onPrimaryAction}>{primaryLabel}</Button></div></section>;
 };
 
 const ProfileStatus = ({ profile }: { profile: MentorProfile }) => {
@@ -406,6 +408,7 @@ const ExperienceDialog = ({ open, experience, onClose, onSaved }: { open: boolea
 	const scholarshipQuery = useQuery(GET_PROPERTIES, {
 		variables: { input: { page: 1, limit: 20, sort: 'updatedAt', direction: 'DESC', search: matchedCountries.length ? { hostCountries: matchedCountries } : { text: debouncedSearch } } },
 		skip: !open || Boolean(experience),
+		context: { allowNoDataFound: true },
 	});
 	const scholarships: Property[] = scholarshipQuery.data?.getProperties?.list ?? [];
 	const [createExperience, createState] = useMutation(CREATE_MENTOR_SCHOLARSHIP_EXPERIENCE);

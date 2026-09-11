@@ -7,7 +7,7 @@ import { Following } from '../../types/follow/follow';
 import { userVar } from '../../../apollo/store';
 import { T } from '../../types/common';
 import { GET_MEMBER_FOLLOWINGS } from '../../../apollo/user/query';
-import { getMemberImageSrc } from '../../utils';
+import { getMemberImageSrc, isNoDataFoundError } from '../../utils';
 
 interface MemberFollowingsProps {
 	initialInput: FollowInquiry;
@@ -27,6 +27,7 @@ const MemberFollowings = ({ initialInput, subscribeHandler, unsubscribeHandler, 
 		fetchPolicy: 'network-only',
 		variables: { input: followInquiry },
 		skip: !followInquiry?.search?.followerId,
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMemberFollowings(data?.getMemberFollowings?.list ?? []);
@@ -39,6 +40,8 @@ const MemberFollowings = ({ initialInput, subscribeHandler, unsubscribeHandler, 
 		setFollowInquiry((current) => ({ ...current, page: 1, search: { followerId } }));
 	}, [router.query.memberId, user?._id]);
 
+	const queryError = isNoDataFoundError(error) ? undefined : error;
+
 	const paginationHandler = (_event: ChangeEvent<unknown>, page: number) =>
 		setFollowInquiry((current) => ({ ...current, page }));
 
@@ -47,8 +50,8 @@ const MemberFollowings = ({ initialInput, subscribeHandler, unsubscribeHandler, 
 			<Stack className="main-title-box"><Typography className="main-title">Following</Typography></Stack>
 			<Stack className="follows-list-box">
 				{loading && memberFollowings.length === 0 && <div className="network-state"><CircularProgress size={28} /></div>}
-				{error && <Alert severity="error">Following could not be loaded.</Alert>}
-				{!loading && !error && memberFollowings.length === 0 && (
+				{queryError && <Alert severity="error">Following could not be loaded.</Alert>}
+				{!loading && !queryError && memberFollowings.length === 0 && (
 					<div className="network-state no-data">
 						<strong>You're not following anyone yet</strong>
 						<p>Explore mentors and connect with people whose experience can help you.</p>

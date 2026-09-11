@@ -49,6 +49,7 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 	const [updateBoardArticle] = useMutation(UPDATE_BOARD_ARTICLE);
 	const { data: scholarshipData, loading: scholarshipsLoading } = useQuery(GET_PROPERTIES, {
 		variables: { input: { page: 1, limit: 100, sort: 'updatedAt', direction: 'DESC', search: {} } },
+		context: { allowNoDataFound: true },
 	});
 	const scholarships: Property[] = scholarshipData?.getProperties?.list ?? [];
 

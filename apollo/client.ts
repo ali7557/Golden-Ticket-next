@@ -95,7 +95,9 @@ function createIsomorphicLink() {
 			if (graphQLErrors) {
 				graphQLErrors.map(({ message, locations, path, extensions }) => {
 					console.log(`[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`);
-					if (!suppressGlobalErrorAlert && !message.includes('input')) sweetErrorAlert(message);
+					const expectedNoData = operation.getContext().allowNoDataFound === true
+						&& (extensions?.code === 'NO_DATA_FOUND' || message === 'No data found!');
+					if (!suppressGlobalErrorAlert && !expectedNoData && !message.includes('input')) sweetErrorAlert(message);
 				});
 			}
 			if (networkError) console.log(`[Network error]: ${networkError}`);

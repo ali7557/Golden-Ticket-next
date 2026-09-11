@@ -29,7 +29,7 @@ import { GET_BOARD_ARTICLES } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import { BACKEND_STATIC_BASE_URL } from '../../libs/config';
-import { getMemberImageSrc } from '../../libs/utils';
+import { getMemberImageSrc, isNoDataFoundError } from '../../libs/utils';
 import { userVar } from '../../apollo/store';
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -249,12 +249,15 @@ const Community: NextPage = ({ initialInput }: T) => {
 	const { loading, error, refetch } = useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: searchCommunity },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setBoardArticles(data?.getBoardArticles?.list ?? []);
 			setTotalCount(data?.getBoardArticles?.metaCounter?.[0]?.total ?? 0);
 		},
 	});
+
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 
 	useEffect(() => {
 		if (!router.isReady) return;
@@ -420,7 +423,7 @@ const Community: NextPage = ({ initialInput }: T) => {
 								</Stack>
 							))}
 						</div>
-					) : error ? (
+					) : queryError ? (
 						<Stack className="stories-state stories-error" role="alert">
 							<img src="/img/icons/icoAlert.svg" alt="" />
 							<Typography component="h3">Stories could not be loaded</Typography>

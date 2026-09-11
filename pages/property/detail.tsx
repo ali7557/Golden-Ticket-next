@@ -191,7 +191,7 @@ const PropertyDetail: NextPage = () => {
 		fetchPolicy: 'network-only',
 		variables: { input: propertyId },
 		skip: !propertyId,
-		context: { suppressGlobalErrorAlert: true },
+		context: { allowNoDataFound: true },
 	});
 	const property: Property | null = propertyData?.getProperty ?? null;
 
@@ -207,6 +207,7 @@ const PropertyDetail: NextPage = () => {
 			},
 		},
 		skip: !property,
+		context: { allowNoDataFound: true },
 		onCompleted: (data: T) =>
 			setDestinationProperties(
 				(data?.getProperties?.list ?? []).filter((item: Property) => item._id !== property?._id),

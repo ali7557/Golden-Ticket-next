@@ -85,7 +85,7 @@ const PopularPropertyCard = ({ property, likePropertyHandler }: PopularPropertyC
 			<Box component="div" className="card-img" onClick={pushDetailHandler}>
 				<img
 					className="scholarship-home-image"
-					src={scholarship.image}
+					src={scholarship.imageFallback}
 					alt=""
 					loading="lazy"
 					onError={(event) => {

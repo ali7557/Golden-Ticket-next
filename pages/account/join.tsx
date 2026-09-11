@@ -182,6 +182,8 @@ const Join: NextPage = () => {
 	const [googleSignupTicket, setGoogleSignupTicket] = useState('');
 	const [googleNickname, setGoogleNickname] = useState('');
 	const [telegramBusy, setTelegramBusy] = useState(false);
+	const [signupBusy, setSignupBusy] = useState(false);
+	const signupRequestInFlight = useRef(false);
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const googleRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -265,11 +267,17 @@ const Join: NextPage = () => {
 	}, [input, router]);
 
 	const doSignUp = useCallback(async () => {
+		if (signupRequestInFlight.current) return;
+		signupRequestInFlight.current = true;
+		setSignupBusy(true);
 		try {
 			await signUp(input.nick, input.password, input.phone, 'USER');
 			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
-			await sweetMixinErrorAlert(err.message);
+			await sweetMixinErrorAlert(err.message ?? 'Signup failed.');
+		} finally {
+			signupRequestInFlight.current = false;
+			setSignupBusy(false);
 		}
 	}, [input, router]);
 
@@ -586,9 +594,9 @@ const Join: NextPage = () => {
 							<Button
 								className={'auth-submit'}
 								type="submit"
-								disabled={input.nick === '' || input.password === '' || input.phone === ''}
+								disabled={signupBusy || input.nick === '' || input.password === '' || input.phone === ''}
 							>
-								{t('Register')}
+								{signupBusy ? 'Registering...' : t('Register')}
 							</Button>
 							<p className={'auth-switch-link'}>
 								Already have an account?{' '}

@@ -111,6 +111,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const { refetch: getCommentsRefetch } = useQuery(GET_COMMENTS, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
 			setComments(data?.getComments?.list ?? []);

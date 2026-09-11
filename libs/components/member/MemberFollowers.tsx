@@ -7,7 +7,7 @@ import { Follower } from '../../types/follow/follow';
 import { userVar } from '../../../apollo/store';
 import { T } from '../../types/common';
 import { GET_MEMBER_FOLLOWERS } from '../../../apollo/user/query';
-import { getMemberImageSrc } from '../../utils';
+import { getMemberImageSrc, isNoDataFoundError } from '../../utils';
 
 interface MemberFollowsProps {
 	initialInput: FollowInquiry;
@@ -27,6 +27,7 @@ const MemberFollowers = ({ initialInput, subscribeHandler, unsubscribeHandler, r
 		fetchPolicy: 'network-only',
 		variables: { input: followInquiry },
 		skip: !followInquiry?.search?.followingId,
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMemberFollowers(data?.getMemberFollowers?.list ?? []);
@@ -39,6 +40,8 @@ const MemberFollowers = ({ initialInput, subscribeHandler, unsubscribeHandler, r
 		setFollowInquiry((current) => ({ ...current, page: 1, search: { followingId } }));
 	}, [router.query.memberId, user?._id]);
 
+	const queryError = isNoDataFoundError(error) ? undefined : error;
+
 	const paginationHandler = (_event: ChangeEvent<unknown>, page: number) =>
 		setFollowInquiry((current) => ({ ...current, page }));
 
@@ -47,8 +50,8 @@ const MemberFollowers = ({ initialInput, subscribeHandler, unsubscribeHandler, r
 			<Stack className="main-title-box"><Typography className="main-title">Followers</Typography></Stack>
 			<Stack className="follows-list-box">
 				{loading && memberFollowers.length === 0 && <div className="network-state"><CircularProgress size={28} /></div>}
-				{error && <Alert severity="error">Followers could not be loaded.</Alert>}
-				{!loading && !error && memberFollowers.length === 0 && (
+				{queryError && <Alert severity="error">Followers could not be loaded.</Alert>}
+				{!loading && !queryError && memberFollowers.length === 0 && (
 					<div className="network-state no-data"><strong>No followers yet</strong><p>When people follow your profile, they'll appear here.</p></div>
 				)}
 				{memberFollowers.map((follower) => {

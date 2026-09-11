@@ -1671,9 +1671,16 @@
 				gap: 5px;
 			}
 			.scholarship-cta {
-				width: 100%;
-				margin-top: 14px;
-				padding: 11px 16px;
+				position: relative;
+				top: -8px;
+				width: calc(100% - 16px);
+				height: 40px;
+				min-height: 40px;
+				margin: 14px 8px 0;
+				padding: 0 16px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
 				border: 1px solid var(--homepage-divider);
 				border-radius: 11px;
 				background: #0b2554;

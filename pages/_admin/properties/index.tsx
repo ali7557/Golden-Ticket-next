@@ -22,6 +22,7 @@ import { ScholarshipStatus } from '../../../libs/enums/property.enum';
 import { sweetErrorHandling } from '../../../libs/sweetAlert';
 import { UPDATE_PROPERTY_BY_ADMIN } from '../../../apollo/admin/mutation';
 import { GET_ALL_PROPERTIES_BY_ADMIN } from '../../../apollo/admin/query';
+import { isNoDataFoundError } from '../../../libs/utils';
 
 const statuses = Object.values(ScholarshipStatus);
 
@@ -38,8 +39,10 @@ const AdminProperties: NextPage = ({ initialInquiry }: any) => {
 	const { data, loading, error, refetch } = useQuery(GET_ALL_PROPERTIES_BY_ADMIN, {
 		fetchPolicy: 'network-only',
 		variables: { input: inquiry },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 	});
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 	const properties: Property[] = data?.getAllPropertiesByAdmin?.list ?? [];
 	const total = data?.getAllPropertiesByAdmin?.metaCounter?.[0]?.total ?? 0;
 
@@ -139,7 +142,7 @@ const AdminProperties: NextPage = ({ initialInquiry }: any) => {
 					</Button>
 					<Button onClick={clearFilters}>Clear</Button>
 				</Stack>
-				{error && <Alert severity="error">{error.message}</Alert>}
+				{queryError && <Alert severity="error">{queryError.message}</Alert>}
 				{loading && !properties.length ? (
 					<Typography className="scholarship-loading">Loading scholarship submissions…</Typography>
 				) : (

@@ -12,6 +12,7 @@ import {
 	ProviderApplicationsInquiry,
 	ProviderProfilesAdmin,
 } from '../../../libs/types/provider/provider';
+import { isNoDataFoundError } from '../../../libs/utils';
 
 const statuses = Object.values(ProviderVerificationStatus);
 
@@ -19,9 +20,10 @@ const AdminProviderApplications: NextPage = () => {
 	const [inquiry, setInquiry] = useState<ProviderApplicationsInquiry>({ page: 1, limit: 10 });
 	const { data, loading, error, refetch } = useQuery<{ getProviderApplicationsByAdmin: ProviderProfilesAdmin }>(
 		GET_PROVIDER_APPLICATIONS_BY_ADMIN,
-		{ variables: { input: inquiry }, fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true },
+		{ variables: { input: inquiry }, fetchPolicy: 'network-only', context: { allowNoDataFound: true }, notifyOnNetworkStatusChange: true },
 	);
 	const [reviewProvider] = useMutation(REVIEW_PROVIDER_APPLICATION_BY_ADMIN);
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 	const applications = data?.getProviderApplicationsByAdmin?.list ?? [];
 	const total = data?.getProviderApplicationsByAdmin?.metaCounter?.[0]?.total ?? 0;
 
@@ -47,7 +49,7 @@ const AdminProviderApplications: NextPage = () => {
 						</Button>
 					))}
 				</Stack>
-				{error && <Alert severity="error">{error.message}</Alert>}
+				{queryError && <Alert severity="error">{queryError.message}</Alert>}
 				{loading && !applications.length ? <Typography className="scholarship-loading">Loading provider applications…</Typography> : <ProviderApplicationsList applications={applications} onReview={review} />}
 				<TablePagination rowsPerPageOptions={[10, 20, 40, 60]} component="div" count={total} rowsPerPage={inquiry.limit} page={inquiry.page - 1} onPageChange={(_, page) => setInquiry({ ...inquiry, page: page + 1 })} onRowsPerPageChange={(event) => setInquiry({ ...inquiry, page: 1, limit: parseInt(event.target.value, 10) })} />
 			</div>

@@ -36,6 +36,7 @@ const TrendProperties = (props: TrendPropertiesProps) => {
 	} = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setTrendProperties(data?.getProperties?.list);

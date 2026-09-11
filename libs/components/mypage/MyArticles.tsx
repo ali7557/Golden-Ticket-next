@@ -108,6 +108,7 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 	const { refetch: refetchBoardArticles } = useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchCommunity },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setBoardArticles(data?.getBoardArticles?.list);

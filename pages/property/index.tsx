@@ -21,6 +21,7 @@ import { Direction, Message } from '../../libs/enums/common.enum';
 import { GET_PROPERTIES } from '../../apollo/user/query';
 import { LIKE_TARGET_PROPERTY } from '../../apollo/user/mutation';
 import { T } from '../../libs/types/common';
+import { isNoDataFoundError } from '../../libs/utils';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 
 export const getStaticProps = async ({ locale }: any) => ({ props: { ...(await serverSideTranslations(locale, ['common'])) } });
@@ -55,9 +56,10 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 	const [filterSortName, setFilterSortName] = useState('Recently Added');
 	const [likeTargetProperty] = useMutation(LIKE_TARGET_PROPERTY);
 	const { loading, error, refetch } = useQuery(GET_PROPERTIES, {
-		fetchPolicy: 'network-only', variables: { input: searchFilter }, notifyOnNetworkStatusChange: true,
+		fetchPolicy: 'network-only', variables: { input: searchFilter }, context: { allowNoDataFound: true }, notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => { setProperties(data?.getProperties?.list || []); setTotal(data?.getProperties?.metaCounter[0]?.total || 0); },
 	});
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 	const scholarshipCards = useMemo(() => properties.map(toScholarshipCardViewModel), [properties]);
 
 	useEffect(() => {
@@ -92,7 +94,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		<section className="scholarship-page-shell" id="scholarship-discovery">
 			<section className="featured-results" aria-labelledby="scholarship-results-title">
 				<div className="results-toolbar"><div><h2 id="scholarship-results-title">Explore Scholarships</h2><p>{loading ? 'Refreshing opportunities…' : `${total} opportunities available`}</p></div><div className="sort-control"><span>Sort by</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{filterSortName}</Button><Menu className="scholarship-sort-menu" anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="closing-soon">Closing Soon</MenuItem><MenuItem onClick={sortingHandler} id="recently-added">Recently Added</MenuItem></Menu></div></div>
-				{loading && !properties.length ? <div className="scholarship-grid">{Array.from({ length: 6 }).map((_, i) => <div className="scholarship-skeleton" key={i}><div /><span /><span /><span /></div>)}</div> : error ? <div className="results-state" role="alert"><ErrorOutlineRoundedIcon /><h3>We couldn’t load scholarships</h3><p>Please check your connection and try again.</p><button type="button" onClick={() => refetch({ input: searchFilter })}>Try again</button></div> : !properties.length ? <div className="results-state"><SearchRoundedIcon /><h3>No scholarships found</h3><p>Try another search or reset your filters.</p></div> : <div className="scholarship-grid" aria-busy={loading}>{scholarshipCards.map((item) => <ScholarshipCard scholarship={item} likePropertyHandler={likePropertyHandler} key={item.id} />)}</div>}
+				{loading && !properties.length ? <div className="scholarship-grid">{Array.from({ length: 6 }).map((_, i) => <div className="scholarship-skeleton" key={i}><div /><span /><span /><span /></div>)}</div> : queryError ? <div className="results-state" role="alert"><ErrorOutlineRoundedIcon /><h3>We couldn’t load scholarships</h3><p>Please check your connection and try again.</p><button type="button" onClick={() => refetch({ input: searchFilter })}>Try again</button></div> : !properties.length ? <div className="results-state"><SearchRoundedIcon /><h3>No scholarships found</h3><p>Try another search or reset your filters.</p></div> : <div className="scholarship-grid" aria-busy={loading}>{scholarshipCards.map((item) => <ScholarshipCard scholarship={item} likePropertyHandler={likePropertyHandler} key={item.id} />)}</div>}
 				{!!properties.length && <div className="scholarship-pagination"><Pagination page={currentPage} count={Math.ceil(total / searchFilter.limit)} onChange={(_event: ChangeEvent<unknown>, page) => pushFilter({ ...searchFilter, page })} shape="rounded" color="primary" /></div>}
 			</section>
 		</section>

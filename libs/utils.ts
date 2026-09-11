@@ -16,6 +16,12 @@ export const getMemberImageSrc = (memberImage?: string | null): string => {
 	return baseUrl ? `${baseUrl}/${imagePath}` : `/${imagePath}`;
 };
 
+export const isNoDataFoundError = (error?: any): boolean => Boolean(error && (
+	error.graphQLErrors?.some(({ message, extensions }: any) =>
+		extensions?.code === 'NO_DATA_FOUND' || message === 'No data found!')
+	|| error.message === 'No data found!'
+));
+
 export const formatterStr = (value: number | undefined): string => {
 	return numeral(value).format('0,0') != '0' ? numeral(value).format('0,0') : '';
 };

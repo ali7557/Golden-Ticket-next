@@ -19,6 +19,7 @@ const CommunityBoards = () => {
 		variables: {
 			input: { page: 1, limit: 3, sort: 'articleViews', direction: 'DESC', search: { articleCategory: BoardArticleCategory.FREE } },
 		},
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => setArticles(data?.getBoardArticles?.list || []),
 	});

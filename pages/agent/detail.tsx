@@ -69,7 +69,7 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 
 	const commentsQuery = useQuery(GET_COMMENTS, {
 		fetchPolicy: 'network-only', variables: { input: commentInquiry },
-		skip: !commentInquiry.search.commentRefId, notifyOnNetworkStatusChange: true,
+		skip: !commentInquiry.search.commentRefId, context: { allowNoDataFound: true }, notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setAgentComments(data?.getComments?.list ?? []);
 			setCommentTotal(data?.getComments?.metaCounter?.[0]?.total ?? 0);

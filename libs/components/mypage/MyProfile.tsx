@@ -10,7 +10,7 @@ import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
 import { UPDATE_MEMBER } from '../../../apollo/user/mutation';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
-import { getMemberImageSrc } from '../../utils';
+import MemberAvatar from '../common/MemberAvatar';
 import MentorWorkspace from './MentorWorkspace';
 import { MentorProfile } from '../../types/mentor/mentor';
 
@@ -91,7 +91,7 @@ const MyProfile: NextPage<{ mentorProfileQuery: QueryResult<{ getMyMentorProfile
 				<div><span className="profile-eyebrow">ACCOUNT</span><h2 id="personal-information-title">Personal Information</h2><p>Keep your identity and contact details current.</p></div>
 			</header>
 			<div className="profile-photo-row">
-				<div className="profile-photo"><img src={getMemberImageSrc(updateData.memberImage)} alt="Your profile" /></div>
+				<div className="profile-photo"><MemberAvatar memberImage={updateData.memberImage} name={updateData.memberFullName || updateData.memberNick} alt="Your profile" /></div>
 				<div className="profile-photo-copy">
 					<strong>Profile photo</strong><span>JPG, JPEG or PNG. Your current upload flow is preserved.</span>
 					<input type="file" hidden id="profile-image-input" onChange={uploadImage} accept="image/jpg,image/jpeg,image/png" />

@@ -9,6 +9,7 @@ import { ScholarshipStatus, ScholarshipSubmissionAction } from '../../enums/prop
 import { sweetConfirmAlert, sweetErrorHandling } from '../../sweetAlert';
 import { Property } from '../../types/property/property';
 import { PropertyCard } from './PropertyCard';
+import { isNoDataFoundError } from '../../utils';
 
 const tabs: { status: ScholarshipStatus; label: string }[] = [
 	{ status: ScholarshipStatus.PUBLISHED, label: 'Published' },
@@ -28,7 +29,8 @@ const MyProperties = () => {
 	const [actionError, setActionError] = useState('');
 	const [updateProperty, { loading: updating }] = useMutation(UPDATE_PROPERTY);
 	const input = { page, limit: 5, sort: 'updatedAt', search: { publicationStatus: status } };
-	const { data, loading, error, refetch } = useQuery(GET_AGENT_PROPERTIES, { fetchPolicy: 'network-only', variables: { input }, notifyOnNetworkStatusChange: true });
+	const { data, loading, error, refetch } = useQuery(GET_AGENT_PROPERTIES, { fetchPolicy: 'network-only', variables: { input }, context: { allowNoDataFound: true }, notifyOnNetworkStatusChange: true });
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 	const scholarships: Property[] = data?.getAgentProperties?.list ?? [];
 	const total = data?.getAgentProperties?.metaCounter?.[0]?.total ?? 0;
 	const visibleTabs = status === ScholarshipStatus.PENDING_REVIEW ? [...tabs, legacyPendingTab] : tabs;
@@ -75,7 +77,7 @@ const MyProperties = () => {
 	if (user?.memberType !== 'AGENT') return null;
 	return <div id="my-property-page">
 		<Stack className="main-title-box"><Stack className="right-box"><Typography className="main-title">My Scholarships</Typography><Typography className="sub-title">Manage drafts and published opportunities.</Typography></Stack></Stack>
-		{(error || actionError) && <Alert severity="error">{error?.message || actionError}</Alert>}
+		{(queryError || actionError) && <Alert severity="error">{queryError?.message || actionError}</Alert>}
 		<Stack className="property-list-box">
 			<Stack className="tab-name-box" role="tablist" aria-label="Scholarship status">{visibleTabs.map((tab) => <button key={tab.status} type="button" role="tab" aria-selected={status === tab.status} className={status === tab.status ? 'active-tab-name' : 'tab-name'} onClick={() => selectStatus(tab.status)}>{tab.label}</button>)}</Stack>
 			<Stack className="list-box">

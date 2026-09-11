@@ -49,7 +49,7 @@ const MyPage: NextPage = () => {
 	};
 	const categoryHeader = categoryHeaders[category];
 	const mentorProfileQuery = useQuery<{ getMyMentorProfile: MentorProfile }>(GET_MY_MENTOR_PROFILE, {
-		fetchPolicy: 'network-only', errorPolicy: 'all', skip: !authReady || !user._id,
+		fetchPolicy: 'network-only', errorPolicy: 'all', skip: !authReady || !user._id, context: { allowNoDataFound: true },
 	});
 
 	React.useEffect(() => {

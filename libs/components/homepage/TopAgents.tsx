@@ -23,6 +23,7 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 	const { loading } = useQuery(GET_MENTORS, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => setMentorProfiles(data?.getMentors?.list || []),
 	});
