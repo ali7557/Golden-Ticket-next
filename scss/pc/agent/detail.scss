@@ -56,7 +56,7 @@
 					.mentor-expertise-list { margin-top: 17px; gap: 8px; }
 					.mentor-languages { margin-top: 14px; color: #706678; line-height: 1.6; }
 					.mentor-languages strong { margin-right: 6px; color: #3c3245; }
-					.MuiChip-root { max-width: 100%; border: 1px solid #ded3ec; background: #f6f2fb; color: #614297; font-family: $font; }
+					.MuiChip-root { max-width: 100%; border: 1px solid #d9dee6; background: #f1f5fa; color: #334155; font-family: $font; }
 					.mentor-availability-chip.MuiChip-colorSuccess { border-color: #c9e5d7; background: #edf8f2; color: #28704f; }
 				}
 			}
@@ -85,8 +85,8 @@
 				.mentor-experience-list { padding: 0 35px; flex-direction: column; flex-wrap: nowrap; gap: 16px; }
 				.mentor-experience-card { width: 100%; padding: 22px 24px; border: 1px solid #e8e2ed; border-radius: 14px; background: #fff; }
 				.mentor-experience-context { align-items: center; gap: 16px; }
-				.mentor-experience-context > p { min-width: 0; color: #72549c; font-family: $font; font-size: 11px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; overflow-wrap: anywhere; }
-				.mentor-experience-context .MuiChip-root { flex: 0 0 auto; height: 25px; border: 1px solid #ddd0ee; background: #f3eef9; color: #6841a2; font-size: 10px; }
+				.mentor-experience-context > p { min-width: 0; color: #0b2554; font-family: $font; font-size: 11px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; overflow-wrap: anywhere; }
+				.mentor-experience-context .MuiChip-root { flex: 0 0 auto; height: 25px; border: 1px solid #d9dee6; background: #f1f5fa; color: #334155; font-size: 10px; }
 				.mentor-experience-heading { margin-top: 12px; }
 				.mentor-experience-heading h6 { color: #2b2235; font-family: $font; font-size: 19px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 				.mentor-experience-heading p { margin-top: 4px; color: #817789; font-family: $font; line-height: 1.5; overflow-wrap: anywhere; }
@@ -97,7 +97,7 @@
 				.mentor-experience-summary { margin-top: 7px; color: #5f5569; font-family: $font; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; }
 				.mentor-experience-gallery { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 9px; }
 				.mentor-experience-gallery img { width: 148px; height: 96px; border: 1px solid #e7dfee; border-radius: 10px; object-fit: cover; background: #f8f5fa; }
-				.mentor-experience-provider { display: block; margin-top: 15px; padding-top: 11px; border-top: 1px solid #f0ebf3; color: #918798; font-family: $font; }
+				.mentor-experience-provider { display: block; margin-top: 15px; padding-top: 11px; border-top: 1px solid #e2e5e9; color: #64748b; font-family: $font; }
 				.mentor-experience-empty { padding: 24px 35px 0; }
 				.pagination {
 					display: flex;
@@ -336,7 +336,7 @@
 		.mentor-profile-info { width: 100%; min-width: 0; display: flex; flex-direction: column; }
 		.mentor-profile-info > strong { color: #2b2235; font-size: 23px; line-height: 1.25; }
 		.mentor-profile-meta, .mentor-expertise-list { margin-top: 13px; display: flex; gap: 7px; }
-		.mentor-profile-info .MuiChip-root { max-width: 100%; border: 1px solid #ded3ec; background: #f6f2fb; color: #614297; }
+		.mentor-profile-info .MuiChip-root { max-width: 100%; border: 1px solid #d9dee6; background: #f1f5fa; color: #334155; }
 		.mentor-profile-info .MuiChip-label { overflow: hidden; text-overflow: ellipsis; }
 		.mentor-availability-chip.MuiChip-colorSuccess { border-color: #c9e5d7; background: #edf8f2; color: #28704f; }
 		.mentor-biography { margin-top: 17px; color: #62596b; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
@@ -350,8 +350,8 @@
 		.mentor-experience-list { width: 100%; margin-top: 20px; padding: 0 18px; display: flex; flex-direction: column; gap: 12px; }
 		.mentor-experience-card { width: 100%; min-width: 0; padding: 17px 16px; border: 1px solid #e8e2ed; border-radius: 13px; background: linear-gradient(120deg, #fff, #fcfafd); }
 		.mentor-experience-context { align-items: flex-start; gap: 10px; }
-		.mentor-experience-context > p { min-width: 0; color: #72549c; font-size: 10px; font-weight: 700; line-height: 1.45; letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
-		.mentor-experience-context .MuiChip-root { flex: 0 0 auto; height: 24px; border: 1px solid #ddd0ee; background: #f3eef9; color: #6841a2; font-size: 10px; }
+		.mentor-experience-context > p { min-width: 0; color: #0b2554; font-size: 10px; font-weight: 700; line-height: 1.45; letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+		.mentor-experience-context .MuiChip-root { flex: 0 0 auto; height: 24px; border: 1px solid #d9dee6; background: #f1f5fa; color: #334155; font-size: 10px; }
 		.mentor-experience-heading { margin-top: 11px; }
 		.mentor-experience-heading h6 { color: #2b2235; font-size: 16px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 		.mentor-experience-heading p { margin-top: 4px; color: #817789; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
@@ -362,7 +362,7 @@
 		.mentor-experience-summary { margin-top: 6px; color: #5f5569; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 		.mentor-experience-gallery { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 		.mentor-experience-gallery img { width: 100%; height: 92px; border: 1px solid #e7dfee; border-radius: 9px; object-fit: cover; background: #f8f5fa; }
-		.mentor-experience-provider { display: block; margin-top: 13px; padding-top: 10px; border-top: 1px solid #f0ebf3; color: #918798; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+		.mentor-experience-provider { display: block; margin-top: 13px; padding-top: 10px; border-top: 1px solid #e2e5e9; color: #64748b; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 		.mentor-experience-empty { padding: 18px; }
 		.mentor-experience-empty .no-data { min-height: 150px; }
 
@@ -402,11 +402,11 @@
 	.mentor-profile-identity strong { color: #2b2235; font-family: $font; font-size: 24px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
 	.mentor-profile-identity > p { margin-top: 5px; color: #7b7184; font-family: $font; font-size: 13px; }
 	.mentor-profile-identity .mentor-availability-chip { margin-top: 10px; border: 1px solid #c9e5d7; background: #edf8f2; color: #28704f; }
-	.mentor-profile-identity .mentor-follow-button { width: 108px; min-width: 108px; height: 36px; min-height: 36px; margin-top: 14px; padding: 6px 14px; border-radius: 10px; background: #6840ad; color: #fff; font-family: $font; font-size: 11px; font-weight: 750; line-height: 1; text-transform: none; box-shadow: 0 5px 12px rgba(104, 64, 173, .18); transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-	.mentor-profile-identity .mentor-follow-button:hover { background: #593493; box-shadow: 0 7px 16px rgba(104, 64, 173, .22); transform: translateY(-1px); }
-	.mentor-profile-identity .mentor-follow-button:focus-visible { outline: 3px solid rgba(104, 64, 173, .2); outline-offset: 3px; }
-	.mentor-profile-identity .mentor-follow-button.is-following { border: 1px solid #d9c9e9; background: #faf7fd; color: #6840ad; box-shadow: none; }
-	.mentor-profile-identity .mentor-follow-button.is-following:hover { border-color: #cbb6df; background: #f3edf9; box-shadow: none; }
+	.mentor-profile-identity .mentor-follow-button { width: 108px; min-width: 108px; height: 36px; min-height: 36px; margin-top: 14px; padding: 6px 14px; border-radius: 10px; background: #0b2554; color: #fff; font-family: $font; font-size: 11px; font-weight: 750; line-height: 1; text-transform: none; box-shadow: 0 5px 12px rgba(11, 37, 84, .18); transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+	.mentor-profile-identity .mentor-follow-button:hover { background: #071c41; box-shadow: 0 7px 16px rgba(7, 28, 65, .2); transform: translateY(-1px); }
+	.mentor-profile-identity .mentor-follow-button:focus-visible { outline: 3px solid rgba(11, 37, 84, .2); outline-offset: 3px; }
+	.mentor-profile-identity .mentor-follow-button.is-following { border: 1px solid #b8c6d9; background: #eaf0f8; color: #0b2554; box-shadow: none; }
+	.mentor-profile-identity .mentor-follow-button.is-following:hover { border-color: #91a4bd; background: #dfe8f3; box-shadow: none; }
 	.mentor-profile-identity .mentor-follow-button.Mui-disabled { border-color: transparent; background: #eee9f2; color: #9a8da5; box-shadow: none; transform: none; }
 	.mentor-profile-info { min-width: 0; padding: 1px 2px; }
 	.mentor-profile-info > h2 { margin: 0; color: #342a3d; font-family: $font; font-size: 20px; font-weight: 650; }
@@ -414,7 +414,7 @@
 	.mentor-profile-field { margin-top: 16px; }
 	.mentor-profile-field > h3 { margin: 0 0 8px; color: #514658; font-family: $font; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 	.mentor-profile-field .MuiStack-root { gap: 7px; }
-	.mentor-profile-field .MuiChip-root { height: 27px; border: 1px solid #e0d5eb; background: #f7f3fb; color: #654497; font-family: $font; font-size: 11px; }
+	.mentor-profile-field .MuiChip-root { height: 27px; border: 1px solid #d9dee6; background: #f1f5fa; color: #334155; font-family: $font; font-size: 11px; }
 	.container .agent-home-list { margin-top: 56px; padding: 0 0 24px; border: 1px solid #e8e2ed; border-radius: 18px; box-shadow: 0 8px 24px rgba(54,35,83,.045); }
 	.container .agent-home-list .mentor-section-heading { padding: 24px 26px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
 	.container .agent-home-list .mentor-experience-list { margin-top: 18px; padding: 0 26px; }
@@ -428,7 +428,7 @@
 	.mentor-experience-content .mentor-experience-gallery.is-single { display: block; }
 	.mentor-experience-content .mentor-experience-gallery img { width: 100%; height: 158px; border: 1px solid #e7dfee; border-radius: 14px; object-fit: cover; }
 	.mentor-experience-content .mentor-experience-gallery.is-single img { width: 100%; max-width: 480px; height: 320px; border-radius: 16px; }
-	.mentor-experience-provider { margin-top: 16px; padding-top: 10px; border-top: 1px solid #f0ebf3; }
+	.mentor-experience-provider { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e2e5e9; }
 	.container .review-box { width: 100%; margin-top: 64px; padding: 24px 26px; border: 1px solid #e8e2ed; border-radius: 18px; background: #f8f5fb; }
 	.review-box .main-intro span { color: #2b2235; font-family: $font; font-size: 24px; font-weight: 650; letter-spacing: 0; }
 	.review-box .main-intro p { margin-top: 5px; color: #746a7c; font-family: $font; font-size: 13px; line-height: 1.5; }
@@ -446,7 +446,7 @@
 	.review-box .leave-review-config .main-title { color: #342a3d; font-family: $font; font-size: 16px; font-weight: 650; }
 	.review-box .leave-review-config .review-title { margin-top: 4px; color: #817789; font-family: $font; font-size: 12px; font-weight: 400; }
 	.review-box .leave-review-config textarea { min-height: 120px; height: 120px; margin-top: 11px; padding: 13px 14px; border: 1px solid #ddd5e4; border-radius: 10px; color: #4f4557; line-height: 1.55; resize: vertical; }
-	.review-box .leave-review-config .submit-review { width: auto; min-width: 150px; min-height: 42px; margin-top: 11px; padding: 8px 20px; border: 0; background: #6840ad; color: #fff; }
+	.review-box .leave-review-config .submit-review { width: auto; min-width: 150px; min-height: 42px; margin-top: 11px; padding: 8px 20px; border: 0; background: #0b2554; color: #fff; }
 	.review-box .leave-review-config .submit-review .title { color: #fff; font-size: 12px; }
 }
 
@@ -531,3 +531,37 @@
 @media (max-width: 559px) { #mobile-wrap .agent-detail-page .mentor-detail-hero { height: 230px; min-height: 230px; } }
 
 #mobile-wrap .agent-detail-page { padding-top: 10px; }
+
+/* Golden Ticket navy/neutral palette — scoped to the public Mentor Detail page. */
+:is(#pc-wrap, #mobile-wrap) .agent-detail-page {
+	background: #f8fafc;
+	color: #111827;
+	.mentor-detail-hero { border-color: rgba(11, 37, 84, .12); box-shadow: 0 14px 36px rgba(17, 24, 39, .08); }
+	.mentor-detail-hero-overlay { background: linear-gradient(90deg, rgba(7, 28, 65, .9) 0%, rgba(11, 37, 84, .72) 43%, rgba(11, 37, 84, .25) 78%, rgba(11, 37, 84, .12) 100%); }
+	.container .agent-info.mentor-profile-card, .container .agent-home-list, .container .review-box { border-color: #e2e5e9; box-shadow: 0 8px 24px rgba(17, 24, 39, .05); }
+	.container .mentor-profile-identity { border-color: #e2e5e9; }
+	.container .mentor-profile-identity img, .mentor-profile-identity .mentor-profile-avatar { border-color: #eaf0f8; }
+	.mentor-profile-identity strong, .mentor-profile-info > h2, .mentor-section-heading h5, .mentor-experience-heading h6, .review-box .main-intro span, .review-box .leave-review-config .main-title { color: #111827; }
+	.mentor-profile-identity > p, .mentor-profile-info .mentor-biography, .mentor-section-heading p, .mentor-experience-heading p, .mentor-experience-summary, .mentor-experience-provider, .review-box .main-intro p, .mentor-review-card > p, .review-box .leave-review-config .review-title { color: #64748b; }
+	.mentor-profile-identity .mentor-follow-button, .review-box .leave-review-config .submit-review { border-color: #0b2554; background: #0b2554; color: #fff; box-shadow: 0 5px 12px rgba(11, 37, 84, .18); }
+	.mentor-profile-identity .mentor-follow-button:hover, .review-box .leave-review-config .submit-review:hover { border-color: #071c41; background: #071c41; box-shadow: 0 7px 16px rgba(7, 28, 65, .2); }
+	.mentor-profile-identity .mentor-follow-button:focus-visible, .review-box .leave-review-config .submit-review:focus-visible { outline: 3px solid rgba(11, 37, 84, .2); outline-offset: 3px; }
+	.mentor-profile-identity .mentor-follow-button.is-following { border-color: #b8c6d9; background: #eaf0f8; color: #0b2554; box-shadow: none; }
+	.mentor-profile-identity .mentor-follow-button.is-following:hover { border-color: #91a4bd; background: #dfe8f3; color: #071c41; box-shadow: none; }
+	.mentor-profile-identity .mentor-follow-button.Mui-disabled { border-color: transparent; background: #e5e7eb; color: #7b8797; box-shadow: none; }
+	.mentor-profile-field > h3, .mentor-experience-context > p, .mentor-experience-story h3, .mentor-review-count { color: #0b2554; }
+	.mentor-profile-field .MuiChip-root, .mentor-experience-context .MuiChip-root, .mentor-experience-meta > span { border-color: #d9dee6; background: #f1f5fa; color: #334155; }
+	.mentor-profile-identity .mentor-availability-chip.MuiChip-colorSuccess { border-color: #c9e5d7; background: #edf8f2; color: #28704f; }
+	.mentor-experience-card, .mentor-review-card, .review-box .leave-review-config { border-color: #e2e5e9; }
+	.mentor-experience-card { background: #fff; }
+	.mentor-experience-story, .mentor-experience-provider, .mentor-experience-content, .mentor-experience-gallery img { border-color: #e2e5e9; }
+	.mentor-experience-gallery img { background: #f8fafc; }
+	.container .review-box { background: #f1f5fa; }
+	.mentor-review-card strong { color: #1f2937; }
+	.mentor-review-card span { color: #7b8797; }
+	.review-box .leave-review-config textarea { border-color: #cbd5e1; color: #334155; }
+	.review-box .leave-review-config textarea:focus { border-color: #0b2554; outline: 3px solid rgba(11, 37, 84, .12); }
+	.review-box .pagination-box .MuiPaginationItem-root.Mui-selected { background: #0b2554; color: #fff; }
+	.review-box .pagination-box .MuiPaginationItem-root.Mui-selected:hover { background: #071c41; }
+	.mentor-detail-state .MuiCircularProgress-root { color: #0b2554; }
+}
