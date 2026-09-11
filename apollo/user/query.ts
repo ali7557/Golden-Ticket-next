@@ -170,25 +170,11 @@ export const GET_AGENTS = gql`
 			list {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
 				memberProperties
-				memberRank
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
-				accessToken
 				meLiked {
 					memberId
 					likeRefId
@@ -207,28 +193,14 @@ export const GET_MEMBER = gql(`
 		getMember(memberId: $input) {
 			_id
 			memberType
-			memberStatus
-			memberAuthType
-			memberPhone
 			memberNick
 			memberFullName
 			memberImage
-			memberAddress
 			memberDesc
 			memberProperties
 			memberArticles
-			memberPoints
-			memberLikes
-			memberViews
 			memberFollowings
 			memberFollowers
-			memberRank
-			memberWarnings
-			memberBlocks
-			deletedAt
-			createdAt
-			updatedAt
-			accessToken
 			meFollowed {
 						followingId
 						followerId
@@ -292,23 +264,10 @@ export const GET_PROPERTY = gql`
 			memberData {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
-				accessToken
 			}
 			meLiked {
 				memberId
@@ -368,24 +327,11 @@ export const GET_PROPERTIES = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
 				}
 				meLiked {
 					memberId
@@ -541,24 +487,11 @@ export const GET_BOARD_ARTICLE = gql`
 			memberData {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
 				memberProperties
-				memberRank
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
 			}
 			meLiked {
 				memberId
@@ -612,24 +545,11 @@ export const GET_BOARD_ARTICLES = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
 				}
 			}
 			metaCounter {
@@ -658,25 +578,11 @@ export const GET_COMMENTS = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {
@@ -711,28 +617,14 @@ export const GET_MEMBER_FOLLOWERS = gql`
 				followerData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
 					memberProperties
 					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
 					memberFollowings
 					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
 				}
 			}
 			metaCounter {
@@ -754,29 +646,14 @@ export const GET_MEMBER_FOLLOWINGS = gql`
 				followingData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
 					memberProperties
 					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
 					memberFollowings
 					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 				meLiked {
 					memberId

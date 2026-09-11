@@ -14,7 +14,7 @@ import { BoardArticleCategory } from '../../enums/board-article.enum';
 const CommunityBoards = () => {
 	const [articles, setArticles] = useState<BoardArticle[]>([]);
 	const [activeIndex, setActiveIndex] = useState(1);
-	useQuery(GET_BOARD_ARTICLES, {
+	const { loading, error } = useQuery(GET_BOARD_ARTICLES, {
 		fetchPolicy: 'network-only',
 		variables: {
 			input: { page: 1, limit: 3, sort: 'articleViews', direction: 'DESC', search: { articleCategory: BoardArticleCategory.FREE } },
@@ -24,7 +24,6 @@ const CommunityBoards = () => {
 		onCompleted: (data: T) => setArticles(data?.getBoardArticles?.list || []),
 	});
 
-	if (!articles.length) return null;
 
 	return (
 		<Stack component="section" className="community-board" aria-labelledby="student-stories-title">
@@ -37,7 +36,13 @@ const CommunityBoards = () => {
 					</div>
 					<Link href="/community?articleCategory=FREE" className="stories-link">Explore community <ArrowForwardRoundedIcon /></Link>
 				</Stack>
-				<div className="stories-carousel">
+				{loading && !articles.length ? (
+					<div className="homepage-data-state" aria-live="polite">Loading student stories...</div>
+				) : error && !articles.length ? (
+					<div className="homepage-data-state" role="alert">Student stories are temporarily unavailable.</div>
+				) : !articles.length ? (
+					<div className="homepage-data-state">No student stories are available yet.</div>
+				) : <div className="stories-carousel">
 					<Swiper
 						className="stories-swiper"
 						initialSlide={1}
@@ -61,7 +66,7 @@ const CommunityBoards = () => {
 						))}
 					</Swiper>
 					{articles.length > 1 && <div className="stories-pagination" aria-label="Choose a story" />}
-				</div>
+				</div>}
 			</Stack>
 		</Stack>
 	);

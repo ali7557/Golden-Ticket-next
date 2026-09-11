@@ -39,7 +39,6 @@ export const logIn = async (nick: string, password: string): Promise<void> => {
 			updateUserInfo(jwtToken);
 		}
 	} catch (err) {
-		console.warn('login err', err);
 		logOut();
 		// throw new Error('Login Err');
 	}
@@ -61,12 +60,10 @@ const requestJwtToken = async ({
 			fetchPolicy: 'network-only',
 		});
 
-		console.log('---------- login ----------');
 		const { accessToken } = result?.data?.login;
 
 		return { jwtToken: accessToken };
 	} catch (err: any) {
-		console.log('request token err', err.graphQLErrors);
 		switch (err.graphQLErrors[0].message) {
 			case 'Definer: login and password do not match':
 				await sweetMixinErrorAlert('Please check your password again');
@@ -97,7 +94,6 @@ export const signUp = async (nick: string, password: string, phone: string, type
 
 		return true;
 	} catch (err: any) {
-		console.warn('signup err', err);
 		throw new Error(getAuthErrorMessage(err, 'Signup failed.'));
 	}
 };
@@ -124,12 +120,10 @@ const requestSignUpJwtToken = async ({
 			fetchPolicy: 'network-only',
 		});
 
-		console.log('---------- signup ----------');
 		const accessToken = result?.data?.signup?.accessToken;
 
 		return { jwtToken: accessToken };
 	} catch (err: any) {
-		console.log('request signup token err', err.graphQLErrors);
 		throw err;
 	}
 };
@@ -153,7 +147,7 @@ export const updateUserInfo = (jwtToken: any) => {
 		memberFullName: claims.memberFullName ?? '',
 		memberImage:
 			claims.memberImage === null || claims.memberImage === undefined
-				? '/img/profile/defaultUser.svg'
+				? '/img/icons/user.svg'
 				: `${claims.memberImage}`,
 		memberAddress: claims.memberAddress ?? '',
 		memberDesc: claims.memberDesc ?? '',

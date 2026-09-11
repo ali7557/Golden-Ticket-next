@@ -114,8 +114,7 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
+
 						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="mobile-wrap">
@@ -145,8 +144,7 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
+
 						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="pc-wrap">

@@ -63,7 +63,6 @@ const MemberFollowers = ({ initialInput, subscribeHandler, unsubscribeHandler, r
 								<span className="image-box"><img src={getMemberImageSrc(member?.memberImage)} alt={member?.memberFullName || member?.memberNick || 'Member'} /></span>
 								<Stack className="information-box">
 									<Typography className="name">{member?.memberFullName?.trim() || member?.memberNick}</Typography>
-									{member?.memberAddress && <Typography className="member-meta">{member.memberAddress}</Typography>}
 								</Stack>
 							</Stack>
 							{user?._id !== follower.followerId && (

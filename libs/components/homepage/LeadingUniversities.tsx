@@ -9,7 +9,7 @@ const universities = [
 	{ name: 'University of Sydney', image: '/img/univers/Sydney.png' },
 	{ name: 'Howard University', image: '/img/univers/howard.png' },
 	{ name: 'University of Washington', image: '/img/univers/washington.png' },
-	{ name: 'Seoul National University', image: '/img/univers/seoul.webp' },
+	{ name: 'Seoul National University', image: '/img/location/seoul.jpg' },
 ];
 
 const LeadingUniversities = () => {

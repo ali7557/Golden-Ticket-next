@@ -34,6 +34,25 @@ export interface Member {
 	accessToken?: string;
 }
 
+export interface PublicMember {
+	_id: string;
+	memberType: MemberType;
+	memberNick: string;
+	memberFullName?: string;
+	memberImage?: string;
+	memberDesc?: string;
+	memberProperties: number;
+	memberArticles: number;
+	memberFollowers: number;
+	memberFollowings: number;
+	meLiked?: MeLiked[];
+	meFollowed?: MeFollowed[];
+}
+
+export interface PublicMembers {
+	list: PublicMember[];
+	metaCounter: TotalCounter[];
+}
 export interface Members {
 	list: Member[];
 	metaCounter: TotalCounter[];

@@ -5,7 +5,7 @@ import MenuList from '../admin/AdminMenuList';
 import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { Menu, MenuItem } from '@mui/material';
+import { ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import Drawer from '@mui/material/Drawer';
 import AppBar from '@mui/material/AppBar';
 import Avatar from '@mui/material/Avatar';
@@ -13,12 +13,34 @@ import IconButton from '@mui/material/IconButton';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import { getJwtToken, logOut, updateUserInfo } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberType } from '../../enums/member.enum';
 import { getMemberImageSrc } from '../../utils';
 const drawerWidth = 280;
+
+const AdminExitActions = ({ onBack, onLogout }: { onBack: () => void; onLogout: () => void }) => (
+	<div className="admin-sidebar-actions">
+		<Divider />
+		<ListItemButton className="admin-exit-action admin-back-action" onClick={onBack}>
+			<ListItemIcon>
+				<HomeRoundedIcon />
+			</ListItemIcon>
+			<ListItemText primary="Back to Website" />
+		</ListItemButton>
+		<ListItemButton className="admin-exit-action admin-logout-action" onClick={onLogout}>
+			<ListItemIcon>
+				<LogoutRoundedIcon />
+			</ListItemIcon>
+			<ListItemText primary="Log Out" />
+		</ListItemButton>
+	</div>
+);
 
 const withAdminLayout = (Component: ComponentType) => {
 	return (props: object) => {
@@ -30,6 +52,7 @@ const withAdminLayout = (Component: ComponentType) => {
 		const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
 		const [title, setTitle] = useState('admin');
 		const [loading, setLoading] = useState(true);
+		const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
 		/** LIFECYCLES **/
 		useEffect(() => {
@@ -43,6 +66,10 @@ const withAdminLayout = (Component: ComponentType) => {
 				router.push('/').then();
 			}
 		}, [loading, user, router]);
+
+		useEffect(() => {
+			setMobileDrawerOpen(false);
+		}, [router.asPath]);
 
 		/** HANDLERS **/
 		const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -65,6 +92,7 @@ const withAdminLayout = (Component: ComponentType) => {
 				<Box component={'div'} sx={{ display: 'flex' }}>
 					<AppBar
 						position="fixed"
+						className="admin-app-bar"
 						sx={{
 							width: `calc(100% - ${drawerWidth}px)`,
 							ml: `${drawerWidth}px`,
@@ -72,7 +100,7 @@ const withAdminLayout = (Component: ComponentType) => {
 							background: 'none',
 						}}
 					>
-						<Toolbar>
+						<Toolbar className="admin-desktop-toolbar">
 							<Tooltip title="Open settings">
 								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
 									<Avatar src={getMemberImageSrc(user?.memberImage)} />
@@ -121,6 +149,27 @@ const withAdminLayout = (Component: ComponentType) => {
 								</Box>
 							</Menu>
 						</Toolbar>
+						<Toolbar className="admin-mobile-toolbar">
+							<img className="admin-mobile-logo" src="/img/logo/logo1.png" alt="Golden Ticket" />
+							<Stack direction="row" alignItems="center" spacing={0.5}>
+								<Tooltip title="Admin profile">
+									<IconButton
+										onClick={handleOpenUserMenu}
+										className="admin-mobile-profile"
+										aria-label="Open admin profile"
+									>
+										<Avatar src={getMemberImageSrc(user?.memberImage)} />
+									</IconButton>
+								</Tooltip>
+								<IconButton
+									className="admin-mobile-menu-button"
+									onClick={() => setMobileDrawerOpen(true)}
+									aria-label="Open admin navigation"
+								>
+									<MenuRoundedIcon />
+								</IconButton>
+							</Stack>
+						</Toolbar>
 					</AppBar>
 
 					<Drawer
@@ -163,6 +212,33 @@ const withAdminLayout = (Component: ComponentType) => {
 						<Divider />
 
 						<MenuList />
+						<AdminExitActions onBack={() => void router.push(`/`)} onLogout={logoutHandler} />
+					</Drawer>
+
+					<Drawer
+						variant="temporary"
+						anchor="left"
+						open={mobileDrawerOpen}
+						onClose={() => setMobileDrawerOpen(false)}
+						className="admin-mobile-drawer"
+						ModalProps={{ keepMounted: true }}
+					>
+						<div className="admin-mobile-drawer-heading">
+							<img src="/img/logo/logo1.png" alt="Golden Ticket" />
+							<IconButton onClick={() => setMobileDrawerOpen(false)} aria-label="Close admin navigation">
+								<CloseRoundedIcon />
+							</IconButton>
+						</div>
+						<div className="admin-mobile-drawer-user">
+							<Avatar src={getMemberImageSrc(user?.memberImage)} />
+							<div>
+								<Typography className="admin-mobile-user-name">{user?.memberNick}</Typography>
+								<Typography className="admin-mobile-user-phone">{user?.memberPhone}</Typography>
+							</div>
+						</div>
+						<Divider />
+						<MenuList />
+						<AdminExitActions onBack={() => void router.push(`/`)} onLogout={logoutHandler} />
 					</Drawer>
 
 					<Box component={'div'} id="bunker" sx={{ flexGrow: 1 }}>

@@ -7,7 +7,7 @@ import {
 	ScholarshipStatus,
 	ScholarshipType,
 } from '../../enums/property.enum';
-import { Member } from '../member/member';
+import { PublicMember } from '../member/member';
 
 export interface MeLiked {
 	memberId: string;
@@ -58,7 +58,7 @@ export interface Property {
 	createdAt: Date;
 	updatedAt: Date;
 	meLiked?: MeLiked[];
-	memberData?: Member;
+	memberData?: PublicMember;
 }
 export interface Properties {
 	list: Property[];

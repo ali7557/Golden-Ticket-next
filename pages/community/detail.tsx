@@ -22,7 +22,7 @@ import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
 import { BACKEND_STATIC_BASE_URL, Messages } from '../../libs/config';
-import { getMemberImageSrc } from '../../libs/utils';
+import { getMemberImageSrc, isNoDataFoundError } from '../../libs/utils';
 import {
 	sweetConfirmAlert,
 	sweetMixinErrorAlert,
@@ -98,9 +98,10 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const [createComment] = useMutation(CREATE_COMMENT);
 	const [updateComment] = useMutation(UPDATE_COMMENT);
 
-	const { refetch: boardArticleRefetch } = useQuery(GET_BOARD_ARTICLE, {
+	const { loading: articleLoading, error: articleError, refetch: boardArticleRefetch } = useQuery(GET_BOARD_ARTICLE, {
 		fetchPolicy: 'network-only',
 		variables: { input: articleId },
+		skip: !router.isReady || !articleId,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
 			setBoardArticle(data?.getBoardArticle);
@@ -108,9 +109,10 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 		},
 	});
 
-	const { refetch: getCommentsRefetch } = useQuery(GET_COMMENTS, {
+	const { loading: commentsLoading, error: commentsError, refetch: getCommentsRefetch } = useQuery(GET_COMMENTS, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
+		skip: !router.isReady || !articleId || !searchFilter.search?.commentRefId,
 		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
@@ -191,6 +193,44 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 		if (!id) return;
 		router.push(id === user?._id ? '/mypage' : `/member?memberId=${id}`).then();
 	};
+
+	const detailNotFound = router.isReady && ((!articleLoading && !articleError && !boardArticle) || isNoDataFoundError(articleError));
+	const detailUnavailable = Boolean(articleError) && !detailNotFound;
+
+	if (((!router.isReady || articleLoading) && !boardArticle) || detailNotFound || detailUnavailable) {
+		const stateTitle = detailNotFound ? 'Story not found' : detailUnavailable ? 'Unable to load this story' : 'Loading story...';
+		const stateMessage = detailNotFound
+			? 'This story may have been removed or is no longer available.'
+			: detailUnavailable
+				? 'Please try again in a moment.'
+				: 'Getting the latest story details.';
+
+		return (
+			<div id="community-detail-page">
+				<section className="story-detail-hero">
+					<img src="/img/hero/community2.jpg" alt="" />
+					<div className="story-detail-hero-overlay" />
+					<div className="container story-detail-hero-content">
+						<Typography component="h1">Student Story Detail</Typography>
+						<Typography className="story-detail-breadcrumb">
+							<span onClick={() => router.push('/')}>Home</span><b>&rsaquo;</b>
+							<span onClick={() => router.push('/community')}>Student Stories</span><b>&rsaquo;</b>
+							<strong>Story</strong>
+						</Typography>
+					</div>
+				</section>
+				<div className="container story-detail-workspace">
+					<main className="story-detail-main">
+						<article className="article-card community-detail-state" role={detailUnavailable ? 'alert' : undefined} aria-live="polite">
+							<Typography component="h2">{stateTitle}</Typography>
+							<Typography>{stateMessage}</Typography>
+							{detailUnavailable && <Button onClick={() => boardArticleRefetch()}>Try again</Button>}
+						</article>
+					</main>
+				</div>
+			</div>
+		);
+	}
 
 	const category = boardArticle?.articleCategory || articleCategory;
 	const storyTopic = boardArticle?.storyTopic || routeStoryTopic;
@@ -290,7 +330,13 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 							<Stack className="button-box"><Typography>{wordsCnt}/100</Typography><Button onClick={createCommentHandler}>Comment</Button></Stack>
 						</Stack>
 						<div className="comments-list">
-							{comments.map((commentData) => (
+							{commentsLoading && !comments.length ? (
+								<Typography className="comments-data-state" aria-live="polite">Loading comments...</Typography>
+							) : commentsError && !isNoDataFoundError(commentsError) ? (
+								<Typography className="comments-data-state" role="alert">Comments are temporarily unavailable.</Typography>
+							) : !comments.length ? (
+								<Typography className="comments-data-state">No comments yet.</Typography>
+							) : comments.map((commentData) => (
 								<article className="comment-item" key={commentData._id}>
 									<header>
 										<button type="button" className="comment-author" onClick={() => goMemberPage(commentData.memberData?._id as string)}>

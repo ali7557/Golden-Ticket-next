@@ -5,6 +5,27 @@ const backendStaticBaseUrl = (process.env.REACT_APP_API_URL || graphqlUrl.replac
 	'',
 );
 
+const assertProductionUrl = (name, value) => {
+	if (!value) throw new Error(`${name} is required for a production build.`);
+
+	let parsed;
+	try {
+		parsed = new URL(value);
+	} catch {
+		throw new Error(`${name} must be an absolute URL.`);
+	}
+
+	if (parsed.protocol !== 'https:') throw new Error(`${name} must use HTTPS in production.`);
+	if (['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)) {
+		throw new Error(`${name} cannot point to localhost in production.`);
+	}
+};
+
+if (process.env.npm_lifecycle_event === 'build') {
+	assertProductionUrl('NEXT_PUBLIC_API_GRAPHQL_URL', graphqlUrl);
+	assertProductionUrl('REACT_APP_API_URL', backendStaticBaseUrl);
+}
+
 const nextConfig = {
 	reactStrictMode: true,
 	devIndicators: {
@@ -13,7 +34,6 @@ const nextConfig = {
 	env: {
 		REACT_APP_API_URL: backendStaticBaseUrl,
 		REACT_APP_API_GRAPHQL_URL: graphqlUrl,
-		REACT_APP_API_WS: process.env.REACT_APP_API_WS || process.env.NEXT_PUBLIC_API_WS || '',
 	},
 };
 

@@ -35,6 +35,7 @@ const AdminProperties: NextPage = ({ initialInquiry }: any) => {
 		memberId: '',
 		featured: 'ALL',
 	});
+	const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
 	const [updatePropertyByAdmin] = useMutation(UPDATE_PROPERTY_BY_ADMIN);
 	const { data, loading, error, refetch } = useQuery(GET_ALL_PROPERTIES_BY_ADMIN, {
 		fetchPolicy: 'network-only',
@@ -106,41 +107,50 @@ const AdminProperties: NextPage = ({ initialInquiry }: any) => {
 						value={filters.text}
 						onChange={(event) => setFilters({ ...filters, text: event.target.value })}
 					/>
-					<TextField
-						size="small"
-						label="Provider"
-						value={filters.providerName}
-						onChange={(event) => setFilters({ ...filters, providerName: event.target.value })}
-					/>
-					<TextField
-						size="small"
-						label="Country code"
-						inputProps={{ maxLength: 2 }}
-						value={filters.hostCountry}
-						onChange={(event) => setFilters({ ...filters, hostCountry: event.target.value })}
-					/>
-					<TextField
-						size="small"
-						label="Submitted-by member ID"
-						value={filters.memberId}
-						onChange={(event) => setFilters({ ...filters, memberId: event.target.value })}
-					/>
-					<FormControl size="small">
-						<InputLabel>Featured</InputLabel>
-						<Select
-							label="Featured"
-							value={filters.featured}
-							onChange={(event) => setFilters({ ...filters, featured: event.target.value })}
-						>
-							<MenuItem value="ALL">All</MenuItem>
-							<MenuItem value="YES">Featured</MenuItem>
-							<MenuItem value="NO">Not featured</MenuItem>
-						</Select>
-					</FormControl>
-					<Button variant="contained" onClick={applyFilters}>
-						Apply
+					<Button
+						className={`mobile-filter-toggle${advancedFiltersOpen ? ' is-open' : ''}`}
+						onClick={() => setAdvancedFiltersOpen((open) => !open)}
+						aria-expanded={advancedFiltersOpen}
+					>
+						Filters
 					</Button>
-					<Button onClick={clearFilters}>Clear</Button>
+					<div className={`admin-advanced-filters${advancedFiltersOpen ? ' is-open' : ''}`}>
+						<TextField
+							size="small"
+							label="Provider"
+							value={filters.providerName}
+							onChange={(event) => setFilters({ ...filters, providerName: event.target.value })}
+						/>
+						<TextField
+							size="small"
+							label="Country code"
+							inputProps={{ maxLength: 2 }}
+							value={filters.hostCountry}
+							onChange={(event) => setFilters({ ...filters, hostCountry: event.target.value })}
+						/>
+						<TextField
+							size="small"
+							label="Submitted-by member ID"
+							value={filters.memberId}
+							onChange={(event) => setFilters({ ...filters, memberId: event.target.value })}
+						/>
+						<FormControl size="small">
+							<InputLabel>Featured</InputLabel>
+							<Select
+								label="Featured"
+								value={filters.featured}
+								onChange={(event) => setFilters({ ...filters, featured: event.target.value })}
+							>
+								<MenuItem value="ALL">All</MenuItem>
+								<MenuItem value="YES">Featured</MenuItem>
+								<MenuItem value="NO">Not featured</MenuItem>
+							</Select>
+						</FormControl>
+						<Button variant="contained" onClick={applyFilters}>
+							Apply
+						</Button>
+						<Button onClick={clearFilters}>Clear</Button>
+					</div>
 				</Stack>
 				{queryError && <Alert severity="error">{queryError.message}</Alert>}
 				{loading && !properties.length ? (

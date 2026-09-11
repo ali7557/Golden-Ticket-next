@@ -2,7 +2,7 @@ import numeral from 'numeral';
 import { sweetMixinErrorAlert } from './sweetAlert';
 import { BACKEND_STATIC_BASE_URL } from './config';
 
-const DEFAULT_MEMBER_IMAGE = '/img/profile/defaultUser.svg';
+const DEFAULT_MEMBER_IMAGE = '/img/icons/user.svg';
 
 export const getMemberImageSrc = (memberImage?: string | null): string => {
 	const image = memberImage?.trim();

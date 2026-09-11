@@ -55,7 +55,6 @@ const MemberMenu = (props: MemberMenuProps) => {
 					<Stack className={'user-info'}>
 						<Typography className={'user-name'}>{displayName}</Typography>
 						{showNickname && <Typography className="member-nickname">@{member?.memberNick}</Typography>}
-						{member?.memberAddress && <Typography className="member-address">{member.memberAddress}</Typography>}
 					</Stack>
 				</Stack>
 				<Stack className="follow-button-box">

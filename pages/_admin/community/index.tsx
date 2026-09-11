@@ -156,7 +156,7 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 	console.log('+articles', articles);
 
 	return (
-		<Box component={'div'} className={'content'}>
+		<Box component={'div'} className={'content community-admin-page'}>
 			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
 				Arricle List
 			</Typography>
