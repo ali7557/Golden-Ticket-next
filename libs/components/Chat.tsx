@@ -57,7 +57,12 @@ interface AiChatMutationVariables {
 	};
 }
 
-const Chat = () => {
+interface ChatProps {
+	mobileOpen?: boolean;
+	onMobileOpenChange?: (open: boolean) => void;
+}
+
+const Chat = ({ mobileOpen = false, onMobileOpenChange }: ChatProps) => {
 	const user = useReactiveVar(userVar);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const messageIdRef = useRef(0);
@@ -124,6 +129,21 @@ const Chat = () => {
 		return clearGreetingTimer;
 	}, [open]);
 
+	useEffect(() => {
+		if (!mobileOpen) return;
+		hasOpenedChatRef.current = true;
+		if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+		greetingTimerRef.current = null;
+		setGreetingVisible(false);
+		setOpen(true);
+	}, [mobileOpen]);
+
+	useEffect(() => {
+		if (!open || !window.matchMedia('(max-width: 767px)').matches) return undefined;
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		return () => { document.body.style.overflow = previousOverflow; };
+	}, [open]);
 	/** HANDLERS **/
 	const handleOpenChat = () => {
 		hasOpenedChatRef.current = true;
@@ -136,6 +156,7 @@ const Chat = () => {
 	const handleCloseChat = () => {
 		setOpen(false);
 		setExpanded(false);
+		onMobileOpenChange?.(false);
 	};
 
 	const handleExpandChat = () => {
@@ -265,7 +286,7 @@ const Chat = () => {
 			) : null}
 
 			<Stack className={`chat-frame ${open ? 'open' : ''} ${expanded ? 'expanded' : ''}`} aria-hidden={!open}>
-				<header className="chat-header">
+				<header className={`chat-header${mobileOpen ? ' mobile-chat-header' : ''}`}>
 					<div className="chat-header-identity">
 						<div className="chat-header-avatar">
 							<GoldenRobotMascot />

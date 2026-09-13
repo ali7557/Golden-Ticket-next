@@ -132,8 +132,8 @@ const CS: NextPage = () => {
 							<span>{resourcesCopy.hero.breadcrumbCurrent}</span>
 						</nav>
 						<span className="resources-eyebrow">{resourcesCopy.hero.eyebrow}</span>
-						<h1 id="resources-page-title">{resourcesCopy.hero.title}</h1>
-						<p>{resourcesCopy.hero.description}</p>
+						<h1 id="resources-page-title"><span className="desktop-hero-copy">{resourcesCopy.hero.title}</span><span className="mobile-hero-copy">How Can We Help?</span></h1>
+						<p><span className="desktop-hero-copy">{resourcesCopy.hero.description}</span><span className="mobile-hero-copy">We’re here to help.</span></p>
 					</div>
 				</section>
 

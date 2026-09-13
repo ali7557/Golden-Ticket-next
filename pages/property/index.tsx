@@ -86,7 +86,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
 			<div className="scholarship-map-decoration" aria-hidden="true" />
 			<div className="hero-content">
-				<div className="hero-copy"><span className="hero-eyebrow">Explore global opportunities</span><h1 id="scholarship-page-title">Find a Scholarship<br />That Takes You Further</h1><p>Discover fully funded and merit-based opportunities from universities around the world.</p><div className="hero-value-points"><span><CheckCircleRoundedIcon />Fully funded opportunities</span><span><CheckCircleRoundedIcon />Global universities</span><span><CheckCircleRoundedIcon />All degree levels</span></div></div>
+				<div className="hero-copy"><span className="hero-eyebrow">Explore global opportunities</span><h1 id="scholarship-page-title"><span className="desktop-hero-copy">Find a Scholarship<br />That Takes You Further</span><span className="mobile-hero-copy">Find Scholarships</span></h1><p><span className="desktop-hero-copy">Discover fully funded and merit-based opportunities from universities around the world.</span><span className="mobile-hero-copy">Funding for your future.</span></p><div className="hero-value-points"><span><CheckCircleRoundedIcon />Fully funded opportunities</span><span><CheckCircleRoundedIcon />Global universities</span><span><CheckCircleRoundedIcon />All degree levels</span></div></div>
 			</div>
 		</section>
 		<ScholarshipFilter currentInput={searchFilter} onFilterChange={pushFilter} destinations={destinations} />

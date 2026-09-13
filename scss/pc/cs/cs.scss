@@ -917,3 +917,10 @@ $resources-warm-white: #fffefa;
 	.resources-hero-copy h1 { max-width: 620px; margin-top: 10px; font-family: 'Fraunces', serif; font-size: 47px; font-weight: 650; line-height: 1.08; letter-spacing: -.025em; }
 	.resources-hero-copy > p { max-width: 570px; margin-top: 16px; font-size: 16.5px; line-height: 1.55; }
 }
+@media (max-width: 767px) {
+	#mobile-wrap .resources-page {
+		.resources-hero-copy { padding-right: 14px; padding-left: 14px; }
+		.resources-hero-copy h1 { max-width: 270px; margin-top: 8px; font-size: clamp(25px, 7.8vw, 30px); line-height: 1.08; }
+		.resources-hero-copy > p { max-width: 270px; margin-top: 9px; font-size: 12px; line-height: 1.45; }
+	}
+}

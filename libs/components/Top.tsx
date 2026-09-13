@@ -189,6 +189,7 @@ const Top = () => {
 	}));
 
 	const currentLanguage = languages.find((language) => language.locale === lang) ?? languages[0];
+	const isHomePage = router.pathname === '/';
 	const isScholarshipsPage = router.pathname === '/property';
 	const isActiveRoute = (pathname: string) => router.pathname === pathname;
 	const isPhoneActiveRoute = (pathname: string) =>
@@ -299,45 +300,13 @@ const Top = () => {
 			</Menu>
 		</>
 	) : phoneNavigation ? (
-		<>
-			<button
-				type="button"
-				className="mobile-account-trigger"
-				onClick={(event) => setLogoutAnchor(event.currentTarget)}
-				aria-label={t('Open account menu')}
-				aria-haspopup="menu"
-				aria-expanded={logoutOpen}
-				aria-controls={logoutOpen ? 'mobile-auth-menu' : undefined}
-			>
-				<Person aria-hidden="true" />
-			</button>
-			<StyledMenu
-				id="mobile-auth-menu"
-				anchorEl={logoutAnchor}
-				open={logoutOpen}
-				onClose={closeAccountMenu}
-				transitionDuration={180}
-				MenuListProps={{ 'aria-label': t('Account') }}
-				sx={{
-					mt: '4px',
-					'& .MuiMenuItem-root.mobile-auth-sign-up': {
-						backgroundColor: '#0b2554',
-						color: '#ffffff',
-						'&:hover, &:focus-visible': { backgroundColor: '#071c41', color: '#ffffff' },
-					},
-				}}
-			>
-				<MenuItem onClick={() => void navigateFromAccountMenu('/account/join')}>
-					{t('Sign In')}
-				</MenuItem>
-				<MenuItem
-					className="mobile-auth-sign-up"
-					onClick={() => void navigateFromAccountMenu('/account/join?view=signup')}
-				>
-					{t('Sign Up')}
-				</MenuItem>
-			</StyledMenu>
-		</>
+		<Link
+			href="/account/join?view=signup"
+			className="mobile-account-trigger"
+			aria-label={t('Sign Up')}
+		>
+			<Person aria-hidden="true" />
+		</Link>
 	) : (
 		<Stack className="auth-links">
 			<Link href="/account/join"><span className="login-link">{t('Sign In')}</span></Link>
@@ -346,57 +315,34 @@ const Top = () => {
 	);
 
 	const closePhoneMenu = () => setPhoneMenuOpen(false);
-	const navigateFromPhoneMenu = async (href: string) => {
-		closePhoneMenu();
-		await router.push(href);
-	};
-	const phoneAccountActions = !authInitialized ? (
-		<span className="phone-menu-loading" aria-label={t('Loading account')} />
-	) : user?._id ? (
-		<div className="phone-menu-account-actions">
-			<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage')}><Person aria-hidden="true" />{t('My Page')}</button>
-			{user.memberType === 'ADMIN' && <button type="button" onClick={() => void navigateFromPhoneMenu('/_admin/users')}><AdminPanelSettings aria-hidden="true" />{t('Admin Dashboard')}</button>}
-			{user.memberType === 'AGENT' && (
-				<>
-					<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=addProperty')}><AddCircleOutline aria-hidden="true" />{t('Add Scholarship')}</button>
-					<button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=myProperties')}><ListAlt aria-hidden="true" />{t('My Scholarships')}</button>
-				</>
-			)}
-			{user.memberType === 'USER' && <button type="button" onClick={() => void navigateFromPhoneMenu('/mypage?category=myFavorites')}><FavoriteBorder aria-hidden="true" />{t('Saved Scholarships')}</button>}
-			<button type="button" onClick={() => { closePhoneMenu(); logOut(); }}><Logout aria-hidden="true" />{t('Logout')}</button>
-		</div>
-	) : (
-		<div className="phone-menu-auth-actions">
-			<Link href="/account/join" onClick={closePhoneMenu}>{t('Sign In')}</Link>
-			<Link href="/account/join?view=signup" className="phone-menu-sign-up" onClick={closePhoneMenu}>{t('Sign Up')}</Link>
-		</div>
-	);
+
 
 	if (phoneNavigation) {
 		return (
-			<Stack className={`top phone-top ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
+			<Stack className={`top phone-top ${isHomePage && colorChange ? 'is-scrolled' : ''} ${isScholarshipsPage ? 'scholarships-top' : ''}`}>
 				<div className="phone-header-row">
+					<IconButton
+						className="phone-menu-trigger"
+						onClick={() => setPhoneMenuOpen(true)}
+						aria-label={t('Open navigation menu')}
+						aria-haspopup="dialog"
+						aria-expanded={phoneMenuOpen}
+						aria-controls="phone-navigation-drawer"
+					>
+						<MenuRounded aria-hidden="true" />
+					</IconButton>
 					<GoldenTicketLogo />
 					<div className="phone-header-actions">
-						{authInitialized && user?._id ? accountControls : null}
-						<IconButton
-							className="phone-menu-trigger"
-							onClick={() => setPhoneMenuOpen(true)}
-							aria-label={t('Open navigation menu')}
-							aria-haspopup="dialog"
-							aria-expanded={phoneMenuOpen}
-							aria-controls="phone-navigation-drawer"
-						>
-							<MenuRounded aria-hidden="true" />
-						</IconButton>
+						{accountControls}
+						{languageSelector}
 					</div>
 				</div>
 				<Drawer
-					anchor="top"
+					anchor="left"
 					open={phoneMenuOpen}
 					onClose={closePhoneMenu}
 					className="phone-navigation-drawer"
-					ModalProps={{ keepMounted: true }}
+					ModalProps={{ keepMounted: true, disableScrollLock: false }}
 					PaperProps={{ id: 'phone-navigation-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': t('Navigation menu') }}
 				>
 					<div className="phone-navigation-panel">
@@ -417,14 +363,14 @@ const Top = () => {
 								</Link>
 							))}
 						</nav>
-						<div className="phone-navigation-settings">
-							<span className="phone-navigation-label">{t('Language')}</span>
-							{languageSelector}
-						</div>
-						<div className="phone-navigation-account">
-							<span className="phone-navigation-label">{t('Account')}</span>
-							{phoneAccountActions}
-						</div>
+						{authInitialized && !user?._id ? (
+							<div className="phone-navigation-account">
+								<div className="phone-menu-auth-actions">
+									<Link href="/account/join" onClick={closePhoneMenu}>{t('Sign In')}</Link>
+									<Link href="/account/join?view=signup" className="phone-menu-sign-up" onClick={closePhoneMenu}>{t('Sign Up')}</Link>
+								</div>
+							</div>
+						) : null}
 					</div>
 				</Drawer>
 			</Stack>

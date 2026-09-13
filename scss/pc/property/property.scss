@@ -3430,3 +3430,11 @@ $surface: #f6f7fa;
 		min-height: 230px;
 	}
 }
+@media (max-width: 767px) {
+	#mobile-wrap #property-list-page {
+		.hero-content { width: calc(100% - 20px); margin-right: auto; margin-left: 10px; }
+		.hero-copy { width: 72%; max-width: 280px; }
+		.hero-copy h1 { max-width: 280px; margin-top: 7px; font-size: clamp(24px, 6.8vw, 28px); line-height: 1.08; }
+		.hero-copy > p { max-width: 260px; margin-top: 8px; font-size: 12px; line-height: 1.45; }
+	}
+}

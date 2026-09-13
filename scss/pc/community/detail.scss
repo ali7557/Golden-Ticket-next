@@ -653,3 +653,14 @@
 		.article-video { margin-top: 24px; }
 	}
 }
+/* Phone-only article reading width. */
+@media (max-width: 767px) {
+	#community-detail-page {
+		.story-detail-workspace { width: calc(100% - 16px); }
+		.story-detail-main .article-card { padding-right: 12px; padding-left: 12px; }
+		.article-body,
+		.article-body .toastui-editor-contents,
+		.article-body .toastui-editor-contents p,
+		.article-body .toastui-editor-contents li { font-size: 16px; line-height: 1.75; }
+	}
+}
