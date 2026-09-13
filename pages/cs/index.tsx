@@ -9,7 +9,6 @@ import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import Faq, { FaqRequest, VisibleFaqTopic } from '../../libs/components/cs/Faq';
 
@@ -23,7 +22,6 @@ type ResourceAction = { href: string } | { topic: VisibleFaqTopic } | { itemId: 
 
 interface ResourceCard {
 	title: string;
-	description: string;
 	icon: ElementType;
 	action: ResourceAction;
 }
@@ -38,78 +36,45 @@ const resourcesCopy = {
 			'Everything you need to understand scholarships, applications, student life, mentors, accounts and studying abroad.',
 	},
 	quickHelp: {
-		title: 'Quick Help',
-		description: 'Choose a topic and find clear guidance for your next step.',
-	},
-	featuredGuides: {
-		title: 'Featured Guides',
-		description: 'Start with the essentials, thoughtfully gathered in one place.',
+		title: 'Browse help topics',
 	},
 	contact: {
 		title: 'Still need help?',
-		description: "We're here to help you through every step of your scholarship journey.",
+		description: "Can't find what you're looking for? Our support team is here to help.",
 		primaryAction: 'Contact Support',
-		secondaryAction: 'Browse Resources',
 	},
 } as const;
 
 const quickHelpCards: ResourceCard[] = [
 	{
 		title: 'Scholarships',
-		description: 'Explore funding opportunities that match your study goals.',
 		icon: SchoolOutlinedIcon,
 		action: { href: '/property' },
 	},
 	{
 		title: 'Applications',
-		description: 'Prepare documents and understand each application step.',
 		icon: DescriptionOutlinedIcon,
 		action: { topic: 'Applications' },
 	},
 	{
 		title: 'Mentors',
-		description: 'Connect with experienced guides for practical support.',
 		icon: Diversity3OutlinedIcon,
 		action: { href: '/agent' },
 	},
 	{
 		title: 'Student Stories',
-		description: 'Learn from students who have already made the journey.',
 		icon: AutoStoriesOutlinedIcon,
 		action: { href: '/community' },
 	},
 	{
 		title: 'Account',
-		description: 'Get help with access, profiles and saved resources.',
 		icon: PersonOutlineRoundedIcon,
 		action: { topic: 'Account' },
 	},
 	{
 		title: 'Technical Support',
-		description: 'Resolve uploads, errors and other technical issues.',
 		icon: SupportAgentRoundedIcon,
 		action: { topic: 'Technical' },
-	},
-];
-
-const featuredGuides: ResourceCard[] = [
-	{
-		title: 'Scholarship Guide',
-		description: 'Everything about government scholarships and finding the right opportunity.',
-		icon: SchoolOutlinedIcon,
-		action: { href: '/property' },
-	},
-	{
-		title: 'Application Guide',
-		description: 'Prepare your documents and application step by step.',
-		icon: DescriptionOutlinedIcon,
-		action: { topic: 'Applications' },
-	},
-	{
-		title: 'Student Life Guide',
-		description: 'Understand practical preparation for visas and life abroad.',
-		icon: PublicRoundedIcon,
-		action: { itemId: 'visa-support' },
 	},
 ];
 
@@ -132,7 +97,6 @@ const CS: NextPage = () => {
 				</span>
 				<span className={`${className}-copy`}>
 					<strong>{card.title}</strong>
-					<small>{card.description}</small>
 				</span>
 				<ArrowForwardRoundedIcon className={`${className}-arrow`} aria-hidden="true" />
 			</>
@@ -155,16 +119,11 @@ const CS: NextPage = () => {
 		);
 	};
 
-	const scrollToQuickHelp = () => {
-		const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-		document.getElementById('browse-resources')?.scrollIntoView({ behavior, block: 'start' });
-	};
-
 	return (
 		<main className="resources-page">
 			<div className="resources-shell">
 				<section className="resources-hero" aria-labelledby="resources-page-title">
-					<img className="resources-hero-image" src="/img/hero/photo4.jpg" alt="" />
+					<img className="resources-hero-image" src="/img/hero/helppage.png" alt="" />
 					<div className="resources-hero-shade" aria-hidden="true" />
 					<div className="resources-hero-copy">
 						<nav className="resources-breadcrumb" aria-label="Breadcrumb">
@@ -181,20 +140,9 @@ const CS: NextPage = () => {
 				<section className="resources-section" id="browse-resources" aria-labelledby="quick-help-title">
 					<div className="resources-section-heading">
 						<h2 id="quick-help-title">{resourcesCopy.quickHelp.title}</h2>
-						<p>{resourcesCopy.quickHelp.description}</p>
 					</div>
 					<div className="resources-category-grid">
 						{quickHelpCards.map((card) => renderCard(card, 'resources-category-card'))}
-					</div>
-				</section>
-
-				<section className="resources-section resources-guides" aria-labelledby="featured-guides-title">
-					<div className="resources-section-heading">
-						<h2 id="featured-guides-title">{resourcesCopy.featuredGuides.title}</h2>
-						<p>{resourcesCopy.featuredGuides.description}</p>
-					</div>
-					<div className="resources-guide-grid">
-						{featuredGuides.map((card) => renderCard(card, 'resources-guide-card'))}
 					</div>
 				</section>
 
@@ -204,16 +152,15 @@ const CS: NextPage = () => {
 					<span className="resources-contact-icon" aria-hidden="true">
 						<SupportAgentRoundedIcon />
 					</span>
-					<h2 id="contact-support-title">{resourcesCopy.contact.title}</h2>
-					<p>{resourcesCopy.contact.description}</p>
+					<div className="resources-contact-copy">
+						<h2 id="contact-support-title">{resourcesCopy.contact.title}</h2>
+						<p>{resourcesCopy.contact.description}</p>
+					</div>
 					<div className="resources-contact-actions">
 						<a className="resources-primary-button" href="mailto:support@goldenticket.uz">
 							{resourcesCopy.contact.primaryAction}
 							<ArrowForwardRoundedIcon aria-hidden="true" />
 						</a>
-						<button className="resources-secondary-button" type="button" onClick={scrollToQuickHelp}>
-							{resourcesCopy.contact.secondaryAction}
-						</button>
 					</div>
 				</section>
 			</div>

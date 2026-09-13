@@ -1,151 +1,100 @@
 import React, { useState } from 'react';
-import { Stack, Box, IconButton } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper';
+import { IconButton, Stack } from '@mui/material';
 import WestIcon from '@mui/icons-material/West';
 import EastIcon from '@mui/icons-material/East';
+import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper';
+import { useMutation, useQuery } from '@apollo/client';
 import PopularPropertyCard from './PopularPropertyCard';
 import { Property } from '../../types/property/property';
-import Link from 'next/link';
 import { PropertiesInquiry } from '../../types/property/property.input';
-import { useQuery } from '@apollo/client';
 import { GET_PROPERTIES } from '../../../apollo/user/query';
+import { LIKE_TARGET_PROPERTY } from '../../../apollo/user/mutation';
 import { T } from '../../types/common';
-import { useTranslation } from 'next-i18next';
+import { Message } from '../../enums/common.enum';
+import { isNoDataFoundError } from '../../utils';
+import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 
 interface PopularPropertiesProps {
 	initialInput: PropertiesInquiry;
 	embedded?: boolean;
 }
 
-const PopularProperties = (props: PopularPropertiesProps) => {
-	const { initialInput, embedded } = props;
-	const device = useDeviceDetect();
-	const { t } = useTranslation('common');
-	const [popularProperties, setPopularProperties] = useState<Property[]>([]);
-
-	/** APOLLO REQUESTS **/
-	const {
-		loading: getPropertiesLoading,
-		data: getPropertiesData,
-		error: getPropertiesError,
-		refetch: getPropertiesRefetch,
-	} = useQuery(GET_PROPERTIES, {
+const PopularProperties = ({ initialInput, embedded }: PopularPropertiesProps) => {
+	const [properties, setProperties] = useState<Property[]>([]);
+	const [likeTargetProperty] = useMutation(LIKE_TARGET_PROPERTY);
+	const { loading, error, refetch } = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
-		onCompleted: (data: T) => {
-			setPopularProperties(data?.getProperties?.list);
-		},
+		onCompleted: (data: T) => setProperties(data?.getProperties?.list || []),
 	});
 
-	/** HANDLERS **/
+	const queryError = isNoDataFoundError(error) ? undefined : error;
 
-	if (!popularProperties) return null;
+	const likePropertyHandler = async (user: T, id: string) => {
+		try {
+			if (!id) return;
+			if (!user._id) throw new Error(Message.NOT_AUTHENTICATED);
+			await likeTargetProperty({ variables: { input: id } });
+			await refetch({ input: initialInput });
+			await sweetTopSmallSuccessAlert('success', 800);
+		} catch (err: any) {
+			sweetMixinErrorAlert(err.message).then();
+		}
+	};
 
-	if (device === 'mobile') {
-		return (
-			<Stack className={`popular-properties${embedded ? ' scholarship-panel-section' : ''}`}>
-				<Stack className={'container'}>
-					{!embedded && (
-						<Stack className={'info-box'}>
-							<div className={'popular-heading'}>
-								<span>{t('Most Popular Scholarships')}</span>
-								<p>{t('Explore top fully funded opportunities around the world.')}</p>
-							</div>
-						</Stack>
-					)}
-					<Stack className={'card-box'}>
-						<Swiper
-							className={'popular-property-swiper'}
-							slidesPerView={'auto'}
-							centeredSlides={true}
-							spaceBetween={25}
-							modules={[Autoplay]}
-							observer={true}
-							observeParents={true}
-						>
-							{popularProperties.map((property: Property) => {
-								return (
-									<SwiperSlide key={property._id} className={'popular-property-slide'}>
-										<PopularPropertyCard property={property} />
+	return (
+		<Stack className={`popular-properties${embedded ? ' scholarship-panel-section' : ''}`}>
+			<Stack className="container">
+				{loading && properties.length === 0 ? (
+					<div className="scholarship-panel-empty" role="status">Loading scholarships…</div>
+				) : queryError || properties.length === 0 ? (
+					<div className="scholarship-panel-empty" role="status">
+						<SearchOffRoundedIcon aria-hidden="true" />
+						<span>{queryError ? 'Scholarships could not be loaded.' : 'No scholarships found in this category.'}</span>
+					</div>
+				) : (
+					<>
+						<Stack className="card-box">
+							<Swiper
+								className="popular-property-swiper"
+								slidesPerView={1}
+								spaceBetween={18}
+								autoHeight
+								modules={[Autoplay, Navigation, Pagination]}
+								observer
+								observeParents
+								watchOverflow
+								breakpoints={{
+									768: { slidesPerView: 2 },
+									1100: { slidesPerView: 3 },
+									1400: { slidesPerView: 4, spaceBetween: 24 },
+								}}
+								navigation={{ nextEl: '.swiper-popular-next', prevEl: '.swiper-popular-prev' }}
+								pagination={{ el: '.swiper-popular-pagination', clickable: true }}
+							>
+								{properties.map((property) => (
+									<SwiperSlide key={property._id} className="popular-property-slide">
+										<PopularPropertyCard property={property} likePropertyHandler={likePropertyHandler} />
 									</SwiperSlide>
-								);
-							})}
-						</Swiper>
-					</Stack>
-				</Stack>
-			</Stack>
-		);
-	} else {
-		return (
-			<Stack className={`popular-properties${embedded ? ' scholarship-panel-section' : ''}`}>
-				<Stack className={'container'}>
-					{!embedded && (
-						<Stack className={'info-box'}>
-							<Box component={'div'} className={'left'}>
-								<span>{t('Most Popular Scholarships')}</span>
-								<p>{t('Explore top fully funded opportunities around the world.')}</p>
-							</Box>
-							<Box component={'div'} className={'right'}>
-								<div className={'more-box'}>
-									<Link href={'/property'}>
-										<span>See All Categories</span>
-									</Link>
-									<img src="/img/icons/rightup.svg" alt="" />
-								</div>
-							</Box>
+								))}
+							</Swiper>
 						</Stack>
-					)}
-					<Stack className={'card-box'}>
-						<Swiper
-							className={'popular-property-swiper'}
-							slidesPerView={'auto'}
-							spaceBetween={25}
-							modules={[Autoplay, Navigation, Pagination]}
-							observer={true}
-							observeParents={true}
-							navigation={{
-								nextEl: '.swiper-popular-next',
-								prevEl: '.swiper-popular-prev',
-							}}
-							pagination={{
-								el: '.swiper-popular-pagination',
-							}}
-						>
-							{popularProperties.map((property: Property) => {
-								return (
-									<SwiperSlide key={property._id} className={'popular-property-slide'}>
-										<PopularPropertyCard property={property} />
-									</SwiperSlide>
-								);
-							})}
-						</Swiper>
-					</Stack>
-					<Stack className={'pagination-box'}>
-						<IconButton className={'swiper-popular-prev'} aria-label="Previous popular scholarships">
-							<WestIcon />
-						</IconButton>
-						<div className={'swiper-popular-pagination'}></div>
-						<IconButton className={'swiper-popular-next'} aria-label="Next popular scholarships">
-							<EastIcon />
-						</IconButton>
-					</Stack>
-				</Stack>
+						{properties.length > 0 && (
+							<Stack className="pagination-box">
+								<IconButton className="swiper-popular-prev" aria-label="Previous scholarships"><WestIcon /></IconButton>
+								<div className="swiper-popular-pagination" />
+								<IconButton className="swiper-popular-next" aria-label="Next scholarships"><EastIcon /></IconButton>
+							</Stack>
+						)}
+					</>
+				)}
 			</Stack>
-		);
-	}
-};
-
-PopularProperties.defaultProps = {
-	initialInput: {
-		page: 1,
-		limit: 7,
-		sort: 'propertyViews',
-		direction: 'DESC',
-		search: {},
-	},
+		</Stack>
+	);
 };
 
 export default PopularProperties;

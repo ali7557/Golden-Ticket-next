@@ -1,10 +1,13 @@
-import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum';
-import { Member } from '../member/member';
+import { BoardArticleCategory, BoardArticleStatus, BoardArticleStoryTopic } from '../../enums/board-article.enum';
+import { PublicMember } from '../member/member';
 import { MeLiked, TotalCounter } from '../property/property';
 
 export interface BoardArticle {
 	_id: string;
 	articleCategory: BoardArticleCategory;
+	storyTopic?: BoardArticleStoryTopic | null;
+	relatedScholarshipId?: string | null;
+	youtubeUrl?: string | null;
 	articleStatus: BoardArticleStatus;
 	articleTitle: string;
 	articleContent: string;
@@ -17,7 +20,7 @@ export interface BoardArticle {
 	updatedAt: Date;
 	/** from aggregation **/
 	meLiked?: MeLiked[];
-	memberData?: Member;
+	memberData?: PublicMember;
 }
 
 export interface BoardArticles {

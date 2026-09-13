@@ -1,5 +1,34 @@
 import { gql } from '@apollo/client';
 
+export const REVIEW_MENTOR_APPLICATION_BY_ADMIN = gql`
+	mutation ReviewMentorApplicationByAdmin($input: MentorApplicationReviewInput!) {
+		reviewMentorApplicationByAdmin(input: $input) {
+			_id
+			memberId
+			verificationStatus
+			mentorStatus
+			reviewedByMemberId
+			reviewedAt
+			rejectionReason
+			updatedAt
+		}
+	}
+`;
+
+export const REVIEW_PROVIDER_APPLICATION_BY_ADMIN = gql`
+	mutation ReviewProviderApplicationByAdmin($input: ProviderApplicationReviewInput!) {
+		reviewProviderApplicationByAdmin(input: $input) {
+			_id
+			memberId
+			verificationStatus
+			reviewedByMemberId
+			reviewedAt
+			rejectionReason
+			updatedAt
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/
@@ -38,28 +67,25 @@ export const UPDATE_MEMBER_BY_ADMIN = gql`
  *************************/
 
 export const UPDATE_PROPERTY_BY_ADMIN = gql`
-	mutation UpdatePropertyByAdmin($input: PropertyUpdate!) {
+	mutation UpdatePropertyByAdmin($input: AdminPropertyUpdate!) {
 		updatePropertyByAdmin(input: $input) {
 			_id
-			propertyType
-			propertyStatus
-			propertyLocation
-			propertyAddress
-			propertyTitle
-			propertyPrice
-			propertySquare
-			propertyBeds
-			propertyRooms
+			scholarshipTitle
+			providerName
+			hostCountry
+			degreeLevels
+			scholarshipType
+			fundingCoverage
+			applicationDeadline
+			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
+			publicationStatus
+			adminReviewNote
+			featured
 			propertyViews
 			propertyLikes
-			propertyImages
-			propertyDesc
-			propertyBarter
-			propertyRent
 			memberId
-			soldAt
-			deletedAt
-			constructedAt
 			createdAt
 			updatedAt
 		}
@@ -70,25 +96,13 @@ export const REMOVE_PROPERTY_BY_ADMIN = gql`
 	mutation RemovePropertyByAdmin($input: String!) {
 		removePropertyByAdmin(propertyId: $input) {
 			_id
-			propertyType
-			propertyStatus
-			propertyLocation
-			propertyAddress
-			propertyTitle
-			propertyPrice
-			propertySquare
-			propertyBeds
-			propertyRooms
+			scholarshipTitle
+			providerName
+			hostCountry
+			publicationStatus
 			propertyViews
 			propertyLikes
-			propertyImages
-			propertyDesc
-			propertyBarter
-			propertyRent
 			memberId
-			soldAt
-			deletedAt
-			constructedAt
 			createdAt
 			updatedAt
 		}

@@ -36,6 +36,7 @@ const TopProperties = (props: TopPropertiesProps) => {
 	} = useQuery(GET_PROPERTIES, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setTopProperties(data?.getProperties?.list);

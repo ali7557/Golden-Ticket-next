@@ -31,7 +31,7 @@ type AuthEditorialMediaConfig = { kind: 'image'; src: string } | { kind: 'video'
 
 const AUTH_EDITORIAL_MEDIA: AuthEditorialMediaConfig = {
 	kind: 'image',
-	src: '/img/events/university-fair-editorial.webp',
+	src: '/img/hero/auth-student-community-panel.png',
 };
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';
@@ -42,8 +42,8 @@ const telegramStorageKeys = {
 	state: 'telegram_oidc_state',
 	referrer: 'telegram_oidc_referrer',
 };
-const DESKTOP_AUTH_TRANSITION_MS = 1300;
-const MOBILE_AUTH_TRANSITION_MS = 260;
+const DESKTOP_AUTH_TRANSITION_MS = 560;
+const MOBILE_AUTH_TRANSITION_MS = 560;
 
 type InertPanelProps = React.HTMLAttributes<HTMLDivElement> & { inert?: '' };
 
@@ -88,7 +88,7 @@ const AuthEditorialPanel = ({
 		>
 			<EditorialMedia media={AUTH_EDITORIAL_MEDIA} />
 			<div className={'overlay-content'}>
-				<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
+				<img className={'overlay-logo'} src="/img/logo/logo1.png" alt="Golden Ticket" />
 				<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
 				<h2>{isLogin ? 'Your next opportunity starts here.' : 'Build your global future.'}</h2>
 				<p>
@@ -97,7 +97,7 @@ const AuthEditorialPanel = ({
 						: 'Sign in to continue building your path to a global education.'}
 				</p>
 				<Button className={'overlay-switch-button'} type="button" onClick={onSwitch} disabled={transitioning}>
-					{isLogin ? 'Create an account' : 'Sign in'}
+					{isLogin ? 'Sign Up' : 'Sign In'}
 				</Button>
 			</div>
 		</div>
@@ -173,7 +173,7 @@ const Join: NextPage = () => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const device = useDeviceDetect();
-	const [input, setInput] = useState({ nick: '', password: '', phone: '', type: 'USER' });
+	const [input, setInput] = useState({ nick: '', password: '', phone: '' });
 	const [loginView, setLoginView] = useState<boolean>(true);
 	const [authTransitioning, setAuthTransitioning] = useState(false);
 	const [googleScriptReady, setGoogleScriptReady] = useState(false);
@@ -182,13 +182,51 @@ const Join: NextPage = () => {
 	const [googleSignupTicket, setGoogleSignupTicket] = useState('');
 	const [googleNickname, setGoogleNickname] = useState('');
 	const [telegramBusy, setTelegramBusy] = useState(false);
+	const [signupBusy, setSignupBusy] = useState(false);
+	const signupRequestInFlight = useRef(false);
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const googleRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const hasChangedView = useRef(false);
+	const hasInitializedView = useRef(false);
 	const authTransitionTimeoutRef = useRef<number | null>(null);
 	const authTransitioningRef = useRef(false);
+	const markGoogleScriptReady = useCallback(() => {
+		if (!window.google?.accounts?.id) return;
+		setGoogleScriptFailed(false);
+		setGoogleScriptReady(true);
+	}, []);
+
+	useEffect(() => {
+		if (window.google?.accounts?.id) {
+			markGoogleScriptReady();
+			return;
+		}
+
+		const readinessInterval = window.setInterval(() => {
+			if (!window.google?.accounts?.id) return;
+			window.clearInterval(readinessInterval);
+			window.clearTimeout(readinessTimeout);
+			markGoogleScriptReady();
+		}, 100);
+		const readinessTimeout = window.setTimeout(() => {
+			window.clearInterval(readinessInterval);
+			if (!window.google?.accounts?.id) setGoogleScriptFailed(true);
+		}, 10000);
+
+		return () => {
+			window.clearInterval(readinessInterval);
+			window.clearTimeout(readinessTimeout);
+		};
+	}, [markGoogleScriptReady]);
+
+	useEffect(() => {
+		if (!router.isReady || hasInitializedView.current) return;
+
+		hasInitializedView.current = true;
+		setLoginView(router.query.view !== 'signup');
+	}, [router.isReady, router.query.view]);
 
 	/** HANDLERS **/
 	const viewChangeHandler = (state: boolean) => {
@@ -222,18 +260,24 @@ const Join: NextPage = () => {
 	const doLogin = useCallback(async () => {
 		try {
 			await logIn(input.nick, input.password);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
 		}
 	}, [input, router]);
 
 	const doSignUp = useCallback(async () => {
+		if (signupRequestInFlight.current) return;
+		signupRequestInFlight.current = true;
+		setSignupBusy(true);
 		try {
-			await signUp(input.nick, input.password, input.phone, input.type);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			await signUp(input.nick, input.password, input.phone, 'USER');
+			await router.push(getSafeRedirectTarget(router.query.referrer));
 		} catch (err: any) {
-			await sweetMixinErrorAlert(err.message);
+			await sweetMixinErrorAlert(err.message ?? 'Signup failed.');
+		} finally {
+			signupRequestInFlight.current = false;
+			setSignupBusy(false);
 		}
 	}, [input, router]);
 
@@ -391,10 +435,8 @@ const Join: NextPage = () => {
 				id="google-identity-services"
 				src="https://accounts.google.com/gsi/client"
 				strategy="afterInteractive"
-				onReady={() => {
-					setGoogleScriptFailed(false);
-					setGoogleScriptReady(true);
-				}}
+				onLoad={markGoogleScriptReady}
+				onReady={markGoogleScriptReady}
 				onError={() => {
 					setGoogleScriptReady(false);
 					setGoogleScriptFailed(true);
@@ -404,7 +446,7 @@ const Join: NextPage = () => {
 				<img src="/img/hero/global.jpg" alt="" draggable={false} />
 			</div>
 			<Stack className={'auth-shell'}>
-				<Box className={'mobile-auth-toggle'} role="tablist" aria-label="Choose authentication view">
+				<div className={'mobile-auth-toggle'} role="tablist" aria-label="Choose authentication view">
 					<button
 						type="button"
 						className={loginView ? 'active' : ''}
@@ -423,12 +465,12 @@ const Join: NextPage = () => {
 					>
 						{t('Register')}
 					</button>
-				</Box>
+				</div>
 
-				<Box
+				<div
 					className={`auth-card ${loginView ? 'is-login' : 'is-signup'} ${authTransitioning ? 'is-transitioning' : ''}`}
 				>
-					<Box
+					<div
 						className={`form-panel sign-in-panel ${loginView ? 'is-active' : ''}`}
 						{...getPanelAccessibilityProps(loginView && !authTransitioning)}
 					>
@@ -450,7 +492,7 @@ const Join: NextPage = () => {
 								<span>OR</span>
 							</div>
 
-							<Box className={'auth-fields'}>
+							<div className={'auth-fields'}>
 								<label className={'auth-field'}>
 									<span>Nickname</span>
 									<input
@@ -473,11 +515,11 @@ const Join: NextPage = () => {
 										required
 									/>
 								</label>
-							</Box>
+							</div>
 
-							<Box className={'remember-row'}>
+							<div className={'remember-row'}>
 								<FormControlLabel control={<Checkbox defaultChecked size="small" />} label="Remember me" />
-							</Box>
+							</div>
 
 							<Button className={'auth-submit'} type="submit" disabled={input.nick === '' || input.password === ''}>
 								{t('Login')}
@@ -489,9 +531,9 @@ const Join: NextPage = () => {
 								</button>
 							</p>
 						</form>
-					</Box>
+					</div>
 
-					<Box
+					<div
 						className={`form-panel sign-up-panel ${!loginView ? 'is-active' : ''}`}
 						{...getPanelAccessibilityProps(!loginView && !authTransitioning)}
 					>
@@ -513,7 +555,7 @@ const Join: NextPage = () => {
 								<span>OR</span>
 							</div>
 
-							<Box className={'auth-fields signup-fields'}>
+							<div className={'auth-fields signup-fields'}>
 								<label className={'auth-field'}>
 									<span>Nickname</span>
 									<input
@@ -547,38 +589,14 @@ const Join: NextPage = () => {
 										required
 									/>
 								</label>
-							</Box>
-
-							<fieldset className={'member-type-selector'}>
-								<legend>Join as</legend>
-								<label className={input.type === 'USER' ? 'selected' : ''}>
-									<input
-										type="radio"
-										name="memberType"
-										value="USER"
-										checked={input.type === 'USER'}
-										onChange={(event) => handleInput('type', event.target.value)}
-									/>
-									User
-								</label>
-								<label className={input.type === 'AGENT' ? 'selected' : ''}>
-									<input
-										type="radio"
-										name="memberType"
-										value="AGENT"
-										checked={input.type === 'AGENT'}
-										onChange={(event) => handleInput('type', event.target.value)}
-									/>
-									Mentor
-								</label>
-							</fieldset>
+							</div>
 
 							<Button
 								className={'auth-submit'}
 								type="submit"
-								disabled={input.nick === '' || input.password === '' || input.phone === '' || input.type === ''}
+								disabled={signupBusy || input.nick === '' || input.password === '' || input.phone === ''}
 							>
-								{t('Register')}
+								{signupBusy ? 'Registering...' : t('Register')}
 							</Button>
 							<p className={'auth-switch-link'}>
 								Already have an account?{' '}
@@ -587,9 +605,9 @@ const Join: NextPage = () => {
 								</button>
 							</p>
 						</form>
-					</Box>
+					</div>
 
-					<Box className={'auth-overlay'}>
+					<div className={'auth-overlay'}>
 						<AuthEditorialPanel
 							variant="login"
 							active={loginView}
@@ -602,8 +620,8 @@ const Join: NextPage = () => {
 							transitioning={authTransitioning}
 							onSwitch={() => viewChangeHandler(true)}
 						/>
-					</Box>
-				</Box>
+					</div>
+				</div>
 			</Stack>
 
 			<Dialog

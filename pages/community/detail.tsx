@@ -1,30 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
-import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination } from '@mui/material';
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
-import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
+import dynamic from 'next/dynamic';
 import Moment from 'react-moment';
-import { userVar } from '../../apollo/store';
-import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
-import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import ChatIcon from '@mui/icons-material/Chat';
+import { Backdrop, Button, IconButton, Pagination, Stack, Typography } from '@mui/material';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import EditIcon from '@mui/icons-material/Edit';
+import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
+import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
+import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import { userVar } from '../../apollo/store';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
-import dynamic from 'next/dynamic';
 import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum';
 import { T } from '../../libs/types/common';
-import EditIcon from '@mui/icons-material/Edit';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
-import { Messages } from '../../libs/config';
-import { getMemberImageSrc } from '../../libs/utils';
+import { BACKEND_STATIC_BASE_URL, Messages } from '../../libs/config';
+import { getMemberImageSrc, isNoDataFoundError } from '../../libs/utils';
 import {
 	sweetConfirmAlert,
 	sweetMixinErrorAlert,
@@ -32,55 +30,78 @@ import {
 	sweetTopSmallSuccessAlert,
 } from '../../libs/sweetAlert';
 import { CommentUpdate } from '../../libs/types/comment/comment.update';
+import { BOARD_ARTICLE_STORY_TOPIC_LABELS, BoardArticleStoryTopic } from '../../libs/enums/board-article.enum';
 
 const ToastViewerComponent = dynamic(() => import('../../libs/components/community/TViewer'), { ssr: false });
 
+const categoryLabels: Record<string, string> = {
+	FREE: 'Free',
+	RECOMMEND: 'Recommendation',
+	NEWS: 'News',
+	HUMOR: 'Humor',
+};
+
+const getArticleImageSrc = (image?: string | null) => {
+	const value = image?.trim();
+	if (!value) return '';
+	if (value.startsWith('https://') || value.startsWith('http://')) return value;
+	return BACKEND_STATIC_BASE_URL.replace(/[/]+$/, '') + '/' + value.replace(/^[/]+/, '');
+};
+
+const getYoutubeVideoId = (youtubeUrl?: string | null) => {
+	if (!youtubeUrl) return null;
+
+	try {
+		const url = new URL(youtubeUrl);
+		if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+
+		let videoId: string | null = null;
+		if (url.hostname === 'youtu.be') {
+			const pathParts = url.pathname.split('/').filter(Boolean);
+			videoId = pathParts.length === 1 ? pathParts[0] : null;
+		} else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
+			videoId = url.searchParams.get('v')?.trim() || null;
+		}
+
+		return videoId && /^[A-Za-z0-9_-]+$/.test(videoId) ? videoId : null;
+	} catch {
+		return null;
+	}
+};
+
 export const getStaticProps = async ({ locale }: any) => ({
-	props: {
-		...(await serverSideTranslations(locale, ['common'])),
-	},
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
 });
 
-const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
-	const device = useDeviceDetect();
+const CommunityDetail: NextPage = ({ initialInput }: T) => {
 	const router = useRouter();
-	const { query } = router;
-
-	const articleId = query?.id as string;
-	const articleCategory = query?.articleCategory as string;
-
-	const [comment, setComment] = useState<string>('');
-	const [wordsCnt, setWordsCnt] = useState<number>(0);
-	const [updatedCommentWordsCnt, setUpdatedCommentWordsCnt] = useState<number>(0);
+	const articleId = router.query?.id as string;
+	const articleCategory = router.query?.articleCategory as string;
+	const routeStoryTopic = router.query?.storyTopic as BoardArticleStoryTopic | undefined;
 	const user = useReactiveVar(userVar);
-	const [comments, setComments] = useState<Comment[]>([]);
-	const [total, setTotal] = useState<number>(0);
-	const [searchFilter, setSearchFilter] = useState<CommentsInquiry>({
-		...initialInput,
-	});
-	const [memberImage, setMemberImage] = useState<string>(getMemberImageSrc());
-	const [anchorEl, setAnchorEl] = useState<any | null>(null);
-	const open = Boolean(anchorEl);
-	const id = open ? 'simple-popover' : undefined;
-	const [openBackdrop, setOpenBackdrop] = useState<boolean>(false);
-	const [updatedComment, setUpdatedComment] = useState<string>('');
-	const [updatedCommentId, setUpdatedCommentId] = useState<string>('');
-	const [likeLoading, setLikeLoading] = useState<boolean>(false);
-	const [boardArticle, setBoardArticle] = useState<BoardArticle>();
 
-	/** APOLLO REQUESTS **/
+	const [comment, setComment] = useState('');
+	const [wordsCnt, setWordsCnt] = useState(0);
+	const [updatedCommentWordsCnt, setUpdatedCommentWordsCnt] = useState(0);
+	const [comments, setComments] = useState<Comment[]>([]);
+	const [total, setTotal] = useState(0);
+	const [searchFilter, setSearchFilter] = useState<CommentsInquiry>({ ...initialInput });
+	const [memberImage, setMemberImage] = useState(getMemberImageSrc());
+	const [openBackdrop, setOpenBackdrop] = useState(false);
+	const [updatedComment, setUpdatedComment] = useState('');
+	const [updatedCommentId, setUpdatedCommentId] = useState('');
+	const [likeLoading, setLikeLoading] = useState(false);
+	const [boardArticle, setBoardArticle] = useState<BoardArticle>();
+	const [articleExpanded, setArticleExpanded] = useState(false);
+
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 	const [createComment] = useMutation(CREATE_COMMENT);
 	const [updateComment] = useMutation(UPDATE_COMMENT);
 
-	const {
-		loading: boardArticleLoading,
-		data: boardArticleData,
-		error: getBoardArticleError,
-		refetch: boardArticleRefetch,
-	} = useQuery(GET_BOARD_ARTICLE, {
+	const { loading: articleLoading, error: articleError, refetch: boardArticleRefetch } = useQuery(GET_BOARD_ARTICLE, {
 		fetchPolicy: 'network-only',
 		variables: { input: articleId },
+		skip: !router.isReady || !articleId,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
 			setBoardArticle(data?.getBoardArticle);
@@ -88,49 +109,30 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		},
 	});
 
-	const {
-		loading: getCommentsLoading,
-		data: getCommentsData,
-		error: getCommentsError,
-		refetch: getCommentsRefetch,
-	} = useQuery(GET_COMMENTS, {
+	const { loading: commentsLoading, error: commentsError, refetch: getCommentsRefetch } = useQuery(GET_COMMENTS, {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
+		skip: !router.isReady || !articleId || !searchFilter.search?.commentRefId,
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {
-			setComments(data.getComments.list);
-			setTotal(data.getComments?.metaCounter?.[0]?.total || 0);
+			setComments(data?.getComments?.list ?? []);
+			setTotal(data?.getComments?.metaCounter?.[0]?.total || 0);
 		},
 	});
 
-	/** LIFECYCLES **/
 	useEffect(() => {
-		if (articleId) setSearchFilter({ ...searchFilter, search: { commentRefId: articleId } });
+		setArticleExpanded(false);
+		if (articleId) setSearchFilter((current) => ({ ...current, search: { commentRefId: articleId } }));
 	}, [articleId]);
 
-	/** HANDLERS **/
-	const tabChangeHandler = (event: React.SyntheticEvent, value: string) => {
-		router.replace(
-			{
-				pathname: '/community',
-				query: { articleCategory: value },
-			},
-			'/community',
-			{ shallow: true },
-		);
-	};
 
-	const likeBoardArticleHandler = async (user: any, id: string) => {
+	const likeBoardArticleHandler = async (member: any, id: string) => {
 		try {
-			if (likeLoading) return;
-			if (!id) return;
-			if (!user._id) throw new Error(Messages.error2);
-
+			if (likeLoading || !id) return;
+			if (!member._id) throw new Error(Messages.error2);
 			setLikeLoading(true);
-
-			await likeTargetBoardArticle({
-				variables: { input: id },
-			});
+			await likeTargetBoardArticle({ variables: { input: id } });
 			await boardArticleRefetch({ input: articleId });
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
@@ -145,19 +147,16 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		if (!comment) return;
 		try {
 			if (!user._id) throw new Error(Messages.error2);
-			const commentInput: CommentInput = {
+			const input: CommentInput = {
 				commentGroup: CommentGroup.ARTICLE,
 				commentRefId: articleId,
 				commentContent: comment,
 			};
-			await createComment({
-				variables: {
-					input: commentInput,
-				},
-			});
+			await createComment({ variables: { input } });
 			await getCommentsRefetch({ input: searchFilter });
 			await boardArticleRefetch({ input: articleId });
 			setComment('');
+			setWordsCnt(0);
 			await sweetMixinSuccessAlert('Successfully commented');
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
@@ -168,34 +167,18 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		try {
 			if (!user._id) throw new Error(Messages.error2);
 			if (!commentId) throw new Error('Select a comment to update');
-			if (updatedComment === comments?.find((comment) => comment?._id === commentId)?.commentContent) return;
-
-			const updateData: CommentUpdate = {
+			if (updatedComment === comments.find((item) => item._id === commentId)?.commentContent) return;
+			const input: CommentUpdate = {
 				_id: commentId,
-				...(commentStatus && { commentStatus: commentStatus }),
+				...(commentStatus && { commentStatus }),
 				...(updatedComment && { commentContent: updatedComment }),
 			};
-
-			if (!updateData?.commentContent && !updateData?.commentStatus)
-				throw new Error('Provide data to update your comment!');
-			if (commentStatus) {
-				if (await sweetConfirmAlert('Do you want to delete the comment')) {
-					await updateComment({
-						variables: {
-							input: updateData,
-						},
-					});
-					await sweetMixinSuccessAlert('Successfully deleted!');
-				} else return;
-			} else {
-				await updateComment({
-					variables: {
-						input: updateData,
-					},
-				});
-				await sweetMixinSuccessAlert('Successfully updated!');
-			}
-			await sweetMixinSuccessAlert('Successfully updated!');
+			if (!input.commentContent && !input.commentStatus) throw new Error('Provide data to update your comment!');
+			if (commentStatus && !(await sweetConfirmAlert('Do you want to delete the comment'))) return;
+			await updateComment({ variables: { input } });
+			await getCommentsRefetch({ input: searchFilter });
+			await boardArticleRefetch({ input: articleId });
+			await sweetMixinSuccessAlert(commentStatus ? 'Successfully deleted!' : 'Successfully updated!');
 		} catch (error: any) {
 			await sweetMixinErrorAlert(error.message);
 		} finally {
@@ -206,322 +189,212 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		}
 	};
 
-	const goMemberPage = (id: any) => {
-		if (id === user?._id) router.push('/mypage');
-		else router.push(`/member?memberId=${id}`);
+	const goMemberPage = (id: string) => {
+		if (!id) return;
+		router.push(id === user?._id ? '/mypage' : `/member?memberId=${id}`).then();
 	};
 
-	const cancelButtonHandler = () => {
-		setOpenBackdrop(false);
-		setUpdatedComment('');
-		setUpdatedCommentWordsCnt(0);
-	};
+	const detailNotFound = router.isReady && ((!articleLoading && !articleError && !boardArticle) || isNoDataFoundError(articleError));
+	const detailUnavailable = Boolean(articleError) && !detailNotFound;
 
-	const updateCommentInputHandler = (value: string) => {
-		if (value.length > 100) return;
-		setUpdatedCommentWordsCnt(value.length);
-		setUpdatedComment(value);
-	};
+	if (((!router.isReady || articleLoading) && !boardArticle) || detailNotFound || detailUnavailable) {
+		const stateTitle = detailNotFound ? 'Story not found' : detailUnavailable ? 'Unable to load this story' : 'Loading story...';
+		const stateMessage = detailNotFound
+			? 'This story may have been removed or is no longer available.'
+			: detailUnavailable
+				? 'Please try again in a moment.'
+				: 'Getting the latest story details.';
 
-	const paginationHandler = (e: T, value: number) => {
-		setSearchFilter({ ...searchFilter, page: value });
-	};
-
-	if (device === 'mobile') {
-		return <div>STUDENT STORY DETAIL PAGE MOBILE</div>;
-	} else {
 		return (
 			<div id="community-detail-page">
-				<div className="container">
-					<Stack className="main-box">
-						<Stack className="left-config">
-							<Stack className={'image-info'}>
-								<img src={'/img/logo/golden-ticket-logo-light.svg'} alt={'Golden Ticket'} />
-								<Stack className={'community-name'}>
-									<Typography className={'name'}>Student Story</Typography>
-								</Stack>
-							</Stack>
-							<Tabs
-								orientation="vertical"
-								aria-label="lab API tabs example"
-								TabIndicatorProps={{
-									style: { display: 'none' },
-								}}
-								onChange={tabChangeHandler}
-								value={articleCategory}
-							>
-								<Tab
-									value={'FREE'}
-									label={'Free Board'}
-									className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'RECOMMEND'}
-									label={'Recommendation'}
-									className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'NEWS'}
-									label={'News'}
-									className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'HUMOR'}
-									label={'Humor'}
-									className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
-								/>
-							</Tabs>
-						</Stack>
-						<div className="community-detail-config">
-							<Stack className="title-box">
-								<Stack className="left">
-									<Typography className="title">{articleCategory} BOARD</Typography>
-									<Typography className="sub-title">
-										Express your opinions freely here without content restrictions
-									</Typography>
-								</Stack>
-								<Button
-									onClick={() =>
-										router.push({
-											pathname: '/mypage',
-											query: {
-												category: 'writeArticle',
-											},
-										})
-									}
-									className="right"
-								>
-									Write
-								</Button>
-							</Stack>
-							<div className="config">
-								<Stack className="first-box-config">
-									<Stack className="content-and-info">
-										<Stack className="content">
-											<Typography className="content-data">{boardArticle?.articleTitle}</Typography>
-											<Stack className="member-info">
-												<img
-													src={memberImage}
-													alt=""
-													className="member-img"
-													onClick={() => goMemberPage(boardArticle?.memberData?._id)}
-												/>
-												<Typography className="member-nick" onClick={() => goMemberPage(boardArticle?.memberData?._id)}>
-													{boardArticle?.memberData?.memberNick}
-												</Typography>
-												<Stack className="divider"></Stack>
-												<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-													{boardArticle?.createdAt}
-												</Moment>
-											</Stack>
-										</Stack>
-										<Stack className="info">
-											<Stack className="icon-info">
-												{boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
-													<ThumbUpAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												) : (
-													<ThumbUpOffAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id as string)} />
-												)}
-
-												<Typography className="text">{boardArticle?.articleLikes}</Typography>
-											</Stack>
-											<Stack className="divider"></Stack>
-											<Stack className="icon-info">
-												<VisibilityIcon />
-												<Typography className="text">{boardArticle?.articleViews}</Typography>
-											</Stack>
-											<Stack className="divider"></Stack>
-											<Stack className="icon-info">
-												{total > 0 ? <ChatIcon /> : <ChatBubbleOutlineRoundedIcon />}
-												<Typography className="text">{total}</Typography>
-											</Stack>
-										</Stack>
-									</Stack>
-									<Stack>
-										<ToastViewerComponent markdown={boardArticle?.articleContent} className={'ytb_play'} />
-									</Stack>
-									<Stack className="like-and-dislike">
-										<Stack className="top">
-											<Button>
-												{boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
-													<ThumbUpAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												) : (
-													<ThumbUpOffAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id as string)} />
-												)}
-												<Typography className="text">{boardArticle?.articleLikes}</Typography>
-											</Button>
-										</Stack>
-									</Stack>
-								</Stack>
-								<Stack
-									className="second-box-config"
-									sx={{ borderBottom: total > 0 ? 'none' : '1px solid #eee', border: '1px solid #eee' }}
-								>
-									<Typography className="title-text">Comments ({total})</Typography>
-									<Stack className="leave-comment">
-										<input
-											type="text"
-											placeholder="Leave a comment"
-											value={comment}
-											onChange={(e) => {
-												if (e.target.value.length > 100) return;
-												setWordsCnt(e.target.value.length);
-												setComment(e.target.value);
-											}}
-										/>
-										<Stack className="button-box">
-											<Typography>{wordsCnt}/100</Typography>
-											<Button onClick={createCommentHandler}>comment</Button>
-										</Stack>
-									</Stack>
-								</Stack>
-								{total > 0 && (
-									<Stack className="comments">
-										<Typography className="comments-title">Comments</Typography>
-									</Stack>
-								)}
-								{comments?.map((commentData, index) => {
-									return (
-										<Stack className="comments-box" key={commentData?._id}>
-											<Stack className="main-comment">
-												<Stack className="member-info">
-													<Stack
-														className="name-date"
-														onClick={() => goMemberPage(commentData?.memberData?._id as string)}
-													>
-													<img src={getMemberImageSrc(commentData?.memberData?.memberImage)} alt="" />
-														<Stack className="name-date-column">
-															<Typography className="name">{commentData?.memberData?.memberNick}</Typography>
-															<Typography className="date">
-																<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-																	{commentData?.createdAt}
-																</Moment>
-															</Typography>
-														</Stack>
-													</Stack>
-													{commentData?.memberId === user?._id && (
-														<Stack className="buttons">
-															<IconButton
-																onClick={() => {
-																	setUpdatedCommentId(commentData?._id);
-																	updateButtonHandler(commentData?._id, CommentStatus.DELETE);
-																}}
-															>
-																<DeleteForeverIcon sx={{ color: '#757575', cursor: 'pointer' }} />
-															</IconButton>
-															<IconButton
-																onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-																	setUpdatedComment(commentData?.commentContent);
-																	setUpdatedCommentWordsCnt(commentData?.commentContent?.length);
-																	setUpdatedCommentId(commentData?._id);
-																	setOpenBackdrop(true);
-																}}
-															>
-																<EditIcon sx={{ color: '#757575' }} />
-															</IconButton>
-															<Backdrop
-																sx={{
-																	top: '40%',
-																	right: '25%',
-																	left: '25%',
-																	width: '1000px',
-																	height: 'fit-content',
-																	borderRadius: '10px',
-																	color: '#ffffff',
-																	zIndex: 999,
-																}}
-																open={openBackdrop}
-															>
-																<Stack
-																	sx={{
-																		width: '100%',
-																		height: '100%',
-																		background: 'white',
-																		border: '1px solid #b9b9b9',
-																		padding: '15px',
-																		gap: '10px',
-																		borderRadius: '10px',
-																		boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px',
-																	}}
-																>
-																	<Typography variant="h4" color={'#b9b9b9'}>
-																		Update comment
-																	</Typography>
-																	<Stack gap={'20px'}>
-																		<input
-																			autoFocus
-																			value={updatedComment}
-																			onChange={(e) => updateCommentInputHandler(e.target.value)}
-																			type="text"
-																			style={{
-																				border: '1px solid #b9b9b9',
-																				outline: 'none',
-																				height: '40px',
-																				padding: '0px 10px',
-																				borderRadius: '5px',
-																			}}
-																		/>
-																		<Stack width={'100%'} flexDirection={'row'} justifyContent={'space-between'}>
-																			<Typography variant="subtitle1" color={'#b9b9b9'}>
-																				{updatedCommentWordsCnt}/100
-																			</Typography>
-																			<Stack sx={{ flexDirection: 'row', alignSelf: 'flex-end', gap: '10px' }}>
-																				<Button
-																					variant="outlined"
-																					color="inherit"
-																					onClick={() => cancelButtonHandler()}
-																				>
-																					Cancel
-																				</Button>
-																				<Button
-																					variant="contained"
-																					color="inherit"
-																					onClick={() => updateButtonHandler(updatedCommentId, undefined)}
-																				>
-																					Update
-																				</Button>
-																			</Stack>
-																		</Stack>
-																	</Stack>
-																</Stack>
-															</Backdrop>
-														</Stack>
-													)}
-												</Stack>
-												<Stack className="content">
-													<Typography>{commentData?.commentContent}</Typography>
-												</Stack>
-											</Stack>
-										</Stack>
-									);
-								})}
-								{total > 0 && (
-									<Stack className="pagination-box">
-										<Pagination
-											count={Math.ceil(total / searchFilter.limit) || 1}
-											page={searchFilter.page}
-											shape="circular"
-											color="primary"
-											onChange={paginationHandler}
-										/>
-									</Stack>
-								)}
-							</div>
-						</div>
-					</Stack>
+				<section className="story-detail-hero">
+					<img src="/img/hero/community2.jpg" alt="" />
+					<div className="story-detail-hero-overlay" />
+					<div className="container story-detail-hero-content">
+						<Typography component="h1">Student Story Detail</Typography>
+						<Typography className="story-detail-breadcrumb">
+							<span onClick={() => router.push('/')}>Home</span><b>&rsaquo;</b>
+							<span onClick={() => router.push('/community')}>Student Stories</span><b>&rsaquo;</b>
+							<strong>Story</strong>
+						</Typography>
+					</div>
+				</section>
+				<div className="container story-detail-workspace">
+					<main className="story-detail-main">
+						<article className="article-card community-detail-state" role={detailUnavailable ? 'alert' : undefined} aria-live="polite">
+							<Typography component="h2">{stateTitle}</Typography>
+							<Typography>{stateMessage}</Typography>
+							{detailUnavailable && <Button onClick={() => boardArticleRefetch()}>Try again</Button>}
+						</article>
+					</main>
 				</div>
 			</div>
 		);
 	}
+
+	const category = boardArticle?.articleCategory || articleCategory;
+	const storyTopic = boardArticle?.storyTopic || routeStoryTopic;
+	const categoryLabel = storyTopic ? BOARD_ARTICLE_STORY_TOPIC_LABELS[storyTopic] : categoryLabels[category] || category;
+	const memberName = boardArticle?.memberData?.memberFullName || boardArticle?.memberData?.memberNick || 'Golden Ticket Member';
+	const coverImageSrc = getArticleImageSrc(boardArticle?.articleImage);
+	const youtubeVideoId = getYoutubeVideoId(boardArticle?.youtubeUrl);
+	const toggleArticleExpanded = () => {
+		if (articleExpanded && typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+			setArticleExpanded(false);
+			window.requestAnimationFrame(() => document.querySelector('#community-detail-page .article-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+			return;
+		}
+		setArticleExpanded((expanded) => !expanded);
+	};
+
+	return (
+		<div id="community-detail-page">
+			<section className="story-detail-hero">
+				<img src="/img/hero/community2.jpg" alt="" />
+				<div className="story-detail-hero-overlay" />
+				<div className="container story-detail-hero-content">
+					<Typography component="h1">Student Story Detail</Typography>
+					<Typography className="story-detail-breadcrumb">
+						<span onClick={() => router.push('/')}>Home</span><b>&rsaquo;</b>
+						<span onClick={() => router.push('/community')}>Student Stories</span><b>&rsaquo;</b>
+						<strong>{boardArticle?.articleTitle || 'Story'}</strong>
+					</Typography>
+				</div>
+			</section>
+
+			<div className="container story-detail-workspace">
+
+				<main className="story-detail-main">
+					<article className="article-card">
+						<header className="article-header">
+							<div className="article-heading-copy">
+								<Typography className="article-category-badge">{categoryLabel}</Typography>
+								<Typography component="h2" className="article-title">{boardArticle?.articleTitle}</Typography>
+							</div>
+							<IconButton className="article-top-like" disabled={likeLoading} onClick={() => likeBoardArticleHandler(user, boardArticle?._id as string)} aria-label="Like this story">
+								{boardArticle?.meLiked?.[0]?.myFavorite ? <ThumbUpAltIcon /> : <ThumbUpOffAltIcon />}<span>{boardArticle?.articleLikes || 0}</span>
+							</IconButton>
+						</header>
+						<div className="article-author-meta">
+							<button type="button" className="article-author" onClick={() => goMemberPage(boardArticle?.memberData?._id as string)}><img src={memberImage} alt="" /><strong>{memberName}</strong></button>
+							<span className="meta-separator">&bull;</span><Moment format="MMM D, YYYY">{boardArticle?.createdAt}</Moment>
+							<span className="meta-separator">&bull;</span><span><VisibilityIcon />{boardArticle?.articleViews || 0}</span>
+							<span className="meta-separator">&bull;</span><span><ChatBubbleOutlineRoundedIcon />{total}</span>
+						</div>
+						<div className="article-divider" />
+						{coverImageSrc && (
+							<div className="article-cover">
+								<img src={coverImageSrc} alt={boardArticle?.articleTitle || 'Story cover'} />
+							</div>
+						)}
+						<div className={`article-body${articleExpanded ? ' is-expanded' : ''}`}><ToastViewerComponent markdown={boardArticle?.articleContent} className="ytb_play" /></div>
+						<button type="button" className="article-expand-toggle" aria-expanded={articleExpanded} onClick={toggleArticleExpanded}>
+							{articleExpanded ? 'Show less \u2191' : 'Read full story \u2193'}
+						</button>
+						{boardArticle?.youtubeUrl && (
+							<section className={'article-video' + (youtubeVideoId ? '' : ' article-video--link-only')}>
+								{youtubeVideoId && (
+									<>
+										<Typography component="h3">Video</Typography>
+										<div className="article-video-frame">
+											<iframe
+												src={'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeVideoId) + '?playsinline=1'}
+												title={(boardArticle.articleTitle || 'Student story') + ' video'}
+												loading="lazy"
+												allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+												allowFullScreen
+											/>
+										</div>
+									</>
+								)}
+								<Button className="article-video-link" component="a" href={boardArticle.youtubeUrl} target="_blank" rel="noopener noreferrer">
+									Watch on YouTube ↗
+								</Button>
+							</section>
+						)}
+						<div className="article-bottom-like">
+							<Button disabled={likeLoading} onClick={() => likeBoardArticleHandler(user, boardArticle?._id as string)}>
+								{boardArticle?.meLiked?.[0]?.myFavorite ? <ThumbUpAltIcon /> : <ThumbUpOffAltIcon />}{boardArticle?.articleLikes || 0}
+							</Button>
+						</div>
+					</article>
+
+					<section className="comments-card">
+						<Typography component="h2" className="comments-card-title">Comments ({total})</Typography>
+						<Stack className="leave-comment">
+							<textarea placeholder="Leave a comment..." value={comment} onChange={(event) => {
+								if (event.target.value.length > 100) return;
+								setWordsCnt(event.target.value.length);
+								setComment(event.target.value);
+							}} />
+							<Stack className="button-box"><Typography>{wordsCnt}/100</Typography><Button onClick={createCommentHandler}>Comment</Button></Stack>
+						</Stack>
+						<div className="comments-list">
+							{commentsLoading && !comments.length ? (
+								<Typography className="comments-data-state" aria-live="polite">Loading comments...</Typography>
+							) : commentsError && !isNoDataFoundError(commentsError) ? (
+								<Typography className="comments-data-state" role="alert">Comments are temporarily unavailable.</Typography>
+							) : !comments.length ? (
+								<Typography className="comments-data-state">No comments yet.</Typography>
+							) : comments.map((commentData) => (
+								<article className="comment-item" key={commentData._id}>
+									<header>
+										<button type="button" className="comment-author" onClick={() => goMemberPage(commentData.memberData?._id as string)}>
+											<img src={getMemberImageSrc(commentData.memberData?.memberImage)} alt="" />
+											<span><strong>{commentData.memberData?.memberNick}</strong><Moment format="MMM D, YYYY, HH:mm">{commentData.createdAt}</Moment></span>
+										</button>
+										{commentData.memberId === user?._id && <div className="comment-actions">
+											<IconButton aria-label="Delete comment" onClick={() => { setUpdatedCommentId(commentData._id); updateButtonHandler(commentData._id, CommentStatus.DELETE); }}><DeleteForeverIcon /></IconButton>
+											<IconButton aria-label="Edit comment" onClick={() => { setUpdatedComment(commentData.commentContent); setUpdatedCommentWordsCnt(commentData.commentContent.length); setUpdatedCommentId(commentData._id); setOpenBackdrop(true); }}><EditIcon /></IconButton>
+										</div>}
+									</header>
+									<Typography>{commentData.commentContent}</Typography>
+								</article>
+							))}
+						</div>
+						{total > 0 && <Stack className="pagination-box"><Pagination count={Math.ceil(total / searchFilter.limit) || 1} page={searchFilter.page} shape="circular" color="primary" onChange={(_event, value) => setSearchFilter({ ...searchFilter, page: value })} /></Stack>}
+					</section>
+				</main>
+
+				<aside className="story-detail-right">
+					<section className="detail-sidebar-card article-info-card">
+						<Typography className="sidebar-heading">Article Info</Typography><span className="heading-accent" />
+						<dl>
+							<div><dt>Category</dt><dd><span className="info-category">{categoryLabel}</span></dd></div>
+							<div><dt>Views</dt><dd>{boardArticle?.articleViews || 0}</dd></div>
+							<div><dt>Comments</dt><dd>{total}</dd></div>
+							<div><dt>Likes</dt><dd>{boardArticle?.articleLikes || 0}</dd></div>
+							<div><dt>Posted</dt><dd><Moment format="MMM D, YYYY">{boardArticle?.createdAt}</Moment></dd></div>
+						</dl>
+					</section>
+					<section className="detail-sidebar-card author-card">
+						<Typography className="sidebar-heading">About the Author</Typography><span className="heading-accent" />
+						<img className="author-avatar" src={memberImage} alt="" />
+						<Typography className="author-name">{memberName}</Typography>
+						<Typography className="author-role">Golden Ticket Member</Typography>
+						{boardArticle?.memberData?.memberDesc && <Typography className="author-description">{boardArticle.memberData.memberDesc}</Typography>}
+						<Button onClick={() => goMemberPage(boardArticle?.memberData?._id as string)}>View all stories</Button>
+					</section>
+				</aside>
+			</div>
+
+			<Backdrop className="comment-edit-backdrop" open={openBackdrop}>
+				<div className="comment-edit-dialog">
+					<Typography component="h2">Update comment</Typography>
+					<input autoFocus value={updatedComment} onChange={(event) => {
+						if (event.target.value.length > 100) return;
+						setUpdatedCommentWordsCnt(event.target.value.length);
+						setUpdatedComment(event.target.value);
+					}} />
+					<div className="comment-edit-footer"><span>{updatedCommentWordsCnt}/100</span><div><Button onClick={() => { setOpenBackdrop(false); setUpdatedComment(''); setUpdatedCommentWordsCnt(0); }}>Cancel</Button><Button onClick={() => updateButtonHandler(updatedCommentId)}>Update</Button></div></div>
+				</div>
+			</Backdrop>
+		</div>
+	);
 };
+
 CommunityDetail.defaultProps = {
-	initialInput: {
-		page: 1,
-		limit: 5,
-		sort: 'createdAt',
-		direction: 'DESC',
-		search: { commentRefId: '' },
-	},
+	initialInput: { page: 1, limit: 5, sort: 'createdAt', direction: 'DESC', search: { commentRefId: '' } },
 };
 
 export default withLayoutBasic(CommunityDetail);

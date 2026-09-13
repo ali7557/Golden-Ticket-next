@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Top from '../Top';
 import Footer from '../Footer';
 import { Box, Stack } from '@mui/material';
-import HeaderFilter from '../homepage/HeaderFilter';
 import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
@@ -13,6 +12,7 @@ import PublicFloatingControls from '../PublicFloatingControls';
 import { useTranslation } from 'next-i18next';
 import PopularStudyDestinations from '../homepage/PopularStudyDestinations';
 import HeroCarousel from '../homepage/HeroCarousel';
+import LeadingUniversities from '../homepage/LeadingUniversities';
 
 const scholarshipStats = [
 	{
@@ -59,7 +59,12 @@ const withLayoutMain = (Component: any) => {
 				<Stack className={'hero-content'}>
 					<Box component="div" className={'hero-main-grid'}>
 						<Box component="div" className={'hero-copy'}>
-							<span className={'hero-eyebrow'}>{t('FIND. APPLY. ACHIEVE.')}</span>
+							<span className={'hero-eyebrow'}>
+								<span className="hero-eyebrow-icon" aria-hidden="true">
+									✦
+								</span>
+								{t('FIND. APPLY. ACHIEVE.')}
+							</span>
 							<h1>
 								<span>{t('Find Your')}</span>
 								<strong>{t('Golden Ticket')}</strong>
@@ -78,6 +83,12 @@ const withLayoutMain = (Component: any) => {
 									{t('Meet our mentors')}
 								</Link>
 							</Box>
+							<Box component="div" className={'hero-trust-row'}>
+								<span className="hero-trust-stars" aria-label={t('5 out of 5 stars')}>
+									★★★★★
+								</span>
+								<span>{t('Trusted by 40,000+ successful students')}</span>
+							</Box>
 						</Box>
 
 						<Box component="div" className={'hero-visual'}>
@@ -85,16 +96,9 @@ const withLayoutMain = (Component: any) => {
 						</Box>
 					</Box>
 
-					<Stack className={'hero-search'}>
-						<HeaderFilter />
-					</Stack>
-
 					<Stack className={'hero-stats'}>
-						{scholarshipStats.map(({ value, label, iconSrc, iconAlt }) => (
+						{scholarshipStats.map(({ value, label }) => (
 							<Box component="div" className={'stat-card'} key={label}>
-								<span className={'stat-icon'}>
-									<img src={iconSrc} alt={iconAlt} tabIndex={-1} />
-								</span>
 								<span className={'stat-copy'}>
 									<strong>{value}</strong>
 									<span>{t(label)}</span>
@@ -110,8 +114,7 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
+
 						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="mobile-wrap">
@@ -120,6 +123,9 @@ const withLayoutMain = (Component: any) => {
 						</Stack>
 
 						{heroSection}
+						<Stack className={'home-page'}>
+							<LeadingUniversities />
+						</Stack>
 						<PopularStudyDestinations />
 
 						<Stack id={'main'}>
@@ -129,7 +135,7 @@ const withLayoutMain = (Component: any) => {
 						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
-							<Footer variant="home" />
+							<Footer />
 						</Stack>
 					</Stack>
 				</>
@@ -138,8 +144,7 @@ const withLayoutMain = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
+
 						<link rel="preload" as="image" href="/img/hero/main1.webp" type="image/webp" />
 					</Head>
 					<Stack id="pc-wrap">
@@ -148,6 +153,9 @@ const withLayoutMain = (Component: any) => {
 						</Stack>
 
 						{heroSection}
+						<Stack className={'home-page'}>
+							<LeadingUniversities />
+						</Stack>
 						<PopularStudyDestinations />
 
 						<Stack id={'main'}>
@@ -157,7 +165,7 @@ const withLayoutMain = (Component: any) => {
 						<PublicFloatingControls />
 
 						<Stack id={'footer'} className="home-footer-shell">
-							<Footer variant="home" />
+							<Footer />
 						</Stack>
 					</Stack>
 				</>

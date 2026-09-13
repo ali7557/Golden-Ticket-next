@@ -8,10 +8,11 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import { useRouter } from 'next/router';
 import ScrollableFeed from 'react-scrollable-feed';
-import { ApolloError, useMutation } from '@apollo/client';
+import { ApolloError, useMutation, useReactiveVar } from '@apollo/client';
 import { Messages } from '../config';
 import { sweetErrorAlert } from '../sweetAlert';
 import { AI_CHAT } from '../../apollo/user/mutation';
+import { userVar } from '../../apollo/store';
 
 const popularQuestions = [
 	'Find Scholarships',
@@ -57,9 +58,12 @@ interface AiChatMutationVariables {
 }
 
 const Chat = () => {
+	const user = useReactiveVar(userVar);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const messageIdRef = useRef(0);
 	const requestInFlightRef = useRef(false);
+	const hasOpenedChatRef = useRef(false);
+	const greetingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const [messagesList, setMessagesList] = useState<AiChatMessage[]>([]);
 	const [messageInput, setMessageInput] = useState<string>('');
 	const [conversationId, setConversationId] = useState<string | null>(null);
@@ -67,21 +71,65 @@ const Chat = () => {
 	const [open, setOpen] = useState(false);
 	const [expanded, setExpanded] = useState(false);
 	const [openButton, setOpenButton] = useState(false);
+	const [launcherVisible, setLauncherVisible] = useState(false);
+	const [greetingVisible, setGreetingVisible] = useState(false);
 	const router = useRouter();
 	const [aiChat, { loading }] = useMutation<AiChatMutationData, AiChatMutationVariables>(AI_CHAT);
+	const displayName = user._id ? user.memberFullName?.trim() || user.memberNick?.trim() : '';
+	const greeting = displayName ? `Hi ${displayName}! \u{1F44B} Need help?` : 'Hi! \u{1F44B} Need help?';
 
 	/** LIFECYCLES **/
 	useEffect(() => {
+		const isHomepage = router.pathname === '/';
+		const updateLauncherVisibility = () => {
+			const isVisible = !isHomepage || window.scrollY >= 350;
+			setLauncherVisible(isVisible);
+			if (!isVisible) setGreetingVisible(false);
+		};
+
 		setOpen(false);
 		setExpanded(false);
 		setOpenButton(false);
+		updateLauncherVisibility();
 
 		const timeoutId = setTimeout(() => setOpenButton(true), 100);
-		return () => clearTimeout(timeoutId);
+		if (isHomepage) window.addEventListener('scroll', updateLauncherVisibility, { passive: true });
+
+		return () => {
+			clearTimeout(timeoutId);
+			if (isHomepage) window.removeEventListener('scroll', updateLauncherVisibility);
+		};
 	}, [router.pathname]);
+
+	useEffect(() => {
+		const clearGreetingTimer = () => {
+			if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+			greetingTimerRef.current = null;
+		};
+
+		clearGreetingTimer();
+		setGreetingVisible(false);
+		if (open) return clearGreetingTimer;
+
+		const showGreeting = () => {
+			setGreetingVisible(true);
+			greetingTimerRef.current = setTimeout(() => {
+				setGreetingVisible(false);
+				greetingTimerRef.current = setTimeout(showGreeting, 20000);
+			}, 4000);
+		};
+
+		greetingTimerRef.current = setTimeout(showGreeting, hasOpenedChatRef.current ? 10000 : 5000);
+
+		return clearGreetingTimer;
+	}, [open]);
 
 	/** HANDLERS **/
 	const handleOpenChat = () => {
+		hasOpenedChatRef.current = true;
+		if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
+		greetingTimerRef.current = null;
+		setGreetingVisible(false);
 		setOpen(true);
 	};
 
@@ -131,7 +179,7 @@ const Chat = () => {
 		}
 
 		if (normalizedMessage.includes('temporarily unavailable') || normalizedMessage.includes('failed to fetch')) {
-			return 'Golden Ticket AI is temporarily unavailable. Please try again shortly.';
+			return 'Nova is temporarily unavailable. Please try again shortly.';
 		}
 
 		return 'I couldn’t answer that right now. Please try again.';
@@ -201,17 +249,17 @@ const Chat = () => {
 		<Stack className="chatting">
 			{openButton && !open ? (
 				<button
-					className="chat-launcher"
+					className={`chat-launcher ${launcherVisible ? 'is-visible' : ''}`}
 					type="button"
 					onClick={handleOpenChat}
-					aria-label="Open Golden Ticket AI assistant"
+					aria-label="Open Nova AI assistant"
 				>
 					<span className="launcher-mascot-float" aria-hidden="true">
 						<GoldenRobotMascot />
 					</span>
 					<span className="launcher-online-dot" aria-hidden="true" />
-					<span className="chat-tooltip" role="tooltip">
-						AI Assistant
+					<span className={`chat-tooltip ${greetingVisible ? 'is-visible' : ''}`} role="tooltip" aria-hidden={!greetingVisible}>
+						<span>{greeting}</span>
 					</span>
 				</button>
 			) : null}
@@ -223,11 +271,11 @@ const Chat = () => {
 							<GoldenRobotMascot />
 						</div>
 						<div className="chat-header-copy">
-							<strong>Golden</strong>
+							<strong>Nova</strong>
 							<span>Your Study Abroad Assistant</span>
 							<div className="chat-status">
 								<i aria-hidden="true" />
-								<span>Online</span>
+								<span>Ready to help</span>
 							</div>
 						</div>
 					</div>
@@ -258,7 +306,7 @@ const Chat = () => {
 									<GoldenRobotMascot />
 								</div>
 								<div className="ai-welcome-bubble">
-									<strong>Hi, I&apos;m Golden.</strong>
+									<strong>Hi, I&apos;m Nova.</strong>
 									<p>
 										Get clear guidance on scholarships, universities, visas, applications, documents, and studying
 										abroad.
@@ -288,7 +336,7 @@ const Chat = () => {
 								))}
 								{loading ? (
 									<div className="message-row other-message" role="status">
-										<div className="msg-left">Golden Ticket AI is typing…</div>
+										<div className="msg-left">Nova is typing…</div>
 									</div>
 								) : null}
 							</div>
@@ -317,7 +365,7 @@ const Chat = () => {
 				<footer className="chat-composer">
 					<div className="composer-row">
 						<label className="sr-only" htmlFor="golden-ticket-ai-input">
-							Ask Golden Ticket AI
+							Ask Nova
 						</label>
 						<input
 							ref={inputRef}

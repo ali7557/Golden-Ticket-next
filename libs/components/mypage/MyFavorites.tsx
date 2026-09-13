@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { NextPage } from 'next';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Pagination, Stack, Typography } from '@mui/material';
-import PropertyCard from '../property/PropertyCard';
+import ScholarshipCard, { toScholarshipCardViewModel } from '../property/ScholarshipCard';
 import { Property } from '../../types/property/property';
 import { T } from '../../types/common';
 import { useMutation, useQuery } from '@apollo/client';
@@ -12,7 +11,6 @@ import { sweetMixinErrorAlert } from '../../sweetAlert';
 import { Messages } from '../../config';
 
 const MyFavorites: NextPage = () => {
-	const device = useDeviceDetect();
 	const [myFavorites, setMyFavorites] = useState<Property[]>([]);
 	const [total, setTotal] = useState<number>(0);
 	const [searchFavorites, setSearchFavorites] = useState<T>({ page: 1, limit: 6 });
@@ -28,6 +26,7 @@ const MyFavorites: NextPage = () => {
 	} = useQuery(GET_FAVORITES, {
 		fetchPolicy: 'network-only',
 		variables: { input: searchFavorites },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMyFavorites(data.getFavorites?.list);
@@ -54,10 +53,7 @@ const MyFavorites: NextPage = () => {
 		}
 	};
 
-	if (device === 'mobile') {
-		return <div>GOLDEN TICKET SAVED SCHOLARSHIPS MOBILE</div>;
-	} else {
-		return (
+	return (
 			<div id="my-favorites-page">
 				<Stack className="main-title-box">
 					<Stack className="right-box">
@@ -68,7 +64,8 @@ const MyFavorites: NextPage = () => {
 				<Stack className="favorites-list-box">
 					{myFavorites?.length ? (
 						myFavorites?.map((property: Property) => {
-							return <PropertyCard property={property} likePropertyHandler={likePropertyHandler} myFavorites={true} />;
+							const scholarship = toScholarshipCardViewModel(property);
+							return <ScholarshipCard scholarship={scholarship} likePropertyHandler={likePropertyHandler} key={scholarship.id} />;
 						})
 					) : (
 						<div className={'no-data'}>
@@ -89,15 +86,12 @@ const MyFavorites: NextPage = () => {
 							/>
 						</Stack>
 						<Stack className="total-result">
-							<Typography>
-								Total {total} favorite propert{total > 1 ? 'ies' : 'y'}
-							</Typography>
+							<Typography>{total} saved scholarship{total === 1 ? '' : 's'}</Typography>
 						</Stack>
 					</Stack>
 				) : null}
 			</div>
-		);
-	}
+	);
 };
 
 export default MyFavorites;

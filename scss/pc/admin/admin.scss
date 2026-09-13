@@ -1,542 +1,1724 @@
 #pc-wrap {
-  .MuiAppBar-root {
-    height: 64px;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    padding: 0 24px;
-    position: fixed;
-    left: auto;
-    box-shadow: none;
-    background: #fff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-    .settings-icon-admin {
-      margin-right: 15px;
-      color: #7b809a;
-      cursor: pointer;
-    }
-  }
-  .aside {
-    .logo-box {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      padding: 16px 0;
-      img {
-        width: 168px;
-        height: auto;
-        object-fit: contain;
-        object-position: left center;
-      }
-    }
-    .user {
-      background: #f5f5f5;
-    }
-    hr {
-      margin: 24px 0;
-    }
-    .MuiListItemIcon-root {
-      margin-right: 16px;
-    }
-  }
-  .user {
-    background: #f5f5f5;
-  }
-  .menu-list {
-    padding: 8px 24px 8px 32px;
-    li {
-      padding: 8px 16px 8px 28px;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    li.on {
-      font-weight: 600;
-      background: #FDF4F4;
-      color: #F54D56;
-      span {
-        color: #212121;
-      }
-    }
-  }
-  #bunker {
-    width: calc(100% - 280px);
-    margin-left: auto;
-    padding: 116px 24px;
-    align-items: center;
-    .flex-space {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .title {
-      margin-bottom: 24px;
-    }
-    .badge {
-      padding: 3px 8px;
-      font-weight: 500;
-      font-size: 12px;
-      border-radius: 4px;
-    }
-    .success {
-      color: #229a16;
-      background: rgba(84, 214, 44, 0.16);
-    }
-    .warning {
-      color: #f57c00;
-      //padding: 4px;
-      background: rgba(245, 124, 0, 0.1);
-      border-radius: 4px;
-    }
-    .error {
-      color: #B72136;
-      background: rgba(255, 72, 66, 0.16);
-    }
-    .block {
-      color: #ab47bc;
-      background: rgba(171, 71, 188, 0.1);
-      border-radius: 4px;
-    }
-    .delete {
-      background: #757575;
-      color: #fff;
-      border-radius: 4px;
-    }
-    .success-txt {
-      font-size: 14px;
-      color: #229a16;
-    }
-    .warning-txt {
-      font-size: 14px;
-      color: #f57c00;
-    }
-    .error-txt {
-      font-size: 14px;
-      color: #B72136;
-    }
-    .hacking-txt {
-      font-size: 14px;
-      color: #ab47bc;
-    }
-    .delete-txt {
-      font-size: 14px;
-      color: #757575;
-    }
-    .up {
-      color: rgba(45, 153, 255);
-      background: rgba(45, 153, 255, 0.3) ;
-    }
-    .down {
-      color: rgba(255, 48, 48);
-      background: rgba(255, 48, 48, 0.3);
-    }
-    .content {
-      width: 100%;
-      .no-data {
-        font-size: 16px;
-      }
-    }
-    .detail {
-      // width: 1080px;
-      min-width: 1080px;
-      align-items: center;
-      justify-content: center;
-      .back {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        margin-bottom: 24px;
-      }
-      .info-area {
-        flex-direction: row;
-        & > ul {
-          flex: 1;
-        }
-        li {
-          padding: 16px 24px;
-        }
-        hr {
-          margin: 6px 10px;
-          border-color: #bdbdbd;
-        }
-        span:first-child {
-          width: 220px;
-          min-width: 220px;
-        }
-        .active {
-          color: #229a16;
-          background: rgba(84, 214, 44, 0.16);
-        }
-        .warning {
-          color: #f57c00;
-          padding: 4px;
-          background: rgba(245, 124, 0, 0.1);
-          border-radius: 4px;
-        }
-        .error {
-          color: #B72136;
-          background: rgba(255, 72, 66, 0.16);
-        }
-        .hacking {
-          color: #ab47bc;
-          padding: 4px;
-          background: rgba(171, 71, 188, 0.1);
-          border-radius: 4px;
-        }
-      }
-      .MuiTabPanel-root {
-        padding: 0;
-        margin: 24px 0;
-      }
-      .banned-wrap {
-        & > div {
-          margin: 0 8px 8px 0;
-        }
-      }
-    }
-    .content-area {
-      strong {
-        margin: 0 3px;
-      }
-      .tit {
-        font-size: 20px;
-        padding: 32px 24px;
-      }
-      .btn-upload {
-        flex-direction: column;
-        .img-area {
-          img { width: 100%; }
-        }
-      }
-      .comment {
-        height: 150px;
-        textarea {
-          width: 50%;
-          height: 80%;
-          padding: 10px;
-          font-size: 14px;
-          border: 1px solid #eee;
-          border-radius: 4px;
-          resize: none;
-        }
-      }
-      .desc {
-        span {
-          color: #757575;
-          margin-right: 4px;
-        }
-      }
-    }
-    .user-area {
-      margin-bottom: 24px;
-      .user-id {
-        background: #f5f5f5;
-        border-radius: 30px;
-        padding: 0 8px;
-        margin-top: 8px;
-        text-align: center;
-      }
-      .connect {
-        height: min-content;
-        border-radius: 8px;
-        padding: 2px 6px;
-        margin-left: 10px;
-      }
-      .connect.online {
-        color: #229a16;
-        background: rgba(84, 214, 44, 0.16);
-      }
-      .connect.offline {
-        color: #b72136;
-        background: rgba(255, 72, 66, 0.16);
-      }
-    }
-    .input-area {
-      div:nth-child(1) {
-        margin-right: 16px;
-      }
-      .MuiInputAdornment-root {
-        button {
-          margin-right: 0;
-        }
-      }
-    }
-    .btn-wrap {
-      margin-top: 24px;
-      flex-direction: row;
-      justify-content: flex-end;
-      button {
-        font-weight: 500;
-      }
-      button:nth-child(2) {
-        color:#fff;
-        box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
-      }
-    }
-    .btn-complete {
-      color:#fff;
-      box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
-    }
-    .btn-action {
-      position: static;
-      font-weight: 500;
-      color: #fff;
-      border-radius: 8px;
-    }
-    .btn-add {
-      color: #fff;
-      font-weight: 500;
-      box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
-    }
-    .btn-cancel {
-      color: #757575;
-      border: 1px solid #eee;
-    }
-    .btn-upload {
-      border: 1px dashed #eee;
-    }
-    .btn-text { color: #e92c28; }
-    .btn-window {
-      color: #757575;
-      margin-left: 8px;
-      svg {
-        font-size: 20px;
-      }
-    }
-    .name a {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-    }
+	.MuiAppBar-root {
+		height: 64px;
+		display: flex;
+		flex-direction: row;
+		justify-content: flex-end;
+		padding: 0 24px;
+		position: fixed;
+		left: auto;
+		box-shadow: none;
+		background: #fff;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+		.settings-icon-admin {
+			margin-right: 15px;
+			color: #7b809a;
+			cursor: pointer;
+		}
+	}
+	.aside {
+		.logo-box {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			padding: 16px 0;
+			img {
+				width: 168px;
+				height: auto;
+				object-fit: contain;
+				object-position: left center;
+			}
+		}
+		.user {
+			background: #f5f5f5;
+		}
+		hr {
+			margin: 24px 0;
+		}
+		.MuiListItemIcon-root {
+			margin-right: 16px;
+		}
+	}
+	.user {
+		background: #f5f5f5;
+	}
+	.menu-list {
+		padding: 8px 24px 8px 32px;
+		li {
+			padding: 8px 16px 8px 28px;
+			border-radius: 4px;
+			font-size: 14px;
+		}
+		li.on {
+			font-weight: 600;
+			background: #fdf4f4;
+			color: #f54d56;
+			span {
+				color: #212121;
+			}
+		}
+	}
+	#bunker {
+		width: calc(100% - 280px);
+		margin-left: auto;
+		padding: 116px 24px;
+		align-items: center;
+		.flex-space {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.title {
+			margin-bottom: 24px;
+		}
+		.badge {
+			padding: 3px 8px;
+			font-weight: 500;
+			font-size: 12px;
+			border-radius: 4px;
+		}
+		.success {
+			color: #229a16;
+			background: rgba(84, 214, 44, 0.16);
+		}
+		.warning {
+			color: #f57c00;
+			//padding: 4px;
+			background: rgba(245, 124, 0, 0.1);
+			border-radius: 4px;
+		}
+		.error {
+			color: #b72136;
+			background: rgba(255, 72, 66, 0.16);
+		}
+		.block {
+			color: #ab47bc;
+			background: rgba(171, 71, 188, 0.1);
+			border-radius: 4px;
+		}
+		.delete {
+			background: #757575;
+			color: #fff;
+			border-radius: 4px;
+		}
+		.success-txt {
+			font-size: 14px;
+			color: #229a16;
+		}
+		.warning-txt {
+			font-size: 14px;
+			color: #f57c00;
+		}
+		.error-txt {
+			font-size: 14px;
+			color: #b72136;
+		}
+		.hacking-txt {
+			font-size: 14px;
+			color: #ab47bc;
+		}
+		.delete-txt {
+			font-size: 14px;
+			color: #757575;
+		}
+		.up {
+			color: rgba(45, 153, 255);
+			background: rgba(45, 153, 255, 0.3);
+		}
+		.down {
+			color: rgba(255, 48, 48);
+			background: rgba(255, 48, 48, 0.3);
+		}
+		.content {
+			width: 100%;
+			.no-data {
+				font-size: 16px;
+			}
+		}
+		.detail {
+			// width: 1080px;
+			min-width: 1080px;
+			align-items: center;
+			justify-content: center;
+			.back {
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				margin-bottom: 24px;
+			}
+			.info-area {
+				flex-direction: row;
+				& > ul {
+					flex: 1;
+				}
+				li {
+					padding: 16px 24px;
+				}
+				hr {
+					margin: 6px 10px;
+					border-color: #bdbdbd;
+				}
+				span:first-child {
+					width: 220px;
+					min-width: 220px;
+				}
+				.active {
+					color: #229a16;
+					background: rgba(84, 214, 44, 0.16);
+				}
+				.warning {
+					color: #f57c00;
+					padding: 4px;
+					background: rgba(245, 124, 0, 0.1);
+					border-radius: 4px;
+				}
+				.error {
+					color: #b72136;
+					background: rgba(255, 72, 66, 0.16);
+				}
+				.hacking {
+					color: #ab47bc;
+					padding: 4px;
+					background: rgba(171, 71, 188, 0.1);
+					border-radius: 4px;
+				}
+			}
+			.MuiTabPanel-root {
+				padding: 0;
+				margin: 24px 0;
+			}
+			.banned-wrap {
+				& > div {
+					margin: 0 8px 8px 0;
+				}
+			}
+		}
+		.content-area {
+			strong {
+				margin: 0 3px;
+			}
+			.tit {
+				font-size: 20px;
+				padding: 32px 24px;
+			}
+			.btn-upload {
+				flex-direction: column;
+				.img-area {
+					img {
+						width: 100%;
+					}
+				}
+			}
+			.comment {
+				height: 150px;
+				textarea {
+					width: 50%;
+					height: 80%;
+					padding: 10px;
+					font-size: 14px;
+					border: 1px solid #eee;
+					border-radius: 4px;
+					resize: none;
+				}
+			}
+			.desc {
+				span {
+					color: #757575;
+					margin-right: 4px;
+				}
+			}
+		}
+		.user-area {
+			margin-bottom: 24px;
+			.user-id {
+				background: #f5f5f5;
+				border-radius: 30px;
+				padding: 0 8px;
+				margin-top: 8px;
+				text-align: center;
+			}
+			.connect {
+				height: min-content;
+				border-radius: 8px;
+				padding: 2px 6px;
+				margin-left: 10px;
+			}
+			.connect.online {
+				color: #229a16;
+				background: rgba(84, 214, 44, 0.16);
+			}
+			.connect.offline {
+				color: #b72136;
+				background: rgba(255, 72, 66, 0.16);
+			}
+		}
+		.input-area {
+			div:nth-child(1) {
+				margin-right: 16px;
+			}
+			.MuiInputAdornment-root {
+				button {
+					margin-right: 0;
+				}
+			}
+		}
+		.btn-wrap {
+			margin-top: 24px;
+			flex-direction: row;
+			justify-content: flex-end;
+			button {
+				font-weight: 500;
+			}
+			button:nth-child(2) {
+				color: #fff;
+				box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
+			}
+		}
+		.btn-complete {
+			color: #fff;
+			box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
+		}
+		.btn-action {
+			position: static;
+			font-weight: 500;
+			color: #fff;
+			border-radius: 8px;
+		}
+		.btn-add {
+			color: #fff;
+			font-weight: 500;
+			box-shadow: rgb(255 48 48 / 24%) 0px 8px 16px 0px;
+		}
+		.btn-cancel {
+			color: #757575;
+			border: 1px solid #eee;
+		}
+		.btn-upload {
+			border: 1px dashed #eee;
+		}
+		.btn-text {
+			color: #e92c28;
+		}
+		.btn-window {
+			color: #757575;
+			margin-left: 8px;
+			svg {
+				font-size: 20px;
+			}
+		}
+		.name a {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+		}
 
-    .table-wrap {
-      background: #fff;
-      border-radius: 4px;
-      box-shadow: rgb(145 158 171 / 20%) 0px 0px 2px 0px, rgb(145 158 171 / 12%) 0px 12px 24px -4px;
-      .tab-menu {
-        display: flex;
-        flex-direction: row;
-        padding: 0 24px;
-        li {
-          width: auto;
-          height: 48px;
-          cursor: pointer;
-          padding: 12px 16px;
-          color: #bdbdbd;
-          font-size: 14px;
-        }
-        li.on {
-          font-weight: 500;
-          color: #e92c28;
-          border-bottom: 2px solid #e92c28;
-        }
-      }
-      &.check-table-wrap {
-        th:nth-child(1),td:first-child {
-          width: 50px;
-          padding: 0 0 0 15px;
-        }
-      }
-      thead {
-        tr {
-          background: #fafafa;
-        }
-        th {
-          font-weight: bold;
-          color: #374151;
-          font-size: 14px;
-          border-bottom: 1px solid #eee;
-        }
-        th:last-child {
-          padding-right: 24px;
-        }
-        th:first-child {
-          padding-left: 24px;
-        }
-      }
-      tbody {
-        color: #616161;
-        tr {
-          border-bottom: 1px solid #eee;
-        }
-        tr:last-child {
-          border-bottom: 0;
-        }
-        th:first-child {
-          padding-left: 24px;
-        }
-        td {
-          padding: 12px 16px;
-          border-bottom: 0;
-          font-size: 14px;
-          color: #616161;
-          &.info {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-          }
-          &.info-community {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            a:visited {
-              color: #959595;
-            }
-          }
-          .img-box {
-            width: 80px;
-            height: 80px;
-          }
-          p.text-ellipsis {
-            width: 280px;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-          }
-        }
-        td:first-child {
-          padding-left: 24px;
-        }
-      }
-      .flex-box {
-        button {
-          color: #e92c28;
-          font-weight: 500;
-          margin-right: 8px;
-        }
-        button:last-child { margin-right:0; }
-      }
-      .edit-options {
-        padding: 25px;
-        .option-wrap {
-          margin-bottom: 40px;
-          .tit {
-            height: 40px;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            background: #f5f5f5;
-            border-radius: 4px;
-            padding: 2px 16px;
-          }
-          .notice {
-            margin: 6px 0 0 30px;
-            color: #bdbdbd;
-          }
-        }
-        .option {
-          flex-flow: row wrap;
-          label {
-            width:301px;
-            height: 48px;
-            padding-right: 8px;
-            color: #616161;
-            span { font-size: 14px; }
-          }
-        }
-      }
-    }
-    .tit {
-      flex-direction: row;
-      font-size: 28px;
-      font-weight: bold;
-      // margin-bottom: 24px;
-    }
-    .info-area {
-      flex-direction: row;
-    }
-    .search-area {
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-end;
-      img {
-        cursor: pointer;
-      }
-      .MuiOutlinedInput-root {
-        height: 48px;
-        background: #fff;
-        font-size: 14px;
-      }
-      .MuiTableCell-root {
-        padding: 12px 20px;
-        border-bottom: 1px solid #eee;
-      }
-      .MuiToolbar-root {
-        align-items: center;
-      }
-    }
-    .btn-action-wrap {
-      display: flex;
-      flex-direction: row;
-      button {
-        height: 44px;
-        background: #fff;
-        border: 1px solid #eee;
-        color: #757575;
-        margin-right: 8px;
-      }
-      thead { font-weight: 600; }
-    }
-    .MuiTabPanel-root {
-      padding: 0;
-    }
-    .MuiTableContainer-root {
-      box-shadow: none;
-    }
-  }
+		.table-wrap {
+			background: #fff;
+			border-radius: 4px;
+			box-shadow: rgb(145 158 171 / 20%) 0px 0px 2px 0px, rgb(145 158 171 / 12%) 0px 12px 24px -4px;
+			.tab-menu {
+				display: flex;
+				flex-direction: row;
+				padding: 0 24px;
+				li {
+					width: auto;
+					height: 48px;
+					cursor: pointer;
+					padding: 12px 16px;
+					color: #bdbdbd;
+					font-size: 14px;
+				}
+				li.on {
+					font-weight: 500;
+					color: #e92c28;
+					border-bottom: 2px solid #e92c28;
+				}
+			}
+			&.check-table-wrap {
+				th:nth-child(1),
+				td:first-child {
+					width: 50px;
+					padding: 0 0 0 15px;
+				}
+			}
+			thead {
+				tr {
+					background: #fafafa;
+				}
+				th {
+					font-weight: bold;
+					color: #374151;
+					font-size: 14px;
+					border-bottom: 1px solid #eee;
+				}
+				th:last-child {
+					padding-right: 24px;
+				}
+				th:first-child {
+					padding-left: 24px;
+				}
+			}
+			tbody {
+				color: #616161;
+				tr {
+					border-bottom: 1px solid #eee;
+				}
+				tr:last-child {
+					border-bottom: 0;
+				}
+				th:first-child {
+					padding-left: 24px;
+				}
+				td {
+					padding: 12px 16px;
+					border-bottom: 0;
+					font-size: 14px;
+					color: #616161;
+					&.info {
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+					}
+					&.info-community {
+						display: flex;
+						flex-direction: row;
+						align-items: center;
+						a:visited {
+							color: #959595;
+						}
+					}
+					.img-box {
+						width: 80px;
+						height: 80px;
+					}
+					p.text-ellipsis {
+						width: 280px;
+						overflow: hidden;
+						white-space: nowrap;
+						text-overflow: ellipsis;
+					}
+				}
+				td:first-child {
+					padding-left: 24px;
+				}
+			}
+			.flex-box {
+				button {
+					color: #e92c28;
+					font-weight: 500;
+					margin-right: 8px;
+				}
+				button:last-child {
+					margin-right: 0;
+				}
+			}
+			.edit-options {
+				padding: 25px;
+				.option-wrap {
+					margin-bottom: 40px;
+					.tit {
+						height: 40px;
+						flex-direction: row;
+						align-items: center;
+						justify-content: space-between;
+						margin-bottom: 8px;
+						background: #f5f5f5;
+						border-radius: 4px;
+						padding: 2px 16px;
+					}
+					.notice {
+						margin: 6px 0 0 30px;
+						color: #bdbdbd;
+					}
+				}
+				.option {
+					flex-flow: row wrap;
+					label {
+						width: 301px;
+						height: 48px;
+						padding-right: 8px;
+						color: #616161;
+						span {
+							font-size: 14px;
+						}
+					}
+				}
+			}
+		}
+		.tit {
+			flex-direction: row;
+			font-size: 28px;
+			font-weight: bold;
+			// margin-bottom: 24px;
+		}
+		.info-area {
+			flex-direction: row;
+		}
+		.search-area {
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-end;
+			img {
+				cursor: pointer;
+			}
+			.MuiOutlinedInput-root {
+				height: 48px;
+				background: #fff;
+				font-size: 14px;
+			}
+			.MuiTableCell-root {
+				padding: 12px 20px;
+				border-bottom: 1px solid #eee;
+			}
+			.MuiToolbar-root {
+				align-items: center;
+			}
+		}
+		.btn-action-wrap {
+			display: flex;
+			flex-direction: row;
+			button {
+				height: 44px;
+				background: #fff;
+				border: 1px solid #eee;
+				color: #757575;
+				margin-right: 8px;
+			}
+			thead {
+				font-weight: 600;
+			}
+		}
+		.MuiTabPanel-root {
+			padding: 0;
+		}
+		.MuiTableContainer-root {
+			box-shadow: none;
+		}
+	}
 }
 
 .right-dashboard-settings {
-  position: relative;
-  padding: 0 10px;
-  width: 360px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  .top {
-    position: relative;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-    box-sizing: border-box;
-    h5 {
-      font-size: 20px;
-      font-family: $font;
-    }
-    p {
-      color: #344767;
-      font-family: $font;
-    }
-    .close-icon {
-      position: absolute;
-      right: 8px;
-      cursor: pointer;
-      font-size: 20px;
-    }
-  }
-  .main {
-    position: relative;
-    padding: 16px 24px 24px 24px;
-    width: 100%;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    .switch-box {
-      width: 100%;
-      height: auto;
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      h6 {
-        font-size: 16px;
-        font-family: $font ;
-        font-weight: 600;
-      }
-    }
-  }
+	position: relative;
+	padding: 0 10px;
+	width: 360px;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	.top {
+		position: relative;
+		padding: 24px;
+		display: flex;
+		flex-direction: column;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+		box-sizing: border-box;
+		h5 {
+			font-size: 20px;
+			font-family: $font;
+		}
+		p {
+			color: #344767;
+			font-family: $font;
+		}
+		.close-icon {
+			position: absolute;
+			right: 8px;
+			cursor: pointer;
+			font-size: 20px;
+		}
+	}
+	.main {
+		position: relative;
+		padding: 16px 24px 24px 24px;
+		width: 100%;
+		height: auto;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		.switch-box {
+			width: 100%;
+			height: auto;
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			h6 {
+				font-size: 16px;
+				font-family: $font;
+				font-weight: 600;
+			}
+		}
+	}
+}
+
+.scholarship-admin-page {
+	.scholarship-admin-heading {
+		margin-bottom: 24px;
+		gap: 6px;
+	}
+	.table-wrap {
+		overflow: hidden;
+	}
+	.scholarship-status-tabs {
+		padding: 16px 20px 0;
+		gap: 4px;
+		overflow-x: auto;
+		button {
+			min-width: max-content;
+			color: #667085;
+			text-transform: capitalize;
+			border-radius: 8px 8px 0 0;
+		}
+		button.on {
+			color: #6941c6;
+			background: #f4f0ff;
+			font-weight: 700;
+		}
+	}
+	.scholarship-admin-filters {
+		padding: 18px 20px;
+		gap: 12px;
+		align-items: center;
+		flex-wrap: wrap;
+		border-block: 1px solid #eaecf0;
+		.MuiTextField-root {
+			min-width: 160px;
+			flex: 1 1 180px;
+		}
+		.MuiFormControl-root {
+			min-width: 130px;
+		}
+	}
+	.scholarship-review-table {
+		th {
+			padding: 13px 12px;
+			color: #475467;
+			background: #f9fafb;
+			font-size: 12px;
+			font-weight: 700;
+			white-space: nowrap;
+		}
+		td {
+			padding: 14px 12px;
+			color: #344054;
+			vertical-align: middle;
+		}
+		strong {
+			display: inline-block;
+			max-width: 220px;
+			color: #101828;
+			font-size: 13px;
+			line-height: 1.35;
+		}
+		.record-id {
+			color: #667085;
+			font-family: monospace;
+			font-size: 12px;
+		}
+		.MuiAvatar-root {
+			width: 46px;
+			height: 46px;
+			background: #f2f4f7;
+		}
+		.MuiChip-root {
+			margin-left: 6px;
+		}
+	}
+	.scholarship-row-actions {
+		gap: 5px;
+		flex-wrap: wrap;
+		min-width: 210px;
+	}
+	.status-pill {
+		margin: 0;
+		font-weight: 700;
+		background: #f2f4f7;
+	}
+	.status-pending_review {
+		color: #b54708;
+		background: #fffaeb;
+	}
+	.status-published {
+		color: #027a48;
+		background: #ecfdf3;
+	}
+	.status-rejected {
+		color: #b42318;
+		background: #fef3f2;
+	}
+	.status-archived,
+	.status-closed {
+		color: #475467;
+		background: #f2f4f7;
+	}
+	.scholarship-loading {
+		padding: 56px 20px;
+		text-align: center;
+		color: #667085;
+	}
+}
+
+.scholarship-review-dialog {
+	.review-image {
+		width: 150px;
+		height: 96px;
+		object-fit: cover;
+		border-radius: 10px;
+		background: #f2f4f7;
+	}
+	.review-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px 24px;
+	}
+	.review-grid div {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.review-grid b {
+		color: #667085;
+		font-size: 12px;
+		text-transform: uppercase;
+	}
+	.review-grid span {
+		color: #101828;
+	}
+}
+
+.provider-applications-page {
+	.provider-applications-identity {
+		min-width: 230px;
+		.MuiAvatar-root { flex: 0 0 auto; }
+		strong { display: block; }
+	}
+	.provider-applications-table td { vertical-align: middle; }
+	.status-pending { color: #b54708; background: #fffaeb; }
+	.status-verified { color: #027a48; background: #ecfdf3; }
+	.status-rejected { color: #b42318; background: #fef3f2; }
+	.status-suspended { color: #475467; background: #f2f4f7; }
+}
+
+.provider-applications-dialog {
+	.provider-applications-dialog-identity {
+		.MuiAvatar-root { width: 72px; height: 72px; }
+	}
+	.provider-applications-description {
+		margin-top: 6px;
+		white-space: pre-wrap;
+	}
+	.provider-applications-documents {
+		margin-top: 10px;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 12px;
+		a, .provider-applications-invalid-document {
+			min-width: 0;
+			padding: 10px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			border: 1px solid #eaecf0;
+			border-radius: 10px;
+			color: #6941c6;
+			background: #fff;
+			text-decoration: none;
+			word-break: break-word;
+		}
+		a:hover { border-color: #b9a5e8; background: #faf8ff; }
+		img { width: 100%; height: 96px; border-radius: 7px; object-fit: cover; background: #f2f4f7; }
+		span { display: flex; align-items: center; gap: 5px; }
+		svg { width: 16px; height: 16px; }
+		.provider-applications-invalid-document { color: #667085; background: #f9fafb; }
+	}
+}
+
+@media (max-width: 900px) {
+	.scholarship-admin-page .scholarship-admin-filters {
+		align-items: stretch;
+		flex-direction: column;
+	}
+	.scholarship-admin-page .scholarship-admin-filters .MuiTextField-root {
+		flex-basis: auto;
+	}
+	.scholarship-review-dialog .review-grid {
+		grid-template-columns: 1fr;
+	}
+	.provider-applications-dialog .provider-applications-documents {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Mobile admin shell and member cards. Desktop admin remains governed by the rules above. */
+#pc-wrap.admin {
+	.admin-mobile-toolbar,
+	.member-mobile-list {
+		display: none;
+	}
+}
+
+@media (max-width: 767px) {
+	#pc-wrap.admin {
+		min-height: 100dvh;
+		background: #f4f7fb;
+		color: #0b2545;
+
+		.admin-app-bar.MuiAppBar-root {
+			width: 100% !important;
+			height: 58px;
+			padding: 0;
+			background: #ffffff;
+			border-bottom: 1px solid #dce4ee;
+			z-index: 1200;
+		}
+		.admin-desktop-toolbar {
+			display: none;
+		}
+		.admin-mobile-toolbar {
+			width: 100%;
+			min-height: 58px;
+			padding: 0 12px 0 16px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.admin-mobile-logo {
+			width: 142px;
+			height: 42px;
+			object-fit: contain;
+			object-position: left center;
+		}
+		.admin-mobile-profile.MuiIconButton-root {
+			width: 42px;
+			height: 42px;
+			padding: 3px;
+		}
+		.admin-mobile-profile .MuiAvatar-root {
+			width: 34px;
+			height: 34px;
+		}
+		.admin-mobile-menu-button.MuiIconButton-root {
+			width: 44px;
+			height: 44px;
+			color: #0b2545;
+			border-radius: 10px;
+		}
+		.aside {
+			display: none;
+		}
+
+		#bunker {
+			width: 100%;
+			min-width: 0;
+			margin: 0;
+			padding: 82px 16px 32px;
+			box-sizing: border-box;
+		}
+		#bunker .content {
+			min-width: 0;
+		}
+		#bunker .content > .tit {
+			margin-bottom: 16px;
+			color: #0b2545;
+			font-size: 24px;
+			line-height: 1.25;
+		}
+		#bunker .table-wrap {
+			border: 1px solid #dce4ee;
+			border-radius: 12px;
+			box-shadow: 0 6px 18px rgba(11, 37, 69, 0.06);
+			overflow: hidden;
+		}
+		#bunker .table-wrap .tab-menu {
+			padding: 0 8px;
+			overflow-x: auto;
+		}
+		#bunker .table-wrap .tab-menu li {
+			min-width: max-content;
+			height: 46px;
+			padding: 11px 10px;
+			color: #64748b;
+		}
+		#bunker .table-wrap .tab-menu li.on {
+			color: #0b2545;
+			border-bottom-color: #d4a72c;
+			font-weight: 700;
+		}
+		#bunker .search-area {
+			margin: 16px !important;
+			gap: 10px;
+			flex-direction: column;
+			align-items: stretch;
+		}
+		#bunker .search-area .MuiOutlinedInput-root,
+		#bunker .search-area .MuiInputBase-root {
+			width: 100%;
+			margin-left: 0;
+		}
+		#bunker .member-list-panel > .MuiTableContainer-root {
+			display: none;
+		}
+		#bunker .member-mobile-list {
+			padding: 12px;
+			display: grid;
+			gap: 12px;
+		}
+		#bunker .member-mobile-card {
+			padding: 16px;
+			border: 1px solid #dce4ee;
+			border-radius: 10px;
+			background: #ffffff;
+		}
+		#bunker .member-mobile-identity {
+			align-items: center;
+			gap: 12px;
+		}
+		#bunker .member-mobile-identity .MuiAvatar-root {
+			width: 46px;
+			height: 46px;
+		}
+		#bunker .member-mobile-name {
+			min-width: 0;
+		}
+		#bunker .member-mobile-name a {
+			display: block;
+			overflow: hidden;
+			color: #0b2545;
+			font-size: 16px;
+			font-weight: 700;
+			text-decoration: none;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		#bunker .member-mobile-name p {
+			margin-top: 2px;
+			color: #64748b;
+			font-size: 13px;
+		}
+		#bunker .member-mobile-details {
+			margin: 14px 0;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px 16px;
+		}
+		#bunker .member-mobile-details > div {
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+		#bunker .member-mobile-details span {
+			color: #64748b;
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+		#bunker .member-mobile-details strong {
+			overflow: hidden;
+			color: #0b2545;
+			font-size: 13px;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		#bunker .member-mobile-actions {
+			gap: 8px;
+			flex-wrap: wrap;
+		}
+		#bunker .member-mobile-action.MuiButton-root {
+			min-height: 38px;
+			padding: 7px 11px;
+			flex: 1 1 130px;
+			border: 1px solid #0b2545;
+			border-radius: 8px;
+			background: #0b2545;
+			color: #ffffff;
+			font-size: 12px;
+			font-weight: 700;
+			text-transform: none;
+		}
+		#bunker .member-mobile-status.MuiButton-root {
+			border-color: #cbd5e1;
+			background: #ffffff;
+			color: #0b2545;
+		}
+		#bunker .member-mobile-empty {
+			padding: 30px 12px;
+			color: #64748b;
+			text-align: center;
+		}
+		#bunker .MuiTablePagination-root {
+			color: #334155;
+		}
+		#bunker .MuiTablePagination-toolbar {
+			padding: 8px;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+		#bunker .MuiTablePagination-spacer {
+			display: none;
+		}
+	}
+
+	.admin-mobile-drawer .MuiDrawer-paper {
+		width: 84vw;
+		max-width: 300px;
+		box-sizing: border-box;
+		background: #ffffff;
+		color: #0b2545;
+	}
+	.admin-mobile-drawer-heading {
+		min-height: 64px;
+		padding: 8px 10px 8px 18px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1px solid #dce4ee;
+	}
+	.admin-mobile-drawer-heading img {
+		width: 150px;
+		height: 44px;
+		object-fit: contain;
+		object-position: left center;
+	}
+	.admin-mobile-drawer-heading .MuiIconButton-root {
+		color: #0b2545;
+	}
+	.admin-mobile-drawer-user {
+		margin: 16px;
+		padding: 12px;
+		gap: 11px;
+		border: 1px solid #dce4ee;
+		border-radius: 10px;
+		background: #f4f7fb;
+	}
+	.admin-mobile-user-name {
+		color: #0b2545;
+		font-size: 14px;
+		font-weight: 700;
+	}
+	.admin-mobile-user-phone {
+		color: #64748b;
+		font-size: 12px;
+	}
+	.admin-mobile-drawer .menu_wrap .menu {
+		color: #334155;
+	}
+	.admin-mobile-drawer .menu_wrap .menu.on {
+		color: #0b2545;
+		background: #eef3f8;
+	}
+	.admin-mobile-drawer .menu-list {
+		padding: 4px 16px 8px 38px;
+	}
+	.admin-mobile-drawer .menu-list li.on {
+		color: #0b2545;
+		background: #f5f8fb;
+		border-left: 3px solid #d4a72c;
+	}
+	.admin-mobile-drawer .menu-list li.on span {
+		color: #0b2545;
+	}
+}
+
+@media (max-width: 767px) {
+	/* Shared phone layout for every admin list page. */
+	#pc-wrap.admin #bunker {
+		.scholarship-admin-heading {
+			margin-bottom: 16px;
+			gap: 5px;
+		}
+		.scholarship-admin-heading > p {
+			color: #64748b;
+			font-size: 13px;
+			line-height: 1.5;
+		}
+		.title.flex_space,
+		.title.flex-space {
+			margin-bottom: 16px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+		}
+		.title h2 {
+			min-width: 0;
+			color: #0b2545;
+			font-size: 24px;
+			font-weight: 700;
+			line-height: 1.25;
+		}
+		.btn_add.MuiButton-root,
+		.btn-add.MuiButton-root {
+			min-width: max-content;
+			min-height: 42px;
+			padding: 8px 13px;
+			border-radius: 8px;
+			background: #0b2545;
+			box-shadow: none;
+			color: #ffffff;
+		}
+		.scholarship-status-tabs {
+			padding: 8px 8px 0;
+			gap: 2px;
+			overflow-x: auto;
+			scrollbar-width: thin;
+		}
+		.scholarship-status-tabs button {
+			min-height: 42px;
+			padding: 7px 10px;
+			color: #64748b;
+			font-size: 12px;
+			white-space: nowrap;
+		}
+		.scholarship-status-tabs button.on {
+			border-bottom: 2px solid #d4a72c;
+			border-radius: 6px 6px 0 0;
+			background: #eef3f8;
+			color: #0b2545;
+		}
+		.scholarship-admin-filters {
+			padding: 16px;
+			gap: 10px;
+			align-items: stretch;
+			flex-direction: column;
+		}
+		.scholarship-admin-filters .MuiTextField-root,
+		.scholarship-admin-filters .MuiFormControl-root,
+		.scholarship-admin-filters .MuiButton-root {
+			width: 100%;
+			min-width: 0;
+			flex-basis: auto;
+		}
+		.scholarship-admin-filters .MuiButton-contained {
+			min-height: 42px;
+			background: #0b2545;
+		}
+		.search-area .MuiSelect-select,
+		.search-area .MuiOutlinedInput-input {
+			min-width: 0;
+			box-sizing: border-box;
+		}
+		.search-area > .MuiInputBase-root {
+			margin-right: 0;
+		}
+		.MuiAlert-root {
+			margin: 12px;
+			max-width: calc(100% - 24px);
+			box-sizing: border-box;
+		}
+		.scholarship-loading {
+			padding: 36px 16px;
+		}
+
+		/* Shared table-to-card transformation. The desktop table DOM and actions stay intact. */
+		.scholarship-admin-page .scholarship-review-table,
+		.community-admin-page .MuiTableContainer-root,
+		.faq-admin-page .MuiTableContainer-root,
+		.notice-admin-page .MuiTableContainer-root {
+			padding: 12px;
+			overflow: visible;
+			box-sizing: border-box;
+		}
+		.scholarship-admin-page .scholarship-review-table table,
+		.community-admin-page .MuiTableContainer-root table,
+		.faq-admin-page .MuiTableContainer-root table,
+		.notice-admin-page .MuiTableContainer-root table,
+		.scholarship-admin-page .scholarship-review-table tbody,
+		.community-admin-page .MuiTableContainer-root tbody,
+		.faq-admin-page .MuiTableContainer-root tbody,
+		.notice-admin-page .MuiTableContainer-root tbody {
+			width: 100% !important;
+			min-width: 0 !important;
+			display: block;
+		}
+		.scholarship-admin-page .scholarship-review-table thead,
+		.community-admin-page .MuiTableContainer-root thead,
+		.faq-admin-page .MuiTableContainer-root thead,
+		.notice-admin-page .MuiTableContainer-root thead {
+			display: none;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody tr,
+		.community-admin-page .MuiTableContainer-root tbody tr,
+		.faq-admin-page .MuiTableContainer-root tbody tr,
+		.notice-admin-page .MuiTableContainer-root tbody tr {
+			width: 100%;
+			margin-bottom: 12px;
+			padding: 14px;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 11px 16px;
+			box-sizing: border-box;
+			border: 1px solid #dce4ee;
+			border-radius: 10px;
+			background: #ffffff;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody tr:last-child,
+		.community-admin-page .MuiTableContainer-root tbody tr:last-child,
+		.faq-admin-page .MuiTableContainer-root tbody tr:last-child,
+		.notice-admin-page .MuiTableContainer-root tbody tr:last-child {
+			margin-bottom: 0;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody td,
+		.community-admin-page .MuiTableContainer-root tbody td,
+		.faq-admin-page .MuiTableContainer-root tbody td,
+		.notice-admin-page .MuiTableContainer-root tbody td {
+			min-width: 0;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: flex-start;
+			border: 0;
+			color: #334155;
+			font-size: 13px;
+			line-height: 1.4;
+			word-break: break-word;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody td::before,
+		.community-admin-page .MuiTableContainer-root tbody td::before,
+		.faq-admin-page .MuiTableContainer-root tbody td::before,
+		.notice-admin-page .MuiTableContainer-root tbody td::before {
+			margin-bottom: 3px;
+			color: #64748b;
+			font-size: 10px;
+			font-weight: 750;
+			letter-spacing: 0.055em;
+			line-height: 1.2;
+			text-transform: uppercase;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody td[colspan],
+		.community-admin-page .MuiTableContainer-root tbody td[colspan] {
+			padding: 22px 8px;
+			grid-column: 1 / -1;
+			align-items: center;
+		}
+		.scholarship-admin-page .scholarship-review-table tbody td[colspan]::before,
+		.community-admin-page .MuiTableContainer-root tbody td[colspan]::before {
+			display: none;
+		}
+		.scholarship-row-actions {
+			width: 100%;
+			min-width: 0;
+			gap: 7px;
+			flex-wrap: wrap;
+		}
+		.scholarship-row-actions .MuiButton-root {
+			min-height: 38px;
+			margin: 0;
+			padding: 6px 10px;
+			flex: 1 1 82px;
+			border-radius: 8px;
+			white-space: nowrap;
+		}
+		.scholarship-row-actions .MuiButton-contained:not(.MuiButton-containedError) {
+			background: #0b2545;
+		}
+		.status-pill.MuiChip-root {
+			margin: 0;
+		}
+		.provider-applications-identity {
+			width: 100%;
+			min-width: 0;
+		}
+		.provider-applications-identity > div {
+			min-width: 0;
+		}
+		.record-id {
+			max-width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.btn-window,
+		.btn_window {
+			margin-left: 2px;
+		}
+
+		/* Scholarship submissions: important identity and actions span the card. */
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(1)::before { content: 'ID'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(2)::before { content: 'Scholarship'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(3)::before { content: 'Provider'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(4)::before { content: 'Country'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(5)::before { content: 'Degree Level'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(6)::before { content: 'Funding'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(7)::before { content: 'Submitted By'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(8)::before { content: 'Deadline'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(9)::before { content: 'Status'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(10)::before { content: 'Updated'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(11)::before { content: 'Actions'; }
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(2),
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(11) { grid-column: 1 / -1; }
+
+		/* Mentor applications. */
+		.mentor-applications-page .scholarship-review-table td:nth-child(1)::before { content: 'Mentor'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(2)::before { content: 'Home Country'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(3)::before { content: 'Expertise'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(4)::before { content: 'Availability'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(5)::before { content: 'Status'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(6)::before { content: 'Submitted'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(7)::before { content: 'Actions'; }
+		.mentor-applications-page .scholarship-review-table td:nth-child(1),
+		.mentor-applications-page .scholarship-review-table td:nth-child(3),
+		.mentor-applications-page .scholarship-review-table td:nth-child(7) { grid-column: 1 / -1; }
+
+		/* Provider applications. */
+		.provider-applications-page .scholarship-review-table td:nth-child(1)::before { content: 'Organization'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(2)::before { content: 'Type'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(3)::before { content: 'Country'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(4)::before { content: 'Email'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(5)::before { content: 'Status'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(6)::before { content: 'Submitted'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(7)::before { content: 'Actions'; }
+		.provider-applications-page .scholarship-review-table td:nth-child(1),
+		.provider-applications-page .scholarship-review-table td:nth-child(4),
+		.provider-applications-page .scholarship-review-table td:nth-child(7) { grid-column: 1 / -1; }
+
+		/* Community articles. */
+		.community-admin-page .MuiTableContainer-root td:nth-child(1)::before { content: 'Article ID'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(2)::before { content: 'Title'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(3)::before { content: 'Category'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(4)::before { content: 'Writer'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(5)::before { content: 'Views'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(6)::before { content: 'Likes'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(7)::before { content: 'Created'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(8)::before { content: 'Status / Action'; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(1),
+		.community-admin-page .MuiTableContainer-root td:nth-child(2),
+		.community-admin-page .MuiTableContainer-root td:nth-child(4),
+		.community-admin-page .MuiTableContainer-root td:nth-child(8) { grid-column: 1 / -1; }
+		.community-admin-page .MuiTableContainer-root td:nth-child(8) .MuiButton-root { min-height: 38px; border-radius: 8px; }
+
+		/* FAQ placeholder rows retain all current controls and values. */
+		.faq-admin-page .MuiTableContainer-root td:nth-child(1)::before { content: 'Category'; }
+		.faq-admin-page .MuiTableContainer-root td:nth-child(2)::before { content: 'Title'; }
+		.faq-admin-page .MuiTableContainer-root td:nth-child(3)::before { content: 'Writer'; }
+		.faq-admin-page .MuiTableContainer-root td:nth-child(4)::before { content: 'Date'; }
+		.faq-admin-page .MuiTableContainer-root td:nth-child(5)::before { content: 'Status'; }
+		.faq-admin-page .MuiTableContainer-root td:nth-child(2),
+		.faq-admin-page .MuiTableContainer-root td:nth-child(3),
+		.faq-admin-page .MuiTableContainer-root td:nth-child(5) { grid-column: 1 / -1; }
+
+		/* Notice rows. */
+		.notice-admin-page .MuiTableContainer-root td:nth-child(1)::before { content: 'Select'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(2)::before { content: 'Category'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(3)::before { content: 'Title'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(4)::before { content: 'ID'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(5)::before { content: 'Writer'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(6)::before { content: 'Date'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(7)::before { content: 'Views'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(8)::before { content: 'Actions'; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(3),
+		.notice-admin-page .MuiTableContainer-root td:nth-child(5),
+		.notice-admin-page .MuiTableContainer-root td:nth-child(8) { grid-column: 1 / -1; }
+		.notice-admin-page .MuiTableContainer-root td:nth-child(8) { flex-direction: row; align-items: center; gap: 4px; }
+
+		/* Dialogs remain usable at phone widths. */
+		.scholarship-review-dialog .MuiDialog-paper,
+		.mentor-applications-dialog .MuiDialog-paper,
+		.provider-applications-dialog .MuiDialog-paper {
+			margin: 16px;
+			width: calc(100% - 32px);
+			max-height: calc(100dvh - 32px);
+		}
+		.MuiDialogActions-root {
+			padding: 12px 16px;
+			flex-wrap: wrap;
+		}
+		.MuiDialogActions-root .scholarship-row-actions {
+			flex: 1 1 100%;
+		}
+	}
+
+	/* Drawer polish lives outside #pc-wrap because MUI renders it in a portal. */
+	.admin-mobile-drawer-heading {
+		min-height: 58px;
+		padding: 6px 8px 6px 16px;
+	}
+	.admin-mobile-drawer-heading img {
+		width: 138px;
+		height: 40px;
+	}
+	.admin-mobile-drawer-user {
+		margin: 12px 14px;
+		display: flex;
+		align-items: center;
+		padding: 10px 12px;
+		gap: 10px;
+	}
+	.admin-mobile-drawer-user .MuiAvatar-root {
+		width: 38px;
+		height: 38px;
+	}
+	.admin-mobile-drawer .menu_wrap .MuiListItemButton-root.menu {
+		min-height: 48px;
+		padding: 0 18px;
+		justify-content: flex-start;
+		border-left: 3px solid transparent;
+	}
+	.admin-mobile-drawer .menu_wrap .MuiListItemButton-root.menu.on {
+		border-left-color: #0b2545;
+		background: #eef3f8;
+		color: #0b2545;
+	}
+	.admin-mobile-drawer .menu_wrap .MuiListItemIcon-root {
+		min-width: 30px;
+		margin-right: 8px;
+		color: #64748b;
+	}
+	.admin-mobile-drawer .menu_wrap .menu.on .MuiListItemIcon-root,
+	.admin-mobile-drawer .menu_wrap .menu.on .MuiListItemIcon-root svg {
+		color: #0b2545 !important;
+	}
+	.admin-mobile-drawer .menu_wrap .MuiListItemText-root {
+		margin: 0;
+	}
+	.admin-mobile-drawer .menu_wrap .MuiListItemText-primary {
+		font-size: 14px;
+		font-weight: 650;
+	}
+	.admin-mobile-drawer .menu-list {
+		padding: 3px 12px 8px 34px;
+	}
+	.admin-mobile-drawer .menu-list .MuiListItemButton-root {
+		min-height: 42px;
+		padding: 7px 12px;
+		border-left: 2px solid #dce4ee;
+		border-radius: 0 8px 8px 0;
+	}
+	.admin-mobile-drawer .menu-list .MuiListItemButton-root.on {
+		border-left-color: #d4a72c;
+		background: #f4f7fb;
+		color: #0b2545;
+	}
+}
+
+/* Shared simplified mobile-admin visual language. */
+#pc-wrap.admin {
+	.mobile-filter-toggle {
+		display: none;
+	}
+	.admin-advanced-filters {
+		display: contents;
+	}
+}
+
+@media (max-width: 767px) {
+	#pc-wrap.admin #bunker {
+		/* Calm page surfaces and compact controls. */
+		.table-wrap {
+			border-color: #e2e8f0;
+			border-radius: 12px;
+			box-shadow: 0 3px 12px rgba(30, 58, 88, 0.045);
+		}
+		.tab-menu,
+		.scholarship-status-tabs {
+			background: #ffffff;
+		}
+		.table-wrap .tab-menu li.on,
+		.scholarship-status-tabs button.on {
+			border-bottom-color: #d4a72c;
+			background: #edf4fa;
+			color: #183b5b;
+		}
+		.search-area {
+			padding: 0;
+		}
+		.search-area .MuiOutlinedInput-root,
+		.scholarship-admin-filters .MuiOutlinedInput-root {
+			border-radius: 9px;
+			background: #ffffff;
+		}
+		.search-area .MuiOutlinedInput-notchedOutline,
+		.scholarship-admin-filters .MuiOutlinedInput-notchedOutline {
+			border-color: #d7e1eb;
+		}
+
+		/* Scholarship search stays visible; secondary filters collapse on phones. */
+		.scholarship-admin-filters {
+			padding: 14px;
+			background: #f8fafc;
+		}
+		.mobile-filter-toggle.MuiButton-root {
+			width: auto;
+			min-height: 38px;
+			padding: 7px 12px;
+			display: inline-flex;
+			align-self: flex-start;
+			border: 1px solid #cbd8e4;
+			border-radius: 8px;
+			background: #ffffff;
+			color: #183b5b;
+			font-weight: 700;
+			text-transform: none;
+		}
+		.mobile-filter-toggle.is-open.MuiButton-root {
+			border-color: #9eb5c9;
+			background: #edf4fa;
+		}
+		.admin-advanced-filters {
+			width: 100%;
+			display: none;
+			flex-direction: column;
+			gap: 10px;
+		}
+		.admin-advanced-filters.is-open {
+			display: flex;
+		}
+
+		/* One shared card treatment for every mobile admin record. */
+		.member-mobile-list,
+		.scholarship-admin-page .scholarship-review-table,
+		.community-admin-page .MuiTableContainer-root,
+		.faq-admin-page .MuiTableContainer-root,
+		.notice-admin-page .MuiTableContainer-root {
+			padding: 14px;
+			gap: 16px;
+			background: #f5f8fb;
+		}
+		.member-mobile-card,
+		.scholarship-admin-page .scholarship-review-table tbody tr,
+		.community-admin-page .MuiTableContainer-root tbody tr,
+		.faq-admin-page .MuiTableContainer-root tbody tr,
+		.notice-admin-page .MuiTableContainer-root tbody tr {
+			margin-bottom: 16px;
+			padding: 16px;
+			gap: 14px 18px;
+			border: 1px solid #dce5ed;
+			border-radius: 12px;
+			background: #ffffff;
+			box-shadow: 0 2px 8px rgba(30, 58, 88, 0.035);
+		}
+		.member-mobile-card:last-child,
+		.scholarship-admin-page .scholarship-review-table tbody tr:last-child,
+		.community-admin-page .MuiTableContainer-root tbody tr:last-child,
+		.faq-admin-page .MuiTableContainer-root tbody tr:last-child,
+		.notice-admin-page .MuiTableContainer-root tbody tr:last-child {
+			margin-bottom: 0;
+		}
+
+		/* Metadata labels are quiet and readable instead of database headings. */
+		.member-mobile-details span,
+		.scholarship-admin-page .scholarship-review-table tbody td::before,
+		.community-admin-page .MuiTableContainer-root tbody td::before,
+		.faq-admin-page .MuiTableContainer-root tbody td::before,
+		.notice-admin-page .MuiTableContainer-root tbody td::before {
+			margin-bottom: 3px;
+			color: #718096;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 0;
+			line-height: 1.3;
+			text-transform: none;
+		}
+		.member-mobile-details {
+			margin: 16px 0 4px;
+			gap: 13px 18px;
+		}
+		.member-mobile-details strong,
+		.scholarship-admin-page .scholarship-review-table tbody td,
+		.community-admin-page .MuiTableContainer-root tbody td,
+		.faq-admin-page .MuiTableContainer-root tbody td,
+		.notice-admin-page .MuiTableContainer-root tbody td {
+			color: #43566a;
+			font-size: 13px;
+			font-weight: 500;
+		}
+
+		/* Identity/title is always the strongest content in a card. */
+		.member-mobile-name a,
+		.scholarship-review-table tbody td:nth-child(2) strong,
+		.mentor-applications-table tbody td:nth-child(1) strong,
+		.provider-applications-table tbody td:nth-child(1) strong,
+		.community-admin-page tbody td:nth-child(2),
+		.faq-admin-page tbody td:nth-child(2),
+		.notice-admin-page tbody td:nth-child(3) {
+			color: #172f49;
+			font-size: 15px;
+			font-weight: 750;
+			line-height: 1.4;
+		}
+		.scholarship-review-table tbody td:nth-child(2)::before,
+		.mentor-applications-table tbody td:nth-child(1)::before,
+		.provider-applications-table tbody td:nth-child(1)::before,
+		.community-admin-page tbody td:nth-child(2)::before,
+		.faq-admin-page tbody td:nth-child(2)::before,
+		.notice-admin-page tbody td:nth-child(3)::before {
+			display: none;
+		}
+		.scholarship-review-table tbody td:nth-child(2),
+		.mentor-applications-table tbody td:nth-child(1),
+		.provider-applications-table tbody td:nth-child(1),
+		.community-admin-page tbody td:nth-child(2),
+		.faq-admin-page tbody td:nth-child(2),
+		.notice-admin-page tbody td:nth-child(3) {
+			padding-bottom: 2px;
+		}
+
+		/* Raw identifiers are available but visually secondary and clipped safely. */
+		.member-mobile-details > div:nth-child(2) strong,
+		.record-id,
+		.community-admin-page tbody td:nth-child(1),
+		.notice-admin-page tbody td:nth-child(4) {
+			max-width: 100%;
+			overflow: hidden;
+			color: #8190a3;
+			font-family: inherit;
+			font-size: 11px;
+			font-weight: 500;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		/* Less useful audit IDs/dates stay on desktop; mobile cards lead with useful context. */
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(1),
+		.scholarship-admin-page:not(.mentor-applications-page):not(.provider-applications-page) .scholarship-review-table td:nth-child(10),
+		.community-admin-page tbody td:nth-child(1) {
+			display: none;
+		}
+
+		/* Actions form a consistent, clearly separated card footer. */
+		.member-mobile-actions,
+		.scholarship-review-table tbody td:last-child,
+		.community-admin-page tbody td:last-child,
+		.faq-admin-page tbody td:last-child,
+		.notice-admin-page tbody td:last-child {
+			margin-top: 2px;
+			padding-top: 13px;
+			grid-column: 1 / -1;
+			border-top: 1px solid #edf1f5;
+		}
+		.member-mobile-actions {
+			gap: 8px;
+		}
+		.member-mobile-action.MuiButton-root,
+		.scholarship-row-actions .MuiButton-root,
+		.community-admin-page tbody td:last-child .MuiButton-root {
+			min-height: 38px;
+			border-radius: 8px;
+			font-weight: 700;
+			text-transform: none;
+		}
+		.member-mobile-action.MuiButton-root,
+		.scholarship-row-actions .MuiButton-contained:not(.MuiButton-containedError) {
+			background: #183b5b;
+		}
+		.member-mobile-status.MuiButton-root {
+			border-color: #cbd8e4;
+			background: #ffffff;
+			color: #183b5b;
+		}
+		.status-pill.MuiChip-root {
+			height: 27px;
+			border-radius: 14px;
+			font-size: 11px;
+			font-weight: 700;
+		}
+		.MuiTablePagination-root {
+			border-top: 1px solid #e7edf3;
+			background: #ffffff;
+		}
+	}
+}
+
+/* Shared admin navigation footer actions. */
+#pc-wrap.admin .aside .MuiDrawer-paper,
+.admin-mobile-drawer .MuiDrawer-paper {
+	display: flex;
+	flex-direction: column;
+}
+
+#pc-wrap.admin .admin-sidebar-actions,
+.admin-mobile-drawer .admin-sidebar-actions {
+	margin-top: auto;
+	padding: 8px 12px 12px;
+}
+
+#pc-wrap.admin .admin-sidebar-actions .MuiDivider-root,
+.admin-mobile-drawer .admin-sidebar-actions .MuiDivider-root {
+	margin: 0 0 8px;
+	border-color: #e2e8f0;
+}
+
+#pc-wrap.admin .admin-exit-action.MuiListItemButton-root,
+.admin-mobile-drawer .admin-exit-action.MuiListItemButton-root {
+	min-height: 44px;
+	padding: 8px 12px;
+	border-radius: 8px;
+	color: #334e68;
+}
+
+#pc-wrap.admin .admin-exit-action .MuiListItemIcon-root,
+.admin-mobile-drawer .admin-exit-action .MuiListItemIcon-root {
+	min-width: 32px;
+	margin: 0;
+	color: inherit;
+}
+
+#pc-wrap.admin .admin-exit-action .MuiSvgIcon-root,
+.admin-mobile-drawer .admin-exit-action .MuiSvgIcon-root {
+	font-size: 19px;
+}
+
+#pc-wrap.admin .admin-exit-action .MuiListItemText-root,
+.admin-mobile-drawer .admin-exit-action .MuiListItemText-root {
+	margin: 0;
+}
+
+#pc-wrap.admin .admin-exit-action .MuiListItemText-primary,
+.admin-mobile-drawer .admin-exit-action .MuiListItemText-primary {
+	font-size: 13px;
+	font-weight: 650;
+}
+
+#pc-wrap.admin .admin-back-action:hover,
+.admin-mobile-drawer .admin-back-action:hover {
+	background: #eef3f8;
+	color: #0b2545;
+}
+
+#pc-wrap.admin .admin-logout-action,
+.admin-mobile-drawer .admin-logout-action {
+	color: #a95757;
+}
+
+#pc-wrap.admin .admin-logout-action:hover,
+.admin-mobile-drawer .admin-logout-action:hover {
+	background: #fdf3f3;
+	color: #944444;
+}
+
+@media (max-width: 767px) {
+	.admin-mobile-drawer .admin-sidebar-actions {
+		padding: 8px 14px max(12px, env(safe-area-inset-bottom));
+	}
+}
+
+/* Shared soft admin accent for scholarship and application status tabs. */
+#pc-wrap.admin #bunker {
+	.scholarship-admin-page {
+		.scholarship-status-tabs button {
+			color: #667085;
+		}
+		.scholarship-status-tabs button:hover {
+			background: #f5f8fb;
+			color: #315b7d;
+		}
+		.scholarship-status-tabs button:focus-visible,
+		.scholarship-status-tabs button.Mui-focusVisible {
+			outline: 2px solid #d8e4ee;
+			outline-offset: -2px;
+			background: #f5f8fb;
+			color: #315b7d;
+		}
+		.scholarship-status-tabs button.on {
+			border-bottom-color: #d8e4ee;
+			background: #eef4fa;
+			box-shadow: inset 0 0 0 1px #d8e4ee;
+			color: #315b7d;
+		}
+		.scholarship-status-tabs button.on:hover {
+			background: #f3f7fb;
+			color: #315b7d;
+		}
+	}
 }

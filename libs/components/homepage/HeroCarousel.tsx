@@ -48,7 +48,7 @@ const DEFAULT_SLIDES: HeroCarouselSlide[] = [
 	{
 		src: '/img/hero/main4.webp',
 		alt: 'Student wearing a hijab and carrying study folders',
-		background: '#ad2b2e',
+		background: '#96515a',
 		width: 780,
 		height: 1280,
 	},
@@ -206,35 +206,23 @@ const HeroCarousel = ({
 				})}
 			</div>
 
-			<div className="hero-carousel-stat hero-carousel-stat-scholarships" aria-hidden="true">
-				<strong>12,000+</strong>
-				<span>Scholarships</span>
-			</div>
 			<div className="hero-carousel-stat hero-carousel-stat-countries" aria-hidden="true">
 				<strong>180+</strong>
 				<span>Countries</span>
 			</div>
 
 			<div className="hero-carousel-footer">
-				<div className="hero-carousel-controls">
-					<button type="button" className="hero-carousel-arrow" onClick={showPrevious} aria-label="Previous student">
-						<span aria-hidden="true">←</span>
-					</button>
-					<div className="hero-carousel-pagination" aria-label="Choose a student">
-						{slides.map((slide, index) => (
-							<button
-								type="button"
-								className={`hero-carousel-dot${index === activeIndex ? ' is-active' : ''}`}
-								onClick={() => setActiveIndex(index)}
-								aria-label={`Show student ${index + 1} of ${slideCount}`}
-								aria-current={index === activeIndex ? 'true' : undefined}
-								key={slide.src}
-							/>
-						))}
-					</div>
-					<button type="button" className="hero-carousel-arrow" onClick={showNext} aria-label="Next student">
-						<span aria-hidden="true">→</span>
-					</button>
+				<div className="hero-carousel-pagination" aria-label="Choose a student">
+					{slides.map((slide, index) => (
+						<button
+							type="button"
+							className={`hero-carousel-dot${index === activeIndex ? ' is-active' : ''}`}
+							onClick={() => setActiveIndex(index)}
+							aria-label={`Show student ${index + 1} of ${slideCount}`}
+							aria-current={index === activeIndex ? 'true' : undefined}
+							key={slide.src}
+						/>
+					))}
 				</div>
 			</div>
 

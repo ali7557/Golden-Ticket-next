@@ -1,5 +1,165 @@
 import { gql } from '@apollo/client';
 
+const PROVIDER_PROFILE_FIELDS = gql`
+	fragment ProviderProfileFields on ProviderProfile {
+		_id memberId organizationName organizationType officialWebsite country officialEmail
+		organizationDescription contactPersonName contactPersonTitle contactPhone organizationLogo
+		verificationStatus rejectionReason reviewedAt createdAt updatedAt
+	}
+`;
+
+export const GET_MY_PROVIDER_APPLICATION = gql`
+	query GetMyProviderApplication {
+		getMyProviderApplication { ...ProviderProfileFields }
+	}
+	${PROVIDER_PROFILE_FIELDS}
+`;
+
+const MENTOR_PROFILE_FIELDS = gql`
+	fragment MentorProfileFields on MentorProfile {
+		_id
+		memberId
+		homeCountry
+		biography
+		expertise
+		languages
+		availableForMentoring
+		verificationStatus
+		mentorStatus
+		rejectionReason
+		createdAt
+		updatedAt
+	}
+`;
+
+const MENTOR_EXPERIENCE_FIELDS = gql`
+	fragment MentorExperienceFields on MentorScholarshipExperience {
+		_id
+		memberId
+		scholarshipId
+		universityName
+		hostCountry
+		degreeLevel
+		fieldOfStudy
+		awardYear
+		studyStartYear
+		studyEndYear
+		currentStatus
+		experienceTitle
+		experienceSummary
+		applicationTips
+		interviewTips
+		advice
+		experienceImages
+		verificationStatus
+		rejectionReason
+		createdAt
+		updatedAt
+		scholarship {
+			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
+			publicationStatus
+		}
+	}
+`;
+
+export const GET_MY_MENTOR_PROFILE = gql`
+	query GetMyMentorProfile {
+		getMyMentorProfile {
+			...MentorProfileFields
+		}
+	}
+	${MENTOR_PROFILE_FIELDS}
+`;
+
+export const GET_MY_MENTOR_SCHOLARSHIP_EXPERIENCES = gql`
+	query GetMyMentorScholarshipExperiences($input: MentorExperiencesInquiry!) {
+		getMyMentorScholarshipExperiences(input: $input) {
+			list { ...MentorExperienceFields }
+			metaCounter { total }
+		}
+	}
+	${MENTOR_EXPERIENCE_FIELDS}
+`;
+
+export const GET_MENTORS = gql`
+	query GetMentors($input: MentorProfilesInquiry!) {
+		getMentors(input: $input) {
+			list {
+				_id
+				memberId
+				homeCountry
+				biography
+				expertise
+				languages
+				availableForMentoring
+				member {
+					_id
+					memberNick
+					memberFullName
+					memberImage
+				}
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
+export const GET_MENTOR_DETAIL = gql`
+	query GetMentorDetail($memberId: String!) {
+		getMentorDetail(memberId: $memberId) {
+			_id
+			memberId
+			homeCountry
+			biography
+			expertise
+			languages
+			availableForMentoring
+			member {
+				_id
+				memberNick
+				memberFullName
+				memberImage
+			}
+			createdAt
+			updatedAt
+			experiences {
+				_id
+				universityName
+				hostCountry
+				degreeLevel
+				fieldOfStudy
+				awardYear
+				studyStartYear
+				studyEndYear
+				currentStatus
+				experienceTitle
+				experienceSummary
+				experienceImages
+				scholarship {
+					_id
+					scholarshipTitle
+					providerName
+					hostCountry
+					scholarshipImages
+					scholarshipLogo
+					scholarshipCoverImage
+					publicationStatus
+				}
+			}
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/
@@ -10,25 +170,11 @@ export const GET_AGENTS = gql`
 			list {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
 				memberProperties
-				memberRank
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
-				accessToken
 				meLiked {
 					memberId
 					likeRefId
@@ -47,28 +193,14 @@ export const GET_MEMBER = gql(`
 		getMember(memberId: $input) {
 			_id
 			memberType
-			memberStatus
-			memberAuthType
-			memberPhone
 			memberNick
 			memberFullName
 			memberImage
-			memberAddress
 			memberDesc
 			memberProperties
 			memberArticles
-			memberPoints
-			memberLikes
-			memberViews
 			memberFollowings
 			memberFollowers
-			memberRank
-			memberWarnings
-			memberBlocks
-			deletedAt
-			createdAt
-			updatedAt
-			accessToken
 			meFollowed {
 						followingId
 						followerId
@@ -86,6 +218,22 @@ export const GET_PROPERTY = gql`
 	query GetProperty($input: String!) {
 		getProperty(propertyId: $input) {
 			_id
+			scholarshipTitle
+			providerName
+			hostCountry
+			degreeLevels
+			scholarshipType
+			fundingCoverage
+			fieldOfStudy
+			languageRequirement
+			eligibleNationalities
+			applicationDeadline
+			officialApplicationUrl
+			description
+			scholarshipImages
+			scholarshipLogo
+			scholarshipCoverImage
+			publicationStatus
 			propertyType
 			propertyStatus
 			propertyLocation
@@ -101,6 +249,12 @@ export const GET_PROPERTY = gql`
 			propertyDesc
 			propertyBarter
 			propertyRent
+			scholarshipType
+			fundingCoverage
+			applicationDeadline
+			languageRequirement
+			eligibleNationalities
+			officialApplicationUrl
 			memberId
 			soldAt
 			deletedAt
@@ -110,23 +264,10 @@ export const GET_PROPERTY = gql`
 			memberData {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
-				accessToken
 			}
 			meLiked {
 				memberId
@@ -142,6 +283,19 @@ export const GET_PROPERTIES = gql`
 		getProperties(input: $input) {
 			list {
 				_id
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				applicationDeadline
+				description
+				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
+				publicationStatus
 				propertyType
 				propertyStatus
 				propertyLocation
@@ -158,6 +312,12 @@ export const GET_PROPERTIES = gql`
 				propertyDesc
 				propertyBarter
 				propertyRent
+				scholarshipType
+				fundingCoverage
+				applicationDeadline
+				languageRequirement
+				eligibleNationalities
+				officialApplicationUrl
 				memberId
 				soldAt
 				deletedAt
@@ -167,24 +327,11 @@ export const GET_PROPERTIES = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
 				}
 				meLiked {
 					memberId
@@ -204,6 +351,22 @@ export const GET_AGENT_PROPERTIES = gql`
 		getAgentProperties(input: $input) {
 			list {
 				_id
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				languageRequirement
+				eligibleNationalities
+				applicationDeadline
+				officialApplicationUrl
+				description
+				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
+				publicationStatus
 				propertyType
 				propertyStatus
 				propertyLocation
@@ -219,6 +382,12 @@ export const GET_AGENT_PROPERTIES = gql`
 				propertyDesc
 				propertyBarter
 				propertyRent
+				scholarshipType
+				fundingCoverage
+				applicationDeadline
+				languageRequirement
+				eligibleNationalities
+				officialApplicationUrl
 				memberId
 				soldAt
 				deletedAt
@@ -238,55 +407,22 @@ export const GET_FAVORITES = gql`
 		getFavorites(input: $input) {
 			list {
 				_id
-				propertyType
-				propertyStatus
-				propertyLocation
-				propertyAddress
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				fundingCoverage
+				description
+				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				propertyTitle
-				propertyPrice
-				propertySquare
-				propertyBeds
-				propertyRooms
+				propertyAddress
 				propertyViews
-				propertyLikes
-				propertyComments
-				propertyRank
-				propertyImages
-				propertyDesc
-				propertyBarter
-				propertyRent
-				memberId
-				soldAt
-				deletedAt
-				constructedAt
-				createdAt
-				updatedAt
-				memberData {
-					_id
-					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
-					memberNick
-					memberFullName
-					memberImage
-					memberAddress
-					memberDesc
-					memberProperties
-					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
-					memberFollowings
-					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
+				meLiked {
+					memberId
+					likeRefId
+					myFavorite
 				}
 			}
 			metaCounter {
@@ -301,55 +437,22 @@ export const GET_VISITED = gql`
 		getVisited(input: $input) {
 			list {
 				_id
-				propertyType
-				propertyStatus
-				propertyLocation
-				propertyAddress
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				fundingCoverage
+				description
+				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
 				propertyTitle
-				propertyPrice
-				propertySquare
-				propertyBeds
-				propertyRooms
+				propertyAddress
 				propertyViews
-				propertyLikes
-				propertyComments
-				propertyRank
-				propertyImages
-				propertyDesc
-				propertyBarter
-				propertyRent
-				memberId
-				soldAt
-				deletedAt
-				constructedAt
-				createdAt
-				updatedAt
-				memberData {
-					_id
-					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
-					memberNick
-					memberFullName
-					memberImage
-					memberAddress
-					memberDesc
-					memberProperties
-					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
-					memberFollowings
-					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
+				meLiked {
+					memberId
+					likeRefId
+					myFavorite
 				}
 			}
 			metaCounter {
@@ -368,6 +471,9 @@ export const GET_BOARD_ARTICLE = gql`
 		getBoardArticle(articleId: $input) {
 			_id
 			articleCategory
+			storyTopic
+			relatedScholarshipId
+			youtubeUrl
 			articleStatus
 			articleTitle
 			articleContent
@@ -381,24 +487,11 @@ export const GET_BOARD_ARTICLE = gql`
 			memberData {
 				_id
 				memberType
-				memberStatus
-				memberAuthType
-				memberPhone
 				memberNick
 				memberFullName
 				memberImage
-				memberAddress
 				memberDesc
-				memberWarnings
-				memberBlocks
 				memberProperties
-				memberRank
-				memberPoints
-				memberLikes
-				memberViews
-				deletedAt
-				createdAt
-				updatedAt
 			}
 			meLiked {
 				memberId
@@ -409,12 +502,31 @@ export const GET_BOARD_ARTICLE = gql`
 	}
 `;
 
+export const GET_MY_BOARD_ARTICLE = gql`
+	query GetMyBoardArticle($articleId: String!) {
+		getMyBoardArticle(articleId: $articleId) {
+			_id
+			articleCategory
+			storyTopic
+			relatedScholarshipId
+			youtubeUrl
+			articleTitle
+			articleContent
+			articleImage
+			articleStatus
+		}
+	}
+`;
+
 export const GET_BOARD_ARTICLES = gql`
 	query GetBoardArticles($input: BoardArticlesInquiry!) {
 		getBoardArticles(input: $input) {
 			list {
 				_id
 				articleCategory
+				storyTopic
+				relatedScholarshipId
+				youtubeUrl
 				articleStatus
 				articleTitle
 				articleContent
@@ -433,24 +545,11 @@ export const GET_BOARD_ARTICLES = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
 				}
 			}
 			metaCounter {
@@ -479,25 +578,11 @@ export const GET_COMMENTS = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {
@@ -532,28 +617,14 @@ export const GET_MEMBER_FOLLOWERS = gql`
 				followerData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
 					memberProperties
 					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
 					memberFollowings
 					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
 				}
 			}
 			metaCounter {
@@ -575,29 +646,14 @@ export const GET_MEMBER_FOLLOWINGS = gql`
 				followingData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
 					memberProperties
 					memberArticles
-					memberPoints
-					memberLikes
-					memberViews
-					memberComments
 					memberFollowings
 					memberFollowers
-					memberRank
-					memberWarnings
-					memberBlocks
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 				meLiked {
 					memberId

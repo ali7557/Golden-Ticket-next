@@ -41,6 +41,7 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 	} = useQuery(GET_ALL_BOARD_ARTICLES_BY_ADMIN, {
 		fetchPolicy: 'network-only',
 		variables: { input: communityInquiry },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setArticles(data?.getAllBoardArticlesByAdmin?.list);
@@ -155,7 +156,7 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 	console.log('+articles', articles);
 
 	return (
-		<Box component={'div'} className={'content'}>
+		<Box component={'div'} className={'content community-admin-page'}>
 			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
 				Arricle List
 			</Typography>

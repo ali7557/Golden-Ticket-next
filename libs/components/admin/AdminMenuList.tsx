@@ -6,7 +6,7 @@ import Collapse from '@mui/material/Collapse';
 import Typography from '@mui/material/Typography';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { ChatsCircle, Headset, User, UserCircleGear } from 'phosphor-react';
+import { ChatsCircle, User, UserCircleGear } from 'phosphor-react';
 import cookies from 'js-cookie';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 
@@ -29,9 +29,11 @@ const AdminMenuList = (props: any) => {
 	useEffect(() => {
 		if (device === 'mobile') setMobileLayout(true);
 
-		switch (pathnames[1]) {
+			switch (pathnames[1]) {
 			case 'properties':
-				setClickMenu(['Properties']);
+			case 'mentor-applications':
+			case 'provider-applications':
+				setClickMenu(['Scholarships']);
 				break;
 			case 'community':
 				setClickMenu(['Community']);
@@ -44,7 +46,11 @@ const AdminMenuList = (props: any) => {
 				break;
 		}
 
-		switch (pathnames[2]) {
+		if (pathnames[1] === 'mentor-applications') {
+			setClickSubMenu('Mentor Applications');
+		} else if (pathnames[1] === 'provider-applications') {
+			setClickSubMenu('Provider Applications');
+		} else switch (pathnames[2]) {
 			case 'logs':
 				setClickSubMenu('Logs');
 				break;
@@ -84,30 +90,25 @@ const AdminMenuList = (props: any) => {
 			on_click: () => subMenuChangeHandler('Users'),
 		},
 		{
-			title: 'Properties',
+			title: 'Scholarships',
 			icon: <UserCircleGear size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Properties'),
+			on_click: () => subMenuChangeHandler('Scholarships'),
 		},
 		{
 			title: 'Community',
 			icon: <ChatsCircle size={20} color="#bdbdbd" weight="fill" />,
 			on_click: () => subMenuChangeHandler('Community'),
 		},
-		{
-			title: 'Cs',
-			icon: <Headset size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Cs'),
-		},
 	];
 
 	const sub_menu_set: any = {
 		Users: [{ title: 'List', url: '/_admin/users' }],
-		Properties: [{ title: 'List', url: '/_admin/properties' }],
-		Community: [{ title: 'List', url: '/_admin/community' }],
-		Cs: [
-			{ title: 'FAQ', url: '/_admin/cs/faq' },
-			{ title: 'Notice', url: '/_admin/cs/notice' },
+		Scholarships: [
+			{ title: 'Submissions', url: '/_admin/properties' },
+			{ title: 'Mentor Applications', url: '/_admin/mentor-applications' },
+			{ title: 'Provider Applications', url: '/_admin/provider-applications' },
 		],
+		Community: [{ title: 'List', url: '/_admin/community' }],
 	};
 
 	return (

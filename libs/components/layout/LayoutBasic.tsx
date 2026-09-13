@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import Head from 'next/head';
 import Top from '../Top';
 import Footer from '../Footer';
 import { Stack } from '@mui/material';
@@ -18,6 +17,13 @@ const withLayoutBasic = (Component: any) => {
 		const device = useDeviceDetect();
 		const [authHeader, setAuthHeader] = useState<boolean>(false);
 		const user = useReactiveVar(userVar);
+		const minimalFooter =
+			router.pathname === '/account' ||
+			router.pathname.startsWith('/account/') ||
+			router.pathname === '/mypage' ||
+			router.pathname.startsWith('/mypage/') ||
+			router.pathname === '/member' ||
+			router.pathname.startsWith('/member/');
 
 		const memoizedValues = useMemo(() => {
 			let title = '',
@@ -63,13 +69,13 @@ const withLayoutBasic = (Component: any) => {
 				case '/account/join':
 					title = 'Login/Signup';
 					desc = 'Authentication Process';
-					bgImage = '/img/banner/header2.svg';
+					bgImage = '/img/schoolarship/rasm2.png';
 					setAuthHeader(true);
 					break;
 				case '/member':
-					title = 'Member Page';
-					desc = 'Home / For Rent';
-					bgImage = '/img/banner/header1.svg';
+					title = 'Member Profile';
+					desc = 'Golden Ticket Scholarship Community';
+					bgImage = '/img/schoolarship/rasm2.png';
 					break;
 				default:
 					break;
@@ -89,10 +95,6 @@ const withLayoutBasic = (Component: any) => {
 		if (device == 'mobile') {
 			return (
 				<>
-					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
-					</Head>
 					<Stack id="mobile-wrap">
 						<Stack id={'top'}>
 							<Top />
@@ -104,8 +106,8 @@ const withLayoutBasic = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant={minimalFooter ? 'minimal' : 'marketing'} />
 						</Stack>
 					</Stack>
 				</>
@@ -113,18 +115,18 @@ const withLayoutBasic = (Component: any) => {
 		} else {
 			return (
 				<>
-					<Head>
-						<title>Golden Ticket</title>
-						<meta name={'title'} content={`Golden Ticket`} />
-					</Head>
 					<Stack id="pc-wrap">
 						<Stack id={'top'}>
 							<Top />
 						</Stack>
 
-						{router.pathname !== '/property' &&
+						{!router.pathname.startsWith('/mypage') &&
+							router.pathname !== '/property' &&
 							router.pathname !== '/agent' &&
+							router.pathname !== '/agent/detail' &&
 							router.pathname !== '/community' &&
+							router.pathname !== '/community/detail' &&
+							router.pathname !== '/about' &&
 							router.pathname !== '/cs' && (
 								<Stack
 									className={`header-basic ${authHeader && 'auth'}`}
@@ -147,8 +149,8 @@ const withLayoutBasic = (Component: any) => {
 
 						<PublicFloatingControls />
 
-						<Stack id={'footer'}>
-							<Footer />
+						<Stack id={'footer'} className="home-footer-shell">
+							<Footer variant={minimalFooter ? 'minimal' : 'marketing'} />
 						</Stack>
 					</Stack>
 				</>

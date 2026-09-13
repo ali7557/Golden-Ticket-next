@@ -1,210 +1,114 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { NextPage } from 'next';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button } from '@mui/material';
+import { CameraAltOutlined } from '@mui/icons-material';
 import axios from 'axios';
-import { Messages, REACT_APP_API_URL } from '../../config';
+import { Messages } from '../../config';
 import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
-import { useMutation, useReactiveVar } from '@apollo/client';
+import { QueryResult, useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
 import { UPDATE_MEMBER } from '../../../apollo/user/mutation';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
-import { getMemberImageSrc } from '../../utils';
-import { useTranslation } from 'next-i18next';
+import MemberAvatar from '../common/MemberAvatar';
+import MentorWorkspace from './MentorWorkspace';
+import { MentorProfile } from '../../types/mentor/mentor';
 
-const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
-	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
-	const token = getJwtToken();
-	const user = useReactiveVar(userVar);
-	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
-
-	/** APOLLO REQUESTS **/
-	const [updateMember] = useMutation(UPDATE_MEMBER);
-
-	/** LIFECYCLES **/
-	useEffect(() => {
-		setUpdateData({
-			...updateData,
-			memberNick: user.memberNick,
-			memberPhone: user.memberPhone,
-			memberAddress: user.memberAddress,
-			memberImage: user.memberImage,
-		});
-	}, [user]);
-
-	/** HANDLERS **/
-	const uploadImage = async (e: any) => {
-		try {
-			const image = e.target.files[0];
-			console.log('+image:', image);
-
-			const formData = new FormData();
-			formData.append(
-				'operations',
-				JSON.stringify({
-					query: `mutation ImageUploader($file: Upload!, $target: String!) {
-						imageUploader(file: $file, target: $target) 
-				  }`,
-					variables: {
-						file: null,
-						target: 'member',
-					},
-				}),
-			);
-			formData.append(
-				'map',
-				JSON.stringify({
-					'0': ['variables.file'],
-				}),
-			);
-			formData.append('0', image);
-
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
-				headers: {
-					'Content-Type': 'multipart/form-data',
-					'apollo-require-preflight': true,
-					Authorization: `Bearer ${token}`,
-				},
-			});
-
-			const responseImage = response.data.data.imageUploader;
-			console.log('+responseImage: ', responseImage);
-			updateData.memberImage = responseImage;
-			setUpdateData({ ...updateData });
-
-			return `${REACT_APP_API_URL}/${responseImage}`;
-		} catch (err) {
-			console.log('Error, uploadImage:', err);
-		}
-	};
-
-	const updatePropertyHandler = useCallback(async () => {
-		try {
-			if (!user._id) throw new Error(Messages.error2);
-			updateData._id = user._id;
-			const result = await updateMember({
-				variables: {
-					input: updateData,
-				},
-			});
-
-			const jwtToken = result.data.updateMember?.accessToken;
-			await updateStorage({ jwtToken });
-			updateUserInfo(result.data.updateMember?.accessToken);
-			await sweetMixinSuccessAlert('information updated successfully');
-		} catch (err: any) {
-			sweetErrorHandling(err).then();
-		}
-	}, [updateData]);
-
-	const doDisabledCheck = () => {
-		if (
-			updateData.memberNick === '' ||
-			updateData.memberPhone === '' ||
-			updateData.memberAddress === '' ||
-			updateData.memberImage === ''
-		) {
-			return true;
-		}
-	};
-
-	console.log('+updateData', updateData);
-
-	if (device === 'mobile') {
-		return <>MY PROFILE PAGE MOBILE</>;
-	} else
-		return (
-			<div id="my-profile-page">
-				<Stack className="main-title-box">
-					<Stack className="right-box">
-						<Typography className="main-title">{t('My Page')}</Typography>
-						<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
-					</Stack>
-				</Stack>
-				<Stack className="top-box">
-					<Stack className="photo-box">
-						<Typography className="title">Photo</Typography>
-						<Stack className="image-big-box">
-							<Stack className="image-box">
-								<img src={getMemberImageSrc(updateData?.memberImage)} alt="" />
-							</Stack>
-							<Stack className="upload-big-box">
-								<input
-									type="file"
-									hidden
-									id="hidden-input"
-									onChange={uploadImage}
-									accept="image/jpg, image/jpeg, image/png"
-								/>
-								<label htmlFor="hidden-input" className="labeler">
-									<Typography>Upload Profile Image</Typography>
-								</label>
-								<Typography className="upload-text">A photo must be in JPG, JPEG or PNG format!</Typography>
-							</Stack>
-						</Stack>
-					</Stack>
-					<Stack className="small-input-box">
-						<Stack className="input-box">
-							<Typography className="title">Username</Typography>
-							<input
-								type="text"
-								placeholder="Your username"
-								value={updateData.memberNick}
-								onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
-							/>
-						</Stack>
-						<Stack className="input-box">
-							<Typography className="title">Phone</Typography>
-							<input
-								type="text"
-								placeholder="Your Phone"
-								value={updateData.memberPhone}
-								onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberPhone: value })}
-							/>
-						</Stack>
-					</Stack>
-					<Stack className="address-box">
-						<Typography className="title">Address</Typography>
-						<input
-							type="text"
-							placeholder="Your address"
-							value={updateData.memberAddress}
-							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberAddress: value })}
-						/>
-					</Stack>
-					<Stack className="about-me-box">
-						<Button className="update-button" onClick={updatePropertyHandler} disabled={doDisabledCheck()}>
-							<Typography>Update Profile</Typography>
-							<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
-								<g clipPath="url(#clip0_7065_6985)">
-									<path
-										d="M12.6389 0H4.69446C4.49486 0 4.33334 0.161518 4.33334 0.361122C4.33334 0.560727 4.49486 0.722245 4.69446 0.722245H11.7672L0.105803 12.3836C-0.0352676 12.5247 -0.0352676 12.7532 0.105803 12.8942C0.176321 12.9647 0.268743 13 0.361131 13C0.453519 13 0.545907 12.9647 0.616459 12.8942L12.2778 1.23287V8.30558C12.2778 8.50518 12.4393 8.6667 12.6389 8.6667C12.8385 8.6667 13 8.50518 13 8.30558V0.361122C13 0.161518 12.8385 0 12.6389 0Z"
-										fill="white"
-									/>
-								</g>
-								<defs>
-									<clipPath id="clip0_7065_6985">
-										<rect width="13" height="13" fill="white" />
-									</clipPath>
-								</defs>
-							</svg>
-						</Button>
-					</Stack>
-				</Stack>
-			</div>
-		);
+const emptyProfile: MemberUpdate = {
+	_id: '', memberImage: '', memberNick: '', memberFullName: '', memberPhone: '', memberAddress: '',
 };
 
-MyProfile.defaultProps = {
-	initialValues: {
-		_id: '',
-		memberImage: '',
-		memberNick: '',
-		memberPhone: '',
-		memberAddress: '',
-	},
+const MyProfile: NextPage<{ mentorProfileQuery: QueryResult<{ getMyMentorProfile: MentorProfile }> }> = ({ mentorProfileQuery }) => {
+	const token = getJwtToken();
+	const user = useReactiveVar(userVar);
+	const [updateData, setUpdateData] = useState<MemberUpdate>(emptyProfile);
+	const [uploading, setUploading] = useState(false);
+	const [saving, setSaving] = useState(false);
+	const [updateMember] = useMutation(UPDATE_MEMBER);
+
+	useEffect(() => {
+		setUpdateData({
+			_id: user._id,
+			memberNick: user.memberNick ?? '',
+			memberFullName: user.memberFullName ?? '',
+			memberPhone: user.memberPhone ?? '',
+			memberAddress: user.memberAddress ?? '',
+			memberImage: user.memberImage ?? '',
+		});
+	}, [user._id, user.memberNick, user.memberFullName, user.memberPhone, user.memberAddress, user.memberImage]);
+
+	const setField = (field: keyof MemberUpdate, value: string) => setUpdateData((current) => ({ ...current, [field]: value }));
+
+	const uploadImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const image = event.target.files?.[0];
+		if (!image) return;
+		setUploading(true);
+		try {
+			const uploadUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL?.trim();
+			if (!uploadUrl) throw new Error('Profile upload endpoint is not configured.');
+			const formData = new FormData();
+			formData.append('operations', JSON.stringify({
+				query: 'mutation ImageUploader($file: Upload!, $target: String!) { imageUploader(file: $file, target: $target) }',
+				variables: { file: null, target: 'member' },
+			}));
+			formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
+			formData.append('0', image);
+			const response = await axios.post(uploadUrl, formData, {
+				headers: { 'Content-Type': 'multipart/form-data', 'apollo-require-preflight': true, Authorization: `Bearer ${token}` },
+			});
+			if (response.data.errors?.length) throw new Error(response.data.errors[0].message);
+			setField('memberImage', response.data.data.imageUploader);
+		} catch (error: any) {
+			await sweetErrorHandling(error);
+		} finally {
+			setUploading(false);
+			event.target.value = '';
+		}
+	};
+
+	const updateProfile = useCallback(async () => {
+		try {
+			if (!user._id) throw new Error(Messages.error2);
+			setSaving(true);
+			const result = await updateMember({ variables: { input: { ...updateData, _id: user._id } } });
+			const jwtToken = result.data.updateMember?.accessToken;
+			await updateStorage({ jwtToken });
+			updateUserInfo(jwtToken);
+			await sweetMixinSuccessAlert('Profile updated successfully');
+		} catch (error: any) {
+			await sweetErrorHandling(error);
+		} finally {
+			setSaving(false);
+		}
+	}, [updateData, updateMember, user._id]);
+
+	const disabled = !updateData.memberNick?.trim() || !updateData.memberPhone?.trim()
+		|| !updateData.memberAddress?.trim() || !updateData.memberImage || uploading || saving;
+
+	const personalInformation = (
+		<section className="profile-information-card" aria-labelledby="personal-information-title">
+			<header className="profile-card-heading">
+				<div><span className="profile-eyebrow">ACCOUNT</span><h2 id="personal-information-title">Personal Information</h2><p>Keep your identity and contact details current.</p></div>
+			</header>
+			<div className="profile-photo-row">
+				<div className="profile-photo"><MemberAvatar memberImage={updateData.memberImage} name={updateData.memberFullName || updateData.memberNick} alt="Your profile" /></div>
+				<div className="profile-photo-copy">
+					<strong>Profile photo</strong><span>JPG, JPEG or PNG. Your current upload flow is preserved.</span>
+					<input type="file" hidden id="profile-image-input" onChange={uploadImage} accept="image/jpg,image/jpeg,image/png" />
+					<label htmlFor="profile-image-input" className={uploading ? 'is-disabled' : ''}><CameraAltOutlined />{uploading ? 'Uploading…' : 'Change photo'}</label>
+				</div>
+			</div>
+			<div className="profile-field-grid">
+				<label><span>Full name</span><input value={updateData.memberFullName ?? ''} placeholder="Your full name" onChange={(event) => setField('memberFullName', event.target.value)} /></label>
+				<label><span>Username</span><input value={updateData.memberNick ?? ''} placeholder="Your username" onChange={(event) => setField('memberNick', event.target.value)} /></label>
+				<label><span>Phone</span><input value={updateData.memberPhone ?? ''} placeholder="Your phone number" onChange={(event) => setField('memberPhone', event.target.value)} /></label>
+				<label className="profile-wide-field"><span>Address</span><input value={updateData.memberAddress ?? ''} placeholder="Your address" onChange={(event) => setField('memberAddress', event.target.value)} /></label>
+			</div>
+			<div className="profile-save-row"><Button variant="contained" disabled={disabled} onClick={updateProfile}>{saving ? 'Saving…' : 'Save Changes'}</Button></div>
+		</section>
+	);
+
+	return <MentorWorkspace personalInformation={personalInformation} profileQuery={mentorProfileQuery} />;
 };
 
 export default MyProfile;

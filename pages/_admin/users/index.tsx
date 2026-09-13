@@ -43,6 +43,7 @@ const AdminUsers: NextPage = ({ initialInquiry, ...props }: any) => {
 	} = useQuery(GET_ALL_MEMBERS_BY_ADMIN, {
 		fetchPolicy: 'network-only',
 		variables: { input: membersInquiry },
+		context: { allowNoDataFound: true },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setMembers(data?.getAllMembersByAdmin?.list);

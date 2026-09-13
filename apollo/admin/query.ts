@@ -1,5 +1,62 @@
 import { gql } from '@apollo/client';
 
+export const GET_MENTOR_APPLICATIONS_BY_ADMIN = gql`
+	query GetMentorApplicationsByAdmin($input: MentorApplicationsInquiry!) {
+		getMentorApplicationsByAdmin(input: $input) {
+			list {
+				_id
+				memberId
+				homeCountry
+				biography
+				expertise
+				languages
+				availableForMentoring
+				verificationStatus
+				mentorStatus
+				reviewedByMemberId
+				reviewedAt
+				rejectionReason
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
+export const GET_PROVIDER_APPLICATIONS_BY_ADMIN = gql`
+	query GetProviderApplicationsByAdmin($input: ProviderApplicationsInquiry!) {
+		getProviderApplicationsByAdmin(input: $input) {
+			list {
+				_id
+				memberId
+				organizationName
+				organizationType
+				officialWebsite
+				country
+				officialEmail
+				organizationDescription
+				contactPersonName
+				contactPersonTitle
+				contactPhone
+				organizationLogo
+				verificationDocuments
+				verificationStatus
+				reviewedByMemberId
+				reviewedAt
+				rejectionReason
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/
@@ -29,7 +86,6 @@ export const GET_ALL_MEMBERS_BY_ADMIN = gql`
 				deletedAt
 				createdAt
 				updatedAt
-				accessToken
 			}
 			metaCounter {
 				total
@@ -47,49 +103,37 @@ export const GET_ALL_PROPERTIES_BY_ADMIN = gql`
 		getAllPropertiesByAdmin(input: $input) {
 			list {
 				_id
-				propertyType
-				propertyStatus
-				propertyLocation
-				propertyAddress
-				propertyTitle
-				propertyPrice
-				propertySquare
-				propertyBeds
-				propertyRooms
+				scholarshipTitle
+				providerName
+				hostCountry
+				degreeLevels
+				scholarshipType
+				fundingCoverage
+				fieldOfStudy
+				languageRequirement
+				eligibleNationalities
+				applicationDeadline
+				officialApplicationUrl
+				description
+				scholarshipImages
+				scholarshipLogo
+				scholarshipCoverImage
+				publicationStatus
+				adminReviewNote
+				featured
 				propertyViews
 				propertyLikes
-				propertyImages
-				propertyDesc
-				propertyBarter
-				propertyRent
 				memberId
-				soldAt
-				deletedAt
-				constructedAt
 				createdAt
 				updatedAt
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {
@@ -121,25 +165,11 @@ export const GET_ALL_BOARD_ARTICLES_BY_ADMIN = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {
@@ -168,25 +198,11 @@ export const GET_COMMENTS = gql`
 				memberData {
 					_id
 					memberType
-					memberStatus
-					memberAuthType
-					memberPhone
 					memberNick
 					memberFullName
 					memberImage
-					memberAddress
 					memberDesc
-					memberWarnings
-					memberBlocks
 					memberProperties
-					memberRank
-					memberPoints
-					memberLikes
-					memberViews
-					deletedAt
-					createdAt
-					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {

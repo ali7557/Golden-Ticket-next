@@ -172,7 +172,7 @@ const Faq = ({ requested }: FaqProps) => {
 		<section className="resources-section resources-faq" id="frequently-asked-questions" aria-labelledby="faq-title">
 			<div className="resources-faq-heading">
 				<h2 id="faq-title" tabIndex={-1}>
-					Frequently Asked Questions
+					Frequently asked questions
 				</h2>
 				<p>Clear answers to the questions students ask most often.</p>
 			</div>
@@ -203,7 +203,6 @@ const Faq = ({ requested }: FaqProps) => {
 							id={`${item.id}-header`}
 							aria-controls={`${item.id}-content`}
 						>
-							<span className="resources-faq-topic">{item.topic}</span>
 							<h3>{item.question}</h3>
 						</MuiAccordionSummary>
 						<AccordionDetails id={`${item.id}-content`}>

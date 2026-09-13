@@ -1,6 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Box, Button, FormControl, MenuItem, Stack, Typography, Select, TextField } from '@mui/material';
-import { BoardArticleCategory } from '../../enums/board-article.enum';
+import React, { useEffect, useRef, useState } from 'react';
+import { Autocomplete, Box, Button, FormControl, MenuItem, Stack, Typography, Select, TextField } from '@mui/material';
+import { BOARD_ARTICLE_STORY_TOPIC_LABELS, BoardArticleCategory, BoardArticleStoryTopic } from '../../enums/board-article.enum';
 import { Editor } from '@toast-ui/react-editor';
 import { getJwtToken } from '../../auth';
 import { REACT_APP_API_URL } from '../../config';
@@ -8,30 +8,67 @@ import { useRouter } from 'next/router';
 import axios from 'axios';
 import { T } from '../../types/common';
 import '@toast-ui/editor/dist/toastui-editor.css';
-import { useMutation } from '@apollo/client';
-import { CREATE_BOARD_ARTICLE } from '../../../apollo/user/mutation';
+import { useMutation, useQuery } from '@apollo/client';
+import { CREATE_BOARD_ARTICLE, UPDATE_BOARD_ARTICLE } from '../../../apollo/user/mutation';
 import { sweetErrorHandling, sweetTopSmallSuccessAlert } from '../../sweetAlert';
-import { Message } from '../../enums/common.enum';
+import { GET_PROPERTIES } from '../../../apollo/user/query';
+import { Property } from '../../types/property/property';
+import { BoardArticle } from '../../types/board-article/board-article';
 
-const TuiEditor = () => {
+const isValidYoutubeUrl = (value: string) => {
+	try {
+		const url = new URL(value);
+		if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+		if (url.hostname === 'youtu.be') return url.pathname.split('/').filter(Boolean).length === 1;
+		return ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
+			&& url.pathname === '/watch' && Boolean(url.searchParams.get('v')?.trim());
+	} catch {
+		return false;
+	}
+};
+
+const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 	const editorRef = useRef<Editor>(null),
+		editorInstanceRef = useRef<any>(null),
+		loadedArticleIdRef = useRef<string | null>(null),
+		coverInputRef = useRef<HTMLInputElement>(null),
 		token = getJwtToken(),
 		router = useRouter();
-	const [articleCategory, setArticleCategory] = useState<BoardArticleCategory>(BoardArticleCategory.FREE);
+	const isEditMode = Boolean(article?._id);
+	const [storyTopic, setStoryTopic] = useState<BoardArticleStoryTopic | ''>(article?.storyTopic ?? '');
+	const [relatedScholarship, setRelatedScholarship] = useState<Property | null>(null);
+	const [relatedScholarshipId, setRelatedScholarshipId] = useState<string | null>(article?.relatedScholarshipId ?? null);
+	const [youtubeUrl, setYoutubeUrl] = useState(article?.youtubeUrl ?? '');
+	const [articleTitle, setArticleTitle] = useState(article?.articleTitle ?? '');
+	const [articleContent, setArticleContent] = useState(article?.articleContent ?? '');
+	const [articleImage, setArticleImage] = useState(article?.articleImage ?? '');
+	const [editorReady, setEditorReady] = useState(false);
 
 	/** APOLLO REQUESTS **/
 	const [createboardArticle] = useMutation(CREATE_BOARD_ARTICLE);
+	const [updateBoardArticle] = useMutation(UPDATE_BOARD_ARTICLE);
+	const { data: scholarshipData, loading: scholarshipsLoading } = useQuery(GET_PROPERTIES, {
+		variables: { input: { page: 1, limit: 100, sort: 'updatedAt', direction: 'DESC', search: {} } },
+		context: { allowNoDataFound: true },
+	});
+	const scholarships: Property[] = scholarshipData?.getProperties?.list ?? [];
 
-	const memoizedValues = useMemo(() => {
-		const articleTitle = '',
-			articleContent = '',
-			articleImage = '';
+	useEffect(() => {
+		if (!relatedScholarshipId || !scholarships.length) return;
+		setRelatedScholarship(scholarships.find((scholarship) => scholarship._id === relatedScholarshipId) ?? null);
+	}, [relatedScholarshipId, scholarships]);
 
-		return { articleTitle, articleContent, articleImage };
-	}, []);
+	useEffect(() => {
+		if (!editorReady || !article?._id || !article.articleContent || loadedArticleIdRef.current === article._id) return;
+		const editorInstance = editorInstanceRef.current;
+		if (!editorInstance) return;
+		editorInstance.setHTML(article.articleContent);
+		setArticleContent(editorInstance.getHTML());
+		loadedArticleIdRef.current = article._id;
+	}, [editorReady, article?._id, article?.articleContent]);
 
 	/** HANDLERS **/
-	const uploadImage = async (image: any) => {
+	const uploadImage = async (image: any, useAsCover = false) => {
 		try {
 			const formData = new FormData();
 			formData.append(
@@ -64,7 +101,7 @@ const TuiEditor = () => {
 
 			const responseImage = response.data.data.imageUploader;
 			console.log('=responseImage: ', responseImage);
-			memoizedValues.articleImage = responseImage;
+			if (useAsCover) setArticleImage(responseImage);
 
 			return `${REACT_APP_API_URL}/${responseImage}`;
 		} catch (err) {
@@ -72,31 +109,63 @@ const TuiEditor = () => {
 		}
 	};
 
-	const changeCategoryHandler = (e: any) => {
-		setArticleCategory(e.target.value);
+	const coverImageHandler = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const image = event.target.files?.[0];
+		if (!image) return;
+		await uploadImage(image, true);
+		event.target.value = '';
 	};
 
 	const articleTitleHandler = (e: T) => {
-		console.log(e.target.value);
-		memoizedValues.articleTitle = e.target.value;
+		setArticleTitle(e.target.value);
+	};
+
+	const syncArticleContent = () => {
+		setArticleContent(editorRef.current?.getInstance().getHTML() ?? '');
 	};
 
 	const handleRegisterButton = async () => {
 		try {
-			const editor = editorRef.current;
-			const articleContent = editor?.getInstance().getHTML() as string;
-			memoizedValues.articleContent = articleContent;
+			const currentTitle = articleTitle.trim();
+			const currentContent = editorRef.current?.getInstance().getHTML() ?? articleContent;
+			const currentContentText = currentContent.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
 
-			if (memoizedValues.articleContent === '' && memoizedValues.articleTitle === '') {
-				throw new Error(Message.INSERT_ALL_INPUTS);
+			if (!isEditMode && !storyTopic) throw new Error('Please select a story topic.');
+			if (!currentTitle) throw new Error('Please enter a title.');
+			if (!currentContentText) throw new Error('Please write your article.');
+			const currentYoutubeUrl = youtubeUrl.trim();
+			if (currentYoutubeUrl && !isValidYoutubeUrl(currentYoutubeUrl)) throw new Error('Please enter a valid YouTube URL.');
+
+			if (isEditMode) {
+				await updateBoardArticle({
+					variables: {
+						input: {
+							_id: article?._id,
+							storyTopic: storyTopic || null,
+							relatedScholarshipId,
+							youtubeUrl: currentYoutubeUrl || null,
+							articleTitle: currentTitle,
+							articleContent: currentContent,
+							articleImage,
+						},
+					},
+				});
+			} else {
+				await createboardArticle({
+					variables: {
+						input: {
+							articleCategory: BoardArticleCategory.FREE,
+							storyTopic,
+							...(relatedScholarshipId && { relatedScholarshipId }),
+							...(currentYoutubeUrl && { youtubeUrl: currentYoutubeUrl }),
+							articleTitle: currentTitle,
+							articleContent: currentContent,
+							articleImage,
+						},
+					},
+				});
 			}
-
-			await createboardArticle({
-				variables: {
-					input: { ...memoizedValues, articleCategory },
-				},
-			});
-			await sweetTopSmallSuccessAlert('Article is created successfully', 700);
+			await sweetTopSmallSuccessAlert(isEditMode ? 'Story updated successfully' : 'Article is created successfully', 700);
 			await router.push({
 				pathname: '/mypage',
 				query: {
@@ -105,57 +174,104 @@ const TuiEditor = () => {
 			});
 		} catch (err: any) {
 			console.log(err);
-			sweetErrorHandling(new Error(Message.INSERT_ALL_INPUTS)).then();
-		}
-	};
-
-	const doDisabledCheck = () => {
-		if (memoizedValues.articleContent === '' || memoizedValues.articleTitle === '') {
-			return true;
+			sweetErrorHandling(err).then();
 		}
 	};
 
 	return (
-		<Stack>
-			<Stack direction="row" style={{ margin: '40px' }} justifyContent="space-evenly">
-				<Box component={'div'} className={'form_row'} style={{ width: '300px' }}>
-					<Typography style={{ color: '#7f838d', margin: '10px' }} variant="h3">
-						Category
+		<Stack className="article-editor-card">
+			<Stack direction="row" className="article-editor-fields">
+				<Box component={'div'} className={'form_row article-editor-field'}>
+					<Typography className="article-editor-label" variant="h3">
+						Story Topic
 					</Typography>
 					<FormControl sx={{ width: '100%', background: 'white' }}>
 						<Select
-							value={articleCategory}
-							onChange={changeCategoryHandler}
+							value={storyTopic}
+							onChange={(event) => setStoryTopic(event.target.value as BoardArticleStoryTopic)}
 							displayEmpty
-							inputProps={{ 'aria-label': 'Without label' }}
+							inputProps={{ 'aria-label': 'Story topic' }}
 						>
-							<MenuItem value={BoardArticleCategory.FREE}>
-								<span>Free</span>
-							</MenuItem>
-							<MenuItem value={BoardArticleCategory.HUMOR}>Humor</MenuItem>
-							<MenuItem value={BoardArticleCategory.NEWS}>News</MenuItem>
-							<MenuItem value={BoardArticleCategory.RECOMMEND}>Recommendation</MenuItem>
+							<MenuItem value="" disabled={!isEditMode}>{isEditMode ? 'No story topic' : 'Select a story topic'}</MenuItem>
+							{Object.values(BoardArticleStoryTopic).map((topic) => (
+								<MenuItem value={topic} key={topic}>{BOARD_ARTICLE_STORY_TOPIC_LABELS[topic]}</MenuItem>
+							))}
 						</Select>
 					</FormControl>
 				</Box>
-				<Box component={'div'} style={{ width: '300px', flexDirection: 'column' }}>
-					<Typography style={{ color: '#7f838d', margin: '10px' }} variant="h3">
+				<Box component={'div'} className="article-editor-field">
+					<Typography className="article-editor-label" variant="h3">Related Scholarship</Typography>
+					<Autocomplete
+						options={scholarships}
+						value={relatedScholarship}
+						loading={scholarshipsLoading}
+						onChange={(_event, value) => {
+							setRelatedScholarship(value);
+							setRelatedScholarshipId(value?._id ?? null);
+						}}
+						getOptionLabel={(option) => option.scholarshipTitle ?? ''}
+						isOptionEqualToValue={(option, value) => option._id === value._id}
+						renderInput={(params) => <TextField {...params} label="Search scholarships..." />}
+					/>
+				</Box>
+			</Stack>
+			<Stack direction="row" className="article-editor-fields">
+				<Box component={'div'} className="article-editor-field">
+					<Typography className="article-editor-label" variant="h3">
 						Title
 					</Typography>
 					<TextField
 						onChange={articleTitleHandler}
+						value={articleTitle}
 						id="filled-basic"
 						label="Type Title"
-						style={{ width: '300px', background: 'white' }}
+						className="article-title-input"
+					/>
+				</Box>
+				<Box component={'div'} className="article-editor-field">
+					<Typography className="article-editor-label" variant="h3">YouTube Video URL (optional)</Typography>
+					<TextField
+						value={youtubeUrl}
+						onChange={(event) => setYoutubeUrl(event.target.value)}
+						label="https://youtube.com/watch?v=..."
+						className="article-title-input"
 					/>
 				</Box>
 			</Stack>
 
+			<Box component={'div'} className="cover-image-field">
+				<Typography className="article-editor-label" variant="h3">Cover Image</Typography>
+				<input ref={coverInputRef} type="file" accept="image/*" hidden onChange={coverImageHandler} />
+				<div className={'cover-image-upload' + (articleImage ? ' has-image' : '')}>
+					{articleImage ? (
+						<>
+							<img src={REACT_APP_API_URL + '/' + articleImage} alt="Story cover preview" />
+							<div className="cover-image-copy">
+								<strong>Cover image uploaded</strong>
+								<span>Used as the story preview</span>
+							</div>
+							<div className="cover-image-actions">
+								<Button size="small" onClick={() => coverInputRef.current?.click()}>Replace</Button>
+								<Button size="small" color="error" onClick={() => setArticleImage('')}>Remove</Button>
+							</div>
+						</>
+					) : (
+						<>
+							<div className="cover-image-copy">
+								<strong>Upload cover image</strong>
+								<span>Used as the story preview</span>
+							</div>
+							<Button size="small" onClick={() => coverInputRef.current?.click()}>Upload</Button>
+						</>
+					)}
+				</div>
+			</Box>
+
 			<Editor
-				initialValue={'Type here'}
+				initialValue={isEditMode ? '' : 'Type here'}
 				placeholder={'Type here'}
 				previewStyle={'vertical'}
-				height={'640px'}
+				height={'440px'}
 				// @ts-ignore
 				initialEditType={'WYSIWYG'}
 				toolbarItems={[
@@ -167,23 +283,25 @@ const TuiEditor = () => {
 				hooks={{
 					addImageBlobHook: async (image: any, callback: any) => {
 						const uploadedImageURL = await uploadImage(image);
-						callback(uploadedImageURL);
+						if (uploadedImageURL) callback(uploadedImageURL);
 						return false;
 					},
 				}}
-				events={{
-					load: function (param: any) {},
+				onLoad={(editorInstance) => {
+					editorInstanceRef.current = editorInstance;
+					setEditorReady(true);
 				}}
+				onChange={syncArticleContent}
 			/>
 
-			<Stack direction="row" justifyContent="center">
+			<Stack direction="row" className="article-editor-actions">
 				<Button
 					variant="contained"
 					color="primary"
-					style={{ margin: '30px', width: '250px', height: '45px' }}
+					className="article-register-button"
 					onClick={handleRegisterButton}
 				>
-					Register
+					{isEditMode ? 'Save Changes' : 'Publish Story'}
 				</Button>
 			</Stack>
 		</Stack>

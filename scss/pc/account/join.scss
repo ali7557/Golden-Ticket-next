@@ -103,7 +103,7 @@
 			border: 1px solid rgba(255, 255, 255, 0.12);
 			border-radius: 26px;
 			background: linear-gradient(145deg, #fffefa 0%, #f8f4fd 100%);
-			box-shadow: 0 32px 80px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(0, 0, 0, 0.18);
+			box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.14);
 		}
 
 		.form-panel {
@@ -298,10 +298,10 @@
 
 			input {
 				width: 100%;
-				height: 50px;
+				height: 48px;
 				padding: 0 14px;
 				border: 1px solid rgba(76, 62, 96, 0.17);
-				border-radius: 14px;
+				border-radius: 12px;
 				outline: none;
 				background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 246, 251, 0.98));
 				box-shadow: inset 0 1px 0 #fff;
@@ -361,7 +361,7 @@
 				align-items: center;
 				justify-content: center;
 				border: 1px solid rgba(76, 62, 96, 0.16);
-				border-radius: 13px;
+				border-radius: 12px;
 				background: rgba(255, 255, 255, 0.82);
 				box-shadow: inset 0 1px 0 #fff;
 				color: #746d82;
@@ -386,11 +386,11 @@
 
 		.auth-submit.MuiButton-root {
 			width: 100%;
-			height: 50px;
+			height: 46px;
 			margin-top: 18px;
-			border-radius: 14px;
-			background: linear-gradient(135deg, #8052c8, #6036aa);
-			box-shadow: 0 10px 22px rgba(89, 51, 162, 0.24);
+			border-radius: 12px;
+			background: #0b2554;
+			box-shadow: 0 8px 18px rgba(89, 51, 162, 0.2);
 			color: #fff;
 			font-family: $font;
 			font-size: 13px;
@@ -399,8 +399,9 @@
 			text-transform: uppercase;
 
 			&:hover {
-				background: linear-gradient(135deg, #8660d1, #653db1);
-				box-shadow: 0 13px 27px rgba(89, 51, 162, 0.29);
+				background: #071c42;
+				color: #fff;
+				box-shadow: 0 10px 22px rgba(89, 51, 162, 0.24);
 			}
 
 			&.Mui-disabled {
@@ -701,14 +702,14 @@
 .google-nickname-dialog.MuiDialog-paper {
 	width: min(430px, calc(100% - 32px));
 	margin: 16px;
-	border: 1px solid rgba(197, 163, 76, 0.28);
+	border: 1px solid rgba(113, 71, 189, 0.24);
 	border-radius: 20px;
-	background: #f8f9fc;
-	box-shadow: 0 28px 70px rgba(2, 7, 22, 0.38);
+	background: #fffefb;
+	box-shadow: 0 20px 54px rgba(23, 17, 43, 0.2);
 
 	.MuiDialogTitle-root {
 		padding: 26px 28px 8px;
-		color: #07132f;
+		color: #17112b;
 		font-family: $font;
 		font-size: 22px;
 		font-weight: 750;
@@ -749,8 +750,8 @@
 				font-size: 14px;
 
 				&:focus {
-					border-color: #c5a34c;
-					box-shadow: 0 0 0 3px rgba(197, 163, 76, 0.14);
+					border-color: #7147bd;
+					box-shadow: 0 0 0 3px rgba(113, 71, 189, 0.14);
 				}
 			}
 
@@ -774,8 +775,213 @@
 		}
 
 		.MuiButton-contained {
-			background: linear-gradient(135deg, #d6b24f, #a87b20);
-			color: #07132f;
+			background: #0b2554;
+			color: #fff;
+
+			&:hover {
+				background: #071c42;
+				color: #fff;
+			}
+
+			&.Mui-disabled {
+				background: #d9dce3;
+				color: #9299a8;
+			}
 		}
+	}
+}
+
+/* Clean, straight-edged split auth experience. */
+#pc-wrap .join-page {
+	--auth-navbar-height: 92px;
+	min-height: 100vh;
+	margin-top: 0;
+	padding: calc(var(--auth-navbar-height) + 44px) 24px 56px;
+	overflow: visible;
+	background: #eef3f8;
+
+	&::before,
+	.auth-page-backdrop { display: none; }
+
+	&::after {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: block;
+		background: #eef3f8 url('/img/hero/earth.svg') center / min(680px, 62vw) auto no-repeat;
+		opacity: .025;
+		pointer-events: none;
+		content: '';
+	}
+
+	.auth-shell { width: min(1040px, 100%); }
+
+	.auth-card {
+		height: 620px;
+		border: 1px solid #dbe4ee;
+		border-radius: 18px;
+		background: #fff;
+		box-shadow: 0 16px 42px rgba(15, 35, 64, .09);
+	}
+
+	.form-panel {
+		width: 50%;
+		height: 100%;
+		padding: 28px 48px;
+		background: #fff;
+		transition: transform 560ms cubic-bezier(.22, 1, .36, 1), opacity 360ms ease, visibility 0s linear 560ms;
+
+		&.is-active { transition-delay: 0s; }
+		form { max-width: 400px; }
+		h1 { color: #0b2554; font-size: 32px; font-weight: 800; letter-spacing: -.04em; }
+	}
+
+	.sign-in-panel { left: 0; transform: translateX(-28px); }
+	.sign-up-panel { right: 0; transform: translateX(28px); }
+	.sign-in-panel.is-active,
+	.sign-up-panel.is-active { transform: translateX(0); }
+
+	.auth-subtitle { margin: 8px 0 20px; color: #64748b; }
+
+	.social-login-group {
+		.social-login-button.MuiButton-root {
+			border-color: #d5dee8;
+			border-radius: 9px;
+			color: #25364d;
+		}
+	}
+
+	.auth-divider {
+		&::before { background: #e2e8f0; }
+		span { background: #fff; color: #8795a7; }
+	}
+
+	.auth-field {
+		span { color: #183153; }
+		input {
+			border-color: #d7e0e9;
+			border-radius: 9px;
+			background: #fff;
+			box-shadow: none;
+			color: #10284d;
+
+			&:focus { border-color: #0b5da7; box-shadow: 0 0 0 3px rgba(44, 129, 199, .12); }
+		}
+	}
+
+	.remember-row .MuiCheckbox-root.Mui-checked { color: #0b2554; }
+
+	.member-type-selector {
+		legend { color: #183153; }
+		label {
+			border-color: #d7e0e9;
+			border-radius: 9px;
+			background: #fff;
+			box-shadow: none;
+			color: #64748b;
+
+			&.selected { border-color: #0b2554; background: #edf5fc; color: #0b2554; }
+		}
+	}
+
+	.auth-submit.MuiButton-root {
+		border-radius: 9px;
+		background: #0b2554;
+		box-shadow: none;
+		letter-spacing: .2px;
+
+		&:hover { background: #071c41; box-shadow: none; }
+	}
+
+	.sign-up-panel .auth-submit.MuiButton-root { margin-top: 18px; }
+
+	.auth-switch-link {
+		color: #64748b;
+		button { color: #0b5da7; }
+	}
+
+	.auth-overlay {
+		left: 50%;
+		width: 50%;
+		overflow: hidden;
+		background: #0b2554;
+		transform: translateX(0);
+		transition: transform 560ms cubic-bezier(.22, 1, .36, 1);
+		will-change: transform;
+
+		&::before { display: none; }
+	}
+
+	.auth-card.is-signup .auth-overlay { transform: translateX(-100%); }
+
+	.editorial-panel,
+	.editorial-login,
+	.editorial-register,
+	.auth-card.is-signup .editorial-login,
+	.auth-card.is-signup .editorial-register {
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		background: #0b2554;
+		transform: translateX(0);
+		transition: opacity 300ms ease, visibility 0s linear 300ms;
+
+		&::before {
+			display: block;
+			background: rgba(6, 29, 63, .6);
+			box-shadow: none;
+		}
+
+		&::after { display: none; }
+	}
+
+	.editorial-panel { opacity: 0; visibility: hidden; }
+	.editorial-panel.is-active { opacity: 1; visibility: visible; transition-delay: 180ms, 0s; }
+	.auth-editorial-media {
+		display: block;
+		object-fit: cover;
+		object-position: 50% 56%;
+		transform: none;
+	}
+
+	.overlay-content {
+		padding: 52px;
+		justify-content: center;
+
+		.overlay-logo { width: 142px; margin-bottom: 56px; }
+		.overlay-eyebrow { color: #9fc7eb; font-size: 10px; letter-spacing: 1.8px; }
+		h2 { max-width: 340px; margin: 14px 0 14px; font-size: 30px; font-weight: 760; line-height: 1.15; letter-spacing: -.035em; }
+		p { max-width: 350px; color: rgba(255,255,255,.72); font-size: 13px; line-height: 1.65; }
+	}
+
+	.overlay-switch-button.MuiButton-root {
+		width: auto;
+		height: 42px;
+		margin-top: 26px;
+		padding: 0 20px;
+		border: 1px solid rgba(255,255,255,.58);
+		border-radius: 9px;
+		background: transparent;
+		box-shadow: none;
+		backdrop-filter: none;
+		font-size: 11px;
+		pointer-events: none;
+	}
+
+	.editorial-panel.is-active .overlay-switch-button { pointer-events: auto; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+	#pc-wrap .join-page {
+		.social-login-button.MuiButton-root:hover { border-color: #b9c8d8; background: #f5f9fd; box-shadow: none; }
+		.overlay-switch-button.MuiButton-root:hover { border-color: #fff; background: rgba(255,255,255,.08); box-shadow: none; transform: none; }
+	}
+}
+
+@media (max-width: 900px) {
+	#pc-wrap .join-page {
+		.auth-card { height: 600px; }
+		.form-panel { padding: 24px 32px; }
+		.overlay-content { padding: 38px; }
 	}
 }

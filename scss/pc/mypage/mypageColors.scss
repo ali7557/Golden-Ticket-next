@@ -1,0 +1,284 @@
+/* Golden Ticket My Page color system. Layout and geometry remain in the source modules. */
+:is(#pc-wrap, #mobile-wrap) #my-page {
+	--mypage-navy: #0b2554;
+	--mypage-navy-hover: #071c42;
+	--mypage-ink: #111827;
+	--mypage-secondary: #64748b;
+	--mypage-muted: #94a3b8;
+	--mypage-border: #dbe3ee;
+	--mypage-border-soft: #e7edf4;
+	--mypage-selected: #eaf1f8;
+	--mypage-surface: #f8fafc;
+	--mypage-surface-blue: #f1f5fa;
+	--mypage-shadow: rgba(11, 37, 84, .06);
+	background: #f4f7fb;
+
+	.left-config, .mypage-panel, .dashboard-panel, .dashboard-metric, .profile-information-card,
+	.form-section, .mentor-editor-card, .mentor-section-stack, .mentor-experiences-section,
+	#member-follows-page .follows-list-box, #my-favorites-page .scholarship-card,
+	#my-articles-page .my-article-card {
+		border-color: var(--mypage-border-soft);
+		box-shadow: 0 8px 24px var(--mypage-shadow);
+	}
+
+	.mypage-category-header h1, .dashboard-welcome h1, .dashboard-panel h2, .metric-copy strong,
+	.dashboard-empty strong, .activity-row strong, .profile-identity-main h1, .profile-card-heading h2,
+	.mentor-editor-card h2, .mentor-experience-card h3, #my-favorites-page .scholarship-title,
+	#my-articles-page .my-article-title { color: var(--mypage-ink); }
+
+	.mypage-category-header p, .dashboard-welcome p, .metric-copy small, .dashboard-state, .activity-row,
+	.profile-identity-main p, .profile-identity-main small, .profile-card-heading p, .profile-photo-copy span,
+	.profile-strength-top span, .profile-strength-list span, .mentor-loading, .mentor-onboarding-empty p,
+	.mentor-completeness-card p, .mentor-progress span, .mentor-editor-card header p,
+	.mentor-accordion-copy small, .field-helper, #my-favorites-page .scholarship-metadata,
+	#my-favorites-page .scholarship-description, #my-favorites-page .no-data,
+	#my-articles-page .my-article-excerpt, #my-articles-page .my-article-meta { color: var(--mypage-secondary); }
+
+	.mypage-menu-label { color: var(--mypage-muted); }
+	.mypage-menu-row { color: #475569; }
+	.mypage-menu-row:hover { background: var(--mypage-surface-blue); color: var(--mypage-navy); }
+	.mypage-menu-row.is-active { background: var(--mypage-selected); color: var(--mypage-navy); }
+	.mypage-menu-row.is-indented { color: var(--mypage-secondary); }
+	.mypage-sidebar-profile { border-color: var(--mypage-border-soft); }
+	.mypage-sidebar-profile strong { color: var(--mypage-ink); }
+	.mypage-sidebar-profile span { color: var(--mypage-navy); }
+
+	.dashboard-welcome, .profile-identity-card, .mentor-completeness-card, .mentor-onboarding-empty {
+		border-color: var(--mypage-border);
+		background: linear-gradient(125deg, #fff 0%, #fbfdff 60%, #f1f5fa 100%);
+		box-shadow: 0 9px 26px var(--mypage-shadow);
+	}
+	.dashboard-eyebrow, .panel-kicker, .profile-eyebrow, .mentor-kicker { color: var(--mypage-navy); }
+	.dashboard-welcome-copy button, .dashboard-state button, .profile-strength-panel > button,
+	.profile-save-row button, .article-register-button, .action-buttons .MuiButton-contained,
+	.mentor-editor-card .MuiButton-contained, .mentor-profile-actions .MuiButton-contained,
+	#my-favorites-page .details-link, #my-property-page .add-button, .network-action:not(.is-following),
+	.network-explore {
+		background: var(--mypage-navy);
+		color: #fff;
+	}
+	.dashboard-welcome-copy button svg, .dashboard-state button svg, .profile-strength-panel > button svg,
+	.profile-save-row button svg, .article-register-button svg, .action-buttons .MuiButton-contained svg,
+	.mentor-editor-card .MuiButton-contained svg, .mentor-profile-actions .MuiButton-contained svg,
+	#my-favorites-page .details-link svg, #my-property-page .add-button svg,
+	.network-action:not(.is-following) svg, .network-explore svg { color: #fff; fill: currentColor; }
+	.dashboard-welcome-copy button:hover, .dashboard-state button:hover, .profile-strength-panel > button:hover,
+	.profile-save-row button:hover, .article-register-button:hover, .action-buttons .MuiButton-contained:hover,
+	.mentor-editor-card .MuiButton-contained:hover, .mentor-profile-actions .MuiButton-contained:hover,
+	#my-favorites-page .details-link:hover, .network-action:not(.is-following):hover, .network-explore:hover {
+		background: var(--mypage-navy-hover);
+		color: #fff;
+	}
+	.profile-save-row .MuiButton-contained.Mui-disabled,
+	.profile-strength-panel > .MuiButton-contained.Mui-disabled,
+	.mentor-profile-actions .MuiButton-contained.Mui-disabled {
+		background: var(--mypage-navy);
+		color: #fff;
+		-webkit-text-fill-color: #fff;
+	}
+	.profile-save-row .MuiButton-contained.Mui-disabled svg,
+	.profile-strength-panel > .MuiButton-contained.Mui-disabled svg,
+	.mentor-profile-actions .MuiButton-contained.Mui-disabled svg { color: #fff; fill: currentColor; }
+	.network-action.is-following {
+		border-color: #cbd8e6;
+		background: #fff;
+		color: var(--mypage-navy);
+	}
+	.network-action.is-following:hover {
+		border-color: #9fb0c5;
+		background: var(--mypage-surface-blue);
+		color: var(--mypage-navy);
+	}	.network-explore:hover,
+	.article-register-button:hover { background: #123566; color: #fff; }
+
+	.academic-orbit { border-color: rgba(11, 37, 84, .2); box-shadow: 0 0 0 4px rgba(11, 37, 84, .035), 0 0 0 8px rgba(11, 37, 84, .025); }
+	.academic-book span { border-color: rgba(11, 37, 84, .42); }
+	.academic-cap { background: rgba(11, 37, 84, .72); }
+	.academic-cap span { background: rgba(11, 37, 84, .65); }
+	.metric-icon-violet, .activity-mark, .recent-scholarship-image, .mentor-empty-icon,
+	.mentor-editor-card > header > div > span, .mentor-accordion-number, .section-heading > span {
+		background: var(--mypage-selected); color: var(--mypage-navy);
+	}
+	.dashboard-panel > header button, .recent-scholarship-actions button, .dashboard-empty > svg,
+	#my-articles-page .my-article-topic, #my-articles-page .my-article-footer .MuiButton-root,
+	#my-property-page .action-box .MuiButton-root, .provider-summary-grid a, .mentor-experience-empty svg,
+	.mentor-accordion-chevron, .mentor-accordion-trigger:hover .mentor-accordion-chevron { color: var(--mypage-navy); }
+	.recent-scholarship-row, .activity-row, .profile-photo-row,
+	.mentor-section-stack > .mentor-editor-card + .mentor-editor-card, .mentor-accordion-panel { border-color: var(--mypage-border-soft); }
+	.activity-mark span, .draft-note > span { background: var(--mypage-navy); }
+	.draft-note > span { box-shadow: 0 0 0 5px var(--mypage-selected); }
+
+	.profile-strength-panel { border-color: rgba(11, 37, 84, .13); }
+	.profile-strength-top strong, .mentor-progress strong { color: var(--mypage-navy); }
+	.profile-strength-panel .MuiLinearProgress-root, .mentor-progress .MuiLinearProgress-root,
+	.upload-zone .MuiLinearProgress-root { background: #dbe5f0; }
+	.profile-strength-panel .MuiLinearProgress-bar, .mentor-progress .MuiLinearProgress-bar,
+	.upload-zone .MuiLinearProgress-bar { background: var(--mypage-navy); }
+	.profile-strength-list svg, .profile-photo { background: var(--mypage-surface-blue); }
+	.profile-section-nav { border-color: var(--mypage-border); }
+	.profile-section-nav button { color: var(--mypage-secondary); }
+	.profile-section-nav button:hover, .profile-section-nav button.is-active { color: var(--mypage-navy); }
+	.profile-section-nav button.is-active::after { background: var(--mypage-navy); }
+	.profile-photo-copy label { border-color: #cbd8e6; background: var(--mypage-surface); color: var(--mypage-navy); }
+	.profile-field-grid label > span { color: #334155; }
+	.profile-field-grid input { border-color: #cfd9e5; color: var(--mypage-ink); }
+	.profile-field-grid input:focus, .scholarship-field input:focus, .scholarship-field select:focus,
+	.scholarship-field textarea:focus { border-color: var(--mypage-navy); box-shadow: 0 0 0 3px rgba(11, 37, 84, .09); }
+
+	.mentor-state-badge:not(.state-pending):not(.state-verified):not(.state-rejected), .mentor-status-draft,
+	.funding-badge, .MuiAutocomplete-root .MuiChip-root, .MuiAutocomplete-tag {
+		border-color: #cbd8e6; background: var(--mypage-selected); color: var(--mypage-navy);
+	}
+	.mentor-profile-status { border-color: var(--mypage-border-soft); background: var(--mypage-surface-blue); color: #475569; }
+	.mentor-profile-status strong { color: var(--mypage-navy); }
+	.mentor-experience-card, .mentor-experience-locked, .mentor-availability, .provider-upload-grid > div {
+		border-color: var(--mypage-border); background: var(--mypage-surface);
+	}
+	.mentor-accordion-trigger:hover, #member-follows-page .listing-title-box,
+	#my-articles-page .no-data { background: var(--mypage-surface); }
+	.mentor-accordion-trigger:focus-visible { outline-color: rgba(11, 37, 84, .35); }
+	.mentor-availability .MuiSwitch-switchBase.Mui-checked { color: var(--mypage-navy); }
+	.mentor-availability .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background-color: #466184; }
+	.MuiOutlinedInput-notchedOutline, .cover-image-upload, .toastui-editor-defaultUI { border-color: #cfd9e5; }
+	.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline { border-color: #9fb0c5; }
+	.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--mypage-navy); }
+	.upload-zone { border-color: #9fb0c5; background: var(--mypage-surface); color: var(--mypage-secondary); }
+	.upload-zone:hover, .upload-zone:focus-visible, .upload-zone.is-dragging {
+		border-color: var(--mypage-navy); background: var(--mypage-selected);
+	}
+	.upload-zone > svg { color: var(--mypage-navy); }
+
+	#my-favorites-page .scholarship-card-image, #my-articles-page .my-article-thumbnail {
+		background: var(--mypage-surface-blue); color: var(--mypage-secondary);
+	}
+	#my-favorites-page .funding-badge { background: var(--mypage-selected); color: var(--mypage-navy); }
+	#my-favorites-page .scholarship-metadata i { background: #cbd5e1; }
+	#my-favorites-page .save-scholarship.MuiIconButton-root { border-color: #cbd8e6; color: var(--mypage-navy); }
+	#my-favorites-page .save-scholarship.MuiIconButton-root:hover { border-color: #9fb0c5; background: var(--mypage-selected); }
+	#my-favorites-page .no-data { border-color: var(--mypage-border-soft); box-shadow: 0 8px 24px var(--mypage-shadow); }
+	.mypage-menu-toggle { border-color: var(--mypage-border); color: var(--mypage-navy); box-shadow: 0 6px 18px var(--mypage-shadow); }
+	.mypage-menu-close { background: var(--mypage-selected); color: var(--mypage-navy); }
+}
+
+/* Phone-only My Page finish. Keep tablet and desktop unchanged. */
+@media (max-width: 767px) {
+	:is(#pc-wrap, #mobile-wrap) #my-page {
+		--mypage-navy: #0b2545;
+		--mypage-navy-hover: #071b34;
+		--mypage-selected: #eef4f8;
+		--mypage-surface-blue: #f3f6f9;
+		--mypage-border: #d8e1ea;
+		--mypage-border-soft: #e5ebf1;
+		--mypage-shadow: rgba(11, 37, 69, .06);
+
+		/* Gold is reserved for small editorial brand accents. */
+		.dashboard-eyebrow, .panel-kicker, .profile-eyebrow, .mentor-kicker { color: #d4a72c; }
+		.mypage-menu-toggle, .mypage-menu-close, .mypage-menu-row:hover, .mypage-menu-row.is-active,
+		.mypage-sidebar-profile span, .profile-section-nav button:hover, .profile-section-nav button.is-active,
+		.mentor-accordion-chevron, .mentor-accordion-trigger:hover .mentor-accordion-chevron,
+		.mentor-profile-status:not(.status-success):not(.status-error) strong,
+		.mentor-availability .MuiSwitch-switchBase.Mui-checked { color: var(--mypage-navy); }
+		.mypage-menu-row.is-active, .mypage-menu-close, .mentor-accordion-number,
+		.mentor-editor-card > header > div > span, .metric-icon-violet, .activity-mark,
+		.recent-scholarship-image { background: var(--mypage-selected); }
+		.profile-section-nav button.is-active::after, .profile-strength-panel .MuiLinearProgress-bar,
+		.mentor-progress .MuiLinearProgress-bar,
+		.mentor-availability .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background-color: var(--mypage-navy); }
+		.MuiAutocomplete-tag .MuiChip-deleteIcon,
+		.MuiAutocomplete-root .MuiChip-deleteIcon { color: var(--mypage-navy); }
+		.dashboard-welcome-copy button, .dashboard-state button, .profile-strength-panel > button,
+		.profile-save-row button, .mentor-editor-card .MuiButton-contained,
+		.mentor-profile-actions .MuiButton-contained { box-shadow: 0 5px 12px rgba(11, 37, 69, .18); }
+		.dashboard-welcome-copy button:hover, .dashboard-state button:hover, .profile-strength-panel > button:hover,
+		.profile-save-row button:hover, .mentor-editor-card .MuiButton-contained:hover,
+		.mentor-profile-actions .MuiButton-contained:hover { box-shadow: 0 7px 16px rgba(11, 37, 69, .22); }
+		.mypage-menu-toggle:focus-visible, .mypage-menu-close:focus-visible,
+		.mypage-menu-row:focus-visible, .profile-section-nav button:focus-visible,
+		.mentor-accordion-trigger:focus-visible { outline-color: rgba(11, 37, 69, .32); }
+
+		/* Final phone palette audit across every My Page route and drawer state. */
+		.mypage-category-header h1, .main-title-box .main-title, .section-title,
+		.article-editor-label, .profile-field-grid label > span, .mentor-editor-card h3 { color: var(--mypage-ink); }
+		.mypage-category-header p, .main-title-box .sub-title, .field-helper,
+		.cover-image-copy span, .mentor-editor-card header p { color: var(--mypage-secondary); }
+		.mypage-menu-label { color: var(--mypage-muted); }
+		.mypage-menu-backdrop { background: rgba(15, 23, 42, .42); }
+		.mypage-sidebar { box-shadow: 16px 0 40px rgba(11, 37, 69, .18); }
+		.mypage-menu-row, .mypage-menu-row.is-indented { color: #475569; }
+		.mypage-menu-row:hover, .mypage-menu-row.is-active { background: var(--mypage-selected); color: var(--mypage-navy); }
+		.mypage-menu-row svg, .mypage-menu-row:hover svg, .mypage-menu-row.is-active svg,
+		.mypage-menu-toggle svg, .mypage-menu-close svg { color: currentColor; }
+		.mypage-sidebar-profile { border-color: var(--mypage-border-soft); }
+		.mypage-sidebar-profile strong { color: var(--mypage-ink); }
+		.mypage-sidebar-profile span:not(.state-verified) { color: var(--mypage-navy); }
+
+		.dashboard-welcome, .profile-identity-card, .mentor-completeness-card, .mentor-onboarding-empty {
+			border-color: var(--mypage-border);
+			background: linear-gradient(125deg, #fff 0%, #fbfdff 60%, #f3f6f9 100%);
+			box-shadow: 0 9px 26px rgba(11, 37, 69, .06);
+		}
+		.dashboard-metric, .dashboard-panel, .profile-information-card, .form-section,
+		.article-editor-card, .mentor-editor-card, .mentor-section-stack, .mentor-experiences-section {
+			border-color: var(--mypage-border-soft);
+			box-shadow: 0 7px 22px rgba(11, 37, 69, .05);
+		}
+		.profile-identity-main > img { box-shadow: 0 6px 16px rgba(11, 37, 69, .12); }
+		.submission-actions { border-color: var(--mypage-border); box-shadow: 0 -8px 30px rgba(11, 37, 69, .08); }
+		.metric-icon-violet, .dashboard-empty > svg, .recent-scholarship-actions button,
+		.dashboard-panel > header button, .section-heading > span, .upload-zone > svg,
+		.profile-photo-copy label { color: var(--mypage-navy); }
+		.profile-photo-copy label, .upload-zone, .mentor-availability,
+		.provider-upload-grid > div { border-color: var(--mypage-border); background: var(--mypage-surface); }
+		.cover-image-upload, .toastui-editor-defaultUI { border-color: var(--mypage-border); background: #fff; }
+		.toastui-editor-toolbar { background: var(--mypage-surface); }
+		.mentor-experience-locked { color: var(--mypage-secondary); }
+		.mentor-experience-locked strong { color: var(--mypage-ink); }
+		.mentor-experience-locked span { color: var(--mypage-secondary); }
+		.provider-summary-grid a { color: var(--mypage-navy); }
+		.mentor-state-badge:not(.state-pending):not(.state-verified):not(.state-rejected),
+		.mentor-status-draft, .funding-badge, .MuiAutocomplete-root .MuiChip-root,
+		.MuiAutocomplete-tag { border-color: var(--mypage-border); background: var(--mypage-selected); color: var(--mypage-navy); }
+		.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+		.profile-field-grid input:focus, .scholarship-field input:focus,
+		.scholarship-field select:focus, .scholarship-field textarea:focus {
+			border-color: var(--mypage-navy);
+			box-shadow: 0 0 0 3px rgba(11, 37, 69, .09);
+		}
+		.article-register-button, .action-buttons .MuiButton-contained,
+		#my-property-page .add-button, #my-favorites-page .details-link {
+			background: var(--mypage-navy); color: #fff;
+		}
+		.article-register-button:hover, .action-buttons .MuiButton-contained:hover,
+		#my-property-page .add-button:hover, #my-favorites-page .details-link:hover {
+			background: var(--mypage-navy-hover); color: #fff;
+		}
+		.MuiPaginationItem-root.Mui-selected { background: var(--mypage-navy); color: #fff; }
+		.MuiPaginationItem-root.Mui-selected:hover { background: var(--mypage-navy-hover); }
+
+		/* Keep every mobile profile section in normal document flow. */
+		.unified-profile-workspace .mentor-section-stack, .unified-profile-workspace .mentor-accordion,
+		.unified-profile-workspace .mentor-accordion-panel, .unified-profile-workspace .mentor-editor-card,
+		.unified-profile-workspace .mentor-form-grid { overflow: visible; }
+		.unified-profile-workspace .mentor-editor-card, .unified-profile-workspace .mentor-accordion,
+		.unified-profile-workspace .mentor-accordion-panel, .unified-profile-workspace .mentor-form-grid,
+		.unified-profile-workspace .mentor-expertise-panel { height: auto; min-height: 0; }
+		.unified-profile-workspace .mentor-biography-field {
+			width: 100%; display: block; align-self: stretch; height: auto; min-height: 0;
+			margin-bottom: 2px; overflow: visible;
+		}
+		.unified-profile-workspace .mentor-biography-field .MuiInputBase-root {
+			width: 100%; height: auto; min-height: 156px; padding: 14px;
+			align-items: flex-start; overflow: visible;
+		}
+		.unified-profile-workspace .mentor-biography-field textarea.MuiInputBase-input {
+			width: 100% !important; min-height: 126px; padding: 0; box-sizing: border-box;
+			white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.55;
+		}
+		.unified-profile-workspace .mentor-biography-field .MuiFormHelperText-root {
+			position: static; width: auto; min-height: 17px; margin: 7px 2px 0; line-height: 1.45;
+		}
+		.unified-profile-workspace .mentor-accordion-trigger,
+		.unified-profile-workspace .mentor-accordion-panel,
+		.unified-profile-workspace .mentor-form-grid > * { position: relative; top: auto; bottom: auto; }
+	}
+}

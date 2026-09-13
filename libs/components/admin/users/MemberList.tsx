@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
-import { Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { Member } from '../../../types/member/member';
 import { MemberStatus, MemberType } from '../../../enums/member.enum';
 import { getMemberImageSrc } from '../../../utils';
@@ -141,7 +141,7 @@ export const MemberPanelList = (props: MemberPanelListType) => {
 	const { members, anchorEl, menuIconClickHandler, menuIconCloseHandler, updateMemberHandler } = props;
 
 	return (
-		<Stack>
+		<Stack className="member-list-panel">
 			<TableContainer>
 				<Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size={'medium'}>
 					{/*@ts-ignore*/}
@@ -247,6 +247,82 @@ export const MemberPanelList = (props: MemberPanelListType) => {
 					</TableBody>
 				</Table>
 			</TableContainer>
+			<div className="member-mobile-list">
+				{members.length === 0 && <Typography className="member-mobile-empty">data not found!</Typography>}
+				{members.map((member: Member, index: number) => (
+					<article className="member-mobile-card" key={member._id}>
+						<Stack direction="row" className="member-mobile-identity">
+							<Link href={`/member?memberId=${member._id}`}>
+								<Avatar src={getMemberImageSrc(member.memberImage)} alt={member.memberNick} />
+							</Link>
+							<div className="member-mobile-name">
+								<Link href={`/member?memberId=${member._id}`}>{member.memberNick}</Link>
+								<Typography>{member.memberFullName ?? 'Full name not provided'}</Typography>
+							</div>
+						</Stack>
+						<div className="member-mobile-details">
+							<div>
+								<span>Phone</span>
+								<strong>{member.memberPhone || '-'}</strong>
+							</div>
+							<div>
+								<span>Member ID</span>
+								<strong>{member._id}</strong>
+							</div>
+							<div>
+								<span>Warnings</span>
+								<strong>{member.memberWarnings}</strong>
+							</div>
+							<div>
+								<span>Blocks</span>
+								<strong>{member.memberBlocks}</strong>
+							</div>
+						</div>
+						<Stack direction="row" className="member-mobile-actions">
+							<Button onClick={(e: any) => menuIconClickHandler(e, index)} className="member-mobile-action">
+								Type: {member.memberType}
+							</Button>
+							<Menu
+								anchorEl={anchorEl[index]}
+								open={Boolean(anchorEl[index])}
+								onClose={menuIconCloseHandler}
+								TransitionComponent={Fade}
+							>
+								{Object.values(MemberType)
+									.filter((type) => type !== member.memberType)
+									.map((type: string) => (
+										<MenuItem key={type} onClick={() => updateMemberHandler({ _id: member._id, memberType: type })}>
+											{type}
+										</MenuItem>
+									))}
+							</Menu>
+							<Button
+								onClick={(e: any) => menuIconClickHandler(e, member._id)}
+								className="member-mobile-action member-mobile-status"
+							>
+								Status: {member.memberStatus}
+							</Button>
+							<Menu
+								anchorEl={anchorEl[member._id]}
+								open={Boolean(anchorEl[member._id])}
+								onClose={menuIconCloseHandler}
+								TransitionComponent={Fade}
+							>
+								{Object.values(MemberStatus)
+									.filter((status: string) => status !== member.memberStatus)
+									.map((status: string) => (
+										<MenuItem
+											key={status}
+											onClick={() => updateMemberHandler({ _id: member._id, memberStatus: status })}
+										>
+											{status}
+										</MenuItem>
+									))}
+							</Menu>
+						</Stack>
+					</article>
+				))}
+			</div>
 		</Stack>
 	);
 };

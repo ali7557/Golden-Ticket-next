@@ -8,19 +8,19 @@
 			flex-direction: row;
 			justify-content: space-between;
 			.right-box {
-				width: 315px;
+				width: 100%;
 				.main-title {
-					color: #181a20;
+					color: #2b2235;
 					font-family: $font;
-					font-size: 30px;
+					font-size: 26px;
 					font-style: normal;
-					font-weight: 600;
+					font-weight: 750;
 					line-height: normal;
-					letter-spacing: 0.6px;
+					letter-spacing: -.02em;
 					text-transform: capitalize;
 				}
 				.sub-title {
-					color: #181a20;
+					color: #7b7184;
 					font-family: $font;
 					font-size: 14px;
 					font-style: normal;
@@ -32,21 +32,21 @@
 		.article-list-box {
 			width: 100%;
 			height: auto;
-			flex-direction: row;
-			flex-wrap: wrap;
-			gap: 25px;
-			margin-top: 55px;
-			margin-bottom: 87px;
+			display: grid;
+			grid-template-columns: repeat(2,minmax(0,1fr));
+			gap: 15px;
+			margin: 0 0 24px;
 		}
 		.pagination-conf {
 			width: 100%;
 			height: auto;
 			justify-content: center;
 			align-items: center;
-			margin-top: 30px;
+			gap: 8px;
+			margin-top: 8px;
 			.total {
 				p {
-					color: #181a20;
+					color: #2b2235;
 					font-size: 14px;
 					text-align: center;
 					font-family: $font;
@@ -56,5 +56,147 @@
 				}
 			}
 		}
+		.my-article-card { width: 100%; min-width: 0; min-height: 154px; padding: 11px; display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 13px; border: 1px solid #e8e2ed; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(54,35,83,.035); }
+		.my-article-thumbnail { width: 160px; aspect-ratio: 16/9; align-self: center; display: grid; place-items: center; overflow: hidden; border-radius: 11px; background: #f3eff6; color: #91869a; font: 600 12px/1.4 $font; }
+		.my-article-thumbnail img { width: 100%; height: 100%; display: block; object-fit: cover; }
+		.my-article-content { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 1px 2px; }
+		.my-article-heading, .my-article-footer, .my-article-meta { display: flex; align-items: center; }
+		.my-article-heading { justify-content: space-between; gap: 12px; }
+		.my-article-topic { color: #6840ad; font: 750 12px/1.4 $font; }
+		.my-article-status { padding: 3px 8px; border-radius: 999px; background: #f1edf5; color: #695f72; font: 700 10px/1.3 $font; letter-spacing: .04em; }
+		.my-article-status.status-active { background: #edf7f0; color: #39734b; }
+		.my-article-title { margin: 0; overflow: hidden; color: #2b2235; font: 750 17px/1.25 $font; text-overflow: ellipsis; white-space: nowrap; }
+		.my-article-excerpt { display: -webkit-box; overflow: hidden; color: #746a7d; font: 400 12px/1.45 $font; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+		.my-article-footer { justify-content: space-between; gap: 12px; margin-top: auto; }
+		.my-article-meta { min-width: 0; flex-wrap: wrap; gap: 10px; color: #81778a; font: 400 12px/1.4 $font; }
+		.my-article-meta span { display: inline-flex; align-items: center; gap: 3px; }
+		.my-article-meta svg { width: 14px; height: 14px; }
+		.my-article-actions { display: flex; align-items: center; gap: 7px; }
+		.my-article-footer .MuiButton-root { min-width: auto; padding: 4px 7px; color: #6840ad; font-weight: 700; white-space: nowrap; }
+		.my-article-footer .delete-action.MuiButton-root { color: #a54a58; }
+		.my-article-footer .delete-action.MuiButton-root:hover { background: #fbf1f3; }
+	}
+}
+
+#pc-wrap #my-page #my-articles-page .no-data { width: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border: 1px solid #e8e1ee; border-radius: 18px; background: #faf8fc; }
+.delete-story-dialog.MuiPaper-root { width: min(430px,calc(100% - 32px)); border-radius: 16px; }
+.delete-story-dialog .MuiDialogTitle-root { padding: 24px 24px 8px; color: #2b2235; font: 750 20px/1.3 $font; }
+.delete-story-dialog .MuiDialogContent-root { padding: 8px 24px 16px; }
+.delete-story-dialog .MuiDialogContentText-root { color: #746a7d; font: 400 14px/1.55 $font; }
+.delete-story-dialog .MuiDialogActions-root { gap: 8px; padding: 8px 24px 22px; }
+.delete-story-dialog .MuiButton-root { border-radius: 9px; font-weight: 700; text-transform: none; }
+.delete-story-dialog .confirm-delete-action.MuiButton-root { background: #a54a58; color: #fff; }
+.delete-story-dialog .confirm-delete-action.MuiButton-root:hover { background: #8f3e4b; }
+@media (max-width: 1000px) { #pc-wrap #my-page #my-articles-page { .article-list-box { grid-template-columns: 1fr; } .my-article-card { grid-template-columns: 160px minmax(0,1fr); } } }
+@media (max-width: 700px) { #pc-wrap #my-page #my-articles-page { .main-title-box .right-box .main-title { font-size: 24px; } .article-list-box { gap: 14px; } .my-article-card { grid-template-columns: 1fr; gap: 12px; } .my-article-thumbnail { width: 100%; } .my-article-content { padding: 0 2px 2px; } .my-article-footer { align-items: flex-end; } .no-data { min-height: 200px; } } }
+
+/* Phone-only article cards. Support both responsive application wrappers. */
+@media (max-width: 767px) {
+	:is(#pc-wrap, #mobile-wrap) #my-page #my-articles-page {
+		width: 100%;
+		min-width: 0;
+
+		.article-list-box {
+			width: 100%;
+			margin: 0 0 20px;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 14px;
+		}
+
+		.my-article-card {
+			width: 100%;
+			min-width: 0;
+			min-height: 0;
+			padding: 12px;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+			box-sizing: border-box;
+			border: 1px solid #e5ebf1;
+			border-radius: 14px;
+			background: #fff;
+			box-shadow: 0 5px 16px rgba(11, 37, 69, .05);
+		}
+
+		.my-article-thumbnail {
+			width: 100%;
+			min-width: 0;
+			aspect-ratio: 16 / 9;
+			display: grid;
+			place-items: center;
+			overflow: hidden;
+			border-radius: 10px;
+			background: #f3f6f9;
+			color: #64748b;
+			font: 600 12px/1.4 $font;
+		}
+		.my-article-thumbnail img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+		.my-article-content { min-width: 0; padding: 0 1px 1px; display: flex; flex-direction: column; gap: 7px; }
+		.my-article-heading { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+		.my-article-topic { color: #0b2545; font: 750 11px/1.35 $font; }
+		.my-article-status {
+			padding: 4px 8px;
+			flex: 0 0 auto;
+			border: 1px solid #d8e1ea;
+			border-radius: 999px;
+			background: #eef4f8;
+			color: #0b2545;
+			font: 700 9px/1.2 $font;
+			letter-spacing: .04em;
+		}
+		.my-article-status.status-active { border-color: #cde8d8; background: #edf7f0; color: #39734b; }
+		.my-article-title {
+			margin: 0;
+			display: -webkit-box;
+			overflow: hidden;
+			color: #111827;
+			font: 750 17px/1.3 $font;
+			white-space: normal;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+		.my-article-excerpt {
+			margin: 0;
+			display: -webkit-box;
+			overflow: hidden;
+			color: #64748b;
+			font: 400 12px/1.5 $font;
+			white-space: normal;
+			word-break: normal;
+			overflow-wrap: anywhere;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+		}
+
+		.my-article-footer { margin-top: 3px; display: flex; align-items: stretch; flex-direction: column; gap: 10px; }
+		.my-article-meta { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; color: #64748b; font: 400 11px/1.4 $font; }
+		.my-article-meta span { display: inline-flex; align-items: center; gap: 3px; }
+		.my-article-meta svg { width: 14px; height: 14px; }
+		.my-article-actions { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+		.my-article-footer .MuiButton-root {
+			width: 100%;
+			min-width: 0;
+			min-height: 36px;
+			padding: 5px 8px;
+			border: 1px solid #d8e1ea;
+			border-radius: 8px;
+			background: #fff;
+			color: #0b2545;
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: none;
+		}
+		.my-article-footer .MuiButton-root:hover { border-color: #9fb0c5; background: #eef4f8; }
+		.my-article-footer .delete-action.MuiButton-root { border-color: #eccfd4; color: #a54a58; }
+		.my-article-footer .delete-action.MuiButton-root:hover { background: #fbf1f3; }
+
+		.pagination-conf { width: 100%; margin: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+		.pagination-box { width: 100%; display: flex; justify-content: center; }
+		.pagination-conf .MuiPagination-ul { justify-content: center; flex-wrap: wrap; gap: 2px; }
+		.pagination-conf .total p { color: #64748b; font-size: 12px; line-height: 1.4; text-align: center; }
+		.pagination-conf .MuiPaginationItem-root.Mui-selected { background: #0b2545; color: #fff; }
+		.pagination-conf .MuiPaginationItem-root.Mui-selected:hover { background: #071b34; }
 	}
 }

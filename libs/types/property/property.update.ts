@@ -1,21 +1,29 @@
-import { PropertyLocation, PropertyStatus, PropertyType } from '../../enums/property.enum';
-
+import {
+	DegreeLevel,
+	FundingCoverage,
+	ScholarshipStatus,
+	ScholarshipSubmissionAction,
+	ScholarshipType,
+} from '../../enums/property.enum';
 export interface PropertyUpdate {
 	_id: string;
-	propertyType?: PropertyType;
-	propertyStatus?: PropertyStatus;
-	propertyLocation?: PropertyLocation;
-	propertyAddress?: string;
-	propertyTitle?: string;
-	propertyPrice?: number;
-	propertySquare?: number;
-	propertyBeds?: number;
-	propertyRooms?: number;
-	propertyImages?: string[];
-	propertyDesc?: string;
-	propertyBarter?: boolean;
-	propertyRent?: boolean;
-	soldAt?: Date;
-	deletedAt?: Date;
-	constructedAt?: Date;
+	scholarshipTitle?: string;
+	providerName?: string;
+	hostCountry?: string;
+	degreeLevels?: DegreeLevel[];
+	scholarshipType?: ScholarshipType;
+	fundingCoverage?: FundingCoverage;
+	fieldOfStudy?: string[];
+	languageRequirement?: string;
+	eligibleNationalities?: string[];
+	applicationDeadline?: Date | string;
+	officialApplicationUrl?: string;
+	description?: string;
+	scholarshipLogo?: string;
+	scholarshipCoverImage?: string;
+	scholarshipImages?: string[];
+	submissionAction?: ScholarshipSubmissionAction;
+	publicationStatus?: ScholarshipStatus;
+	adminReviewNote?: string;
+	featured?: boolean;
 }

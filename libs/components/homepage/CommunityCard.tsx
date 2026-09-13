@@ -1,58 +1,46 @@
 import React from 'react';
 import Link from 'next/link';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { BoardArticle } from '../../types/board-article/board-article';
 import { getMemberImageSrc } from '../../utils';
 
+const plainText = (value?: string) => value
+	?.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ' ')
+	.replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, ' ')
+	.replace(/<[^>]+>/g, ' ')
+	.replace(/&nbsp;/gi, ' ')
+	.replace(/&amp;/gi, '&')
+	.replace(/&quot;/gi, '"')
+	.replace(/&#39;|&apos;/gi, "'")
+	.replace(/&lt;/gi, '<')
+	.replace(/&gt;/gi, '>')
+	.replace(/\s+/g, ' ')
+	.trim() || '';
+
 interface CommunityCardProps {
-	vertical: boolean;
 	article: BoardArticle;
-	index: number;
+	isActive: boolean;
 }
 
-const CommunityCard = (props: CommunityCardProps) => {
-	const { article } = props;
-	const articleImage = article?.articleImage
-		? `${process.env.REACT_APP_API_URL}/${article?.articleImage}`
-		: '/img/event.svg';
-	const studentName = article?.memberData?.memberFullName?.trim() || article?.memberData?.memberNick?.trim();
-	const studentImage = getMemberImageSrc(article?.memberData?.memberImage);
-	const plainTextContent = article?.articleContent
-		?.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ' ')
-		.replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, ' ')
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/&nbsp;/gi, ' ')
-		.replace(/&amp;/gi, '&')
-		.replace(/&quot;/gi, '"')
-		.replace(/&#39;|&apos;/gi, "'")
-		.replace(/&lt;/gi, '<')
-		.replace(/&gt;/gi, '>')
-		.replace(/\s+/g, ' ')
-		.trim();
-	const quoteSource = plainTextContent || article?.articleTitle?.trim() || '';
-	const quote =
-		quoteSource.length > 180
-			? `${quoteSource
-					.slice(0, 180)
-					.replace(/\s+\S*$/, '')
-					.trim()}…`
-			: quoteSource;
+const CommunityCard = ({ article, isActive }: CommunityCardProps) => {
+	const image = article?.articleImage ? `${process.env.REACT_APP_API_URL}/${article.articleImage}` : '/img/event.svg';
+	const author = article?.memberData?.memberFullName?.trim() || article?.memberData?.memberNick?.trim();
+	const authorImage = getMemberImageSrc(article?.memberData?.memberImage);
+	const excerpt = plainText(article?.articleContent);
 
 	return (
-		<Link
-			href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`}
-			className="story-card"
-		>
-			<div className="story-cover">
-				<img src={articleImage} alt="" loading="lazy" />
-			</div>
-			<div className="story-body">
-				{quote && <blockquote>“{quote}”</blockquote>}
-				<div className="story-student">
-					<img src={studentImage} alt="" loading="lazy" />
-					<div>
-						{studentName && <strong>{studentName}</strong>}
-						<span>{article?.articleTitle}</span>
-					</div>
+		<Link href={`/community/detail?articleCategory=${article?.articleCategory}&id=${article?._id}`} className="story-card" aria-current={isActive ? 'true' : undefined}>
+			<div className="story-image"><img src={image} alt={article?.articleTitle || ''} loading="lazy" sizes="(max-width: 768px) calc(100vw - 36px), (max-width: 1199px) 74vw, 640px" /></div>
+			<div className="story-content">
+				<span className="story-category">Student journey</span>
+				<h3>{article?.articleTitle}</h3>
+				{isActive && excerpt && <p className="story-excerpt">{excerpt}</p>}
+				<div className="story-footer">
+					{author && <div className="story-student">
+						<img src={authorImage} alt="" loading="lazy" />
+						<div><strong>{author}</strong></div>
+					</div>}
+					<span className="story-read">Read story <ArrowForwardRoundedIcon /></span>
 				</div>
 			</div>
 		</Link>

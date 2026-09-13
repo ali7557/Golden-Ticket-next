@@ -108,18 +108,18 @@ const TelegramCallback: NextPage = () => {
 	return (
 		<Stack className={'join-page telegram-callback-page'}>
 			<Stack className={'auth-shell'}>
-				<Box className={'auth-card telegram-callback-card'}>
-					<Box className={'form-panel sign-in-panel is-active'}>
-						<Box>
+				<Box component="div" className={'auth-card telegram-callback-card'}>
+					<Box component="div" className={'form-panel sign-in-panel is-active'}>
+						<Box component="div">
 							<h1>Completing Telegram sign-in</h1>
 							<p className={'auth-subtitle'}>
 								{telegramBusy ? 'Please wait while we verify your Telegram account.' : 'Telegram sign-in needs your attention.'}
 							</p>
 						</Box>
 					</Box>
-					<Box className={'auth-overlay'}>
-						<Box className={'overlay-content'}>
-							<img className={'overlay-logo'} src="/img/logo/golden-ticket-logo-dark.svg" alt="Golden Ticket" />
+					<Box component="div" className={'auth-overlay'}>
+						<Box component="div" className={'overlay-content'}>
+							<img className={'overlay-logo'} src="/img/logo/logo1.png" alt="Golden Ticket" />
 							<span className={'overlay-eyebrow'}>Find. Apply. Achieve.</span>
 							<h2>Securing your Golden Ticket account.</h2>
 							<p>Telegram is verifying your account before we continue your scholarship journey.</p>
