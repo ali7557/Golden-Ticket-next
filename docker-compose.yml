@@ -1,0 +1,32 @@
+services:
+  golden-ticket-next:
+    container_name: golden-ticket-next
+    restart: unless-stopped
+    image: node:20.10.0
+
+    ports:
+      - "4000:3000"
+
+    environment:
+      - PORT=3000
+
+    volumes:
+      - ./:/usr/src/golden-ticket-next
+      - golden-ticket-node-modules:/usr/src/golden-ticket-next/node_modules
+
+    working_dir: /usr/src/golden-ticket-next
+
+    env_file:
+      - .env.local
+
+    networks:
+      - golden-ticket-network
+
+    command: bash -c "yarn install --network-timeout 600000 && yarn dev"
+
+networks:
+  golden-ticket-network:
+    driver: bridge
+
+volumes:
+  golden-ticket-node-modules:
