@@ -364,7 +364,8 @@ const Community: NextPage = ({ initialInput }: T) => {
 							<Typography component="span" className="stories-hero-eyebrow">STUDENT COMMUNITY</Typography>
 							<Typography component="h1" id="student-stories-title">Student Stories</Typography>
 							<Typography className="stories-hero-description">
-								Scholarship journeys, lessons and life abroad — shared by students who lived them.
+								<span className="desktop-hero-copy">Scholarship journeys, lessons and life abroad — shared by students who lived them.</span>
+								<span className="mobile-hero-copy">Real journeys. Real lessons.</span>
 							</Typography>
 							<Button className="write-story-button" onClick={writeStoryHandler} endIcon={<ArrowForwardRoundedIcon />}>
 								Write a Story

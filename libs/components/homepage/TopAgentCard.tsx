@@ -1,19 +1,29 @@
 import React from 'react';
 import Link from 'next/link';
+import { useQuery } from '@apollo/client';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
-import { PublicMentorProfile } from '../../types/mentor/mentor';
+import { PublicMentorDetail, PublicMentorProfile } from '../../types/mentor/mentor';
 import { getMemberImageSrc } from '../../utils';
 import { isCountryCode } from '../../constants/countries';
+import { REACT_APP_API_URL } from '../../config';
+import { resolveScholarshipLogo } from '../property/ScholarshipCard';
+import { GET_MENTOR_DETAIL } from '../../../apollo/user/query';
 
 interface TopAgentProps {
 	mentor: PublicMentorProfile;
 }
 
-
 const TopAgentCard = ({ mentor }: TopAgentProps) => {
 	const { member } = mentor;
+	const { data } = useQuery<{ getMentorDetail: PublicMentorDetail }>(GET_MENTOR_DETAIL, {
+		variables: { memberId: member._id },
+	});
 	const displayName = member.memberFullName?.trim() || member.memberNick;
+	const scholarship = data?.getMentorDetail?.experiences?.[0]?.scholarship;
+	const scholarshipName = scholarship?.scholarshipTitle?.trim();
+	const scholarshipLogo = scholarship?.scholarshipLogo
+		? `${REACT_APP_API_URL}/${scholarship.scholarshipLogo.replace(/^\/+/, '')}`
+		: resolveScholarshipLogo(scholarshipName, scholarship?.providerName);
 	const image = getMemberImageSrc(member.memberImage);
 	const address = mentor.homeCountry?.trim();
 	const code = address && isCountryCode(address.toUpperCase()) ? address.toLowerCase() : undefined;
@@ -54,14 +64,17 @@ const TopAgentCard = ({ mentor }: TopAgentProps) => {
 
 					</div>
 				)}
-				<div className="mentor-scholarship-credential">
-					<span className="mentor-scholarship-mark" aria-hidden="true">
-						<SchoolOutlinedIcon />
-					</span>
-					<div>
-						<strong>Scholarship experience</strong>
+				{scholarshipName && scholarshipLogo && (
+					<div className="mentor-scholarship-credential">
+						<span className="mentor-scholarship-image">
+							<img src={scholarshipLogo} alt={`${scholarshipName} logo`} loading="lazy" />
+						</span>
+						<div>
+							<strong>{scholarshipName}</strong>
+							<span>Scholarship Recipient</span>
+						</div>
 					</div>
-				</div>
+				)}
 				<div className="mentor-card-footer">
 					<span className="mentor-profile-link">
 						View profile <ArrowForwardRoundedIcon />

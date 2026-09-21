@@ -1189,10 +1189,9 @@
 		.mentor-card-identity > strong { min-width: 0; overflow: hidden; color: #111827; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 		.mentor-address { min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; color: #5f6673; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 		.mentor-address .fi { width: 21px; height: 14px; border-radius: 2px; background-size: cover; }
-		.mentor-scholarship-credential { min-width: 0; height: 66px; margin: 0 16px; padding: 8px 10px; align-self: center; display: flex; align-items: center; gap: 10px; box-sizing: border-box; border: 1px solid #e2e5e9; border-radius: 10px; background: #f8f9fa; }
-		.mentor-scholarship-image,.mentor-scholarship-mark { width: 48px; height: 48px; flex: 0 0 48px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #fff; color: #0b2554; }
-		.mentor-scholarship-image img { width: auto; height: auto; max-width: 40px; max-height: 40px; display: block; object-fit: contain; }
-		.mentor-scholarship-mark svg { font-size: 23px; }
+		.mentor-scholarship-credential { min-width: 0; height: 66px; margin: 0 16px; padding: 5px 8px; align-self: center; display: flex; align-items: center; gap: 10px; box-sizing: border-box; border: 1px solid #e2e5e9; border-radius: 10px; background: #f8f9fa; }
+		.mentor-scholarship-image { width: 54px; height: 54px; padding: 4px; flex: 0 0 54px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 1px solid #e7e9ed; border-radius: 8px; background: #fff; }
+		.mentor-scholarship-image img { width: 100%; height: 100%; display: block; object-fit: contain; }
 		.mentor-scholarship-credential > div { min-width: 0; display: grid; gap: 3px; }
 		.mentor-scholarship-credential strong { display: -webkit-box; overflow: hidden; color: #111827; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 		.mentor-scholarship-credential div > span { overflow: hidden; color: #5f6673; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -3401,14 +3400,14 @@
 			width: 100%;
 			height: 100%;
 			margin: 0;
-			padding: 0 16px;
+			padding: 0 8px;
 			display: flex;
 			align-items: center;
 			box-sizing: border-box;
 			overflow-x: auto;
 			overflow-y: hidden;
 			overscroll-behavior-x: contain;
-			scroll-padding-inline: 16px;
+			scroll-padding-inline: 8px;
 			-webkit-overflow-scrolling: touch;
 			mask-image: none;
 			-webkit-mask-image: none;
@@ -3437,6 +3436,7 @@
 			display: flex;
 			align-items: center;
 			gap: 12px;
+			transform: translateX(-14px);
 		}
 
 		.university-group[aria-hidden='true'] {
@@ -3451,6 +3451,10 @@
 			display: flex;
 			align-items: center;
 			justify-content: center;
+		}
+
+		.university-logo-card:nth-child(7) {
+			display: none;
 		}
 
 		.university-logo-image {

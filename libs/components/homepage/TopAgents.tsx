@@ -11,6 +11,13 @@ interface TopAgentsProps {
 	initialInput: { page: number; limit: number };
 }
 
+const HOMEPAGE_MENTOR_IDS = [
+	'6a81a188b68d390aa7f9eb5d', // Guzal
+	'6a84430395fdaacf68aff6e9', // Emre Yildiz
+	'6a84367d95fdaacf68aff6be', // Amina Rahman
+	'6a843c7995fdaacf68aff6cc', // Arjun Mehta
+];
+
 const TopAgents = ({ initialInput }: TopAgentsProps) => {
 	const [mentorProfiles, setMentorProfiles] = useState<PublicMentorProfile[]>([]);
 	const { loading, error } = useQuery(GET_MENTORS, {
@@ -20,9 +27,12 @@ const TopAgents = ({ initialInput }: TopAgentsProps) => {
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => setMentorProfiles(data?.getMentors?.list || []),
 	});
-	const mentors = Array.from(
-		new Map(mentorProfiles.filter(Boolean).map((mentor) => [mentor.memberId, mentor])).values(),
-	).slice(0, 4);
+	const mentorsByMemberId = new Map(
+		mentorProfiles.filter(Boolean).map((mentor) => [mentor.memberId, mentor]),
+	);
+	const mentors = HOMEPAGE_MENTOR_IDS
+		.map((memberId) => mentorsByMemberId.get(memberId))
+		.filter((mentor): mentor is PublicMentorProfile => Boolean(mentor));
 
 	return (
 		<Stack component="section" className="top-agents" aria-labelledby="top-mentors-title">

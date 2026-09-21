@@ -1862,21 +1862,21 @@ $mentor-surface: #faf9fc;
 			height: auto;
 			min-height: 0;
 			margin-top: -28px;
-			padding: 10px 12px;
+			padding: 5px 12px;
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: center;
-			gap: 6px 10px;
+			gap: 1px 10px;
 
 			.mentor-network-strip-copy {
 				grid-column: 1 / -1;
 			}
 
 			.mentor-network-strip-copy p {
-				margin-top: 3px;
+				margin-top: 1px;
 				display: -webkit-box;
 				overflow: hidden;
-				line-height: 1.3;
+				line-height: 1.2;
 				-webkit-box-orient: vertical;
 				-webkit-line-clamp: 2;
 			}

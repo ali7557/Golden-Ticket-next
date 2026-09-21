@@ -26,7 +26,7 @@ const destinationImages: Record<string, string> = {
 	ES: '/img/location/spain.jpg', US: '/img/location/usa.png', UZ: '/img/location/uzbekistan.jpg',
 	EG: '/img/location/egypt.jpg', PS: '/img/location/al aqsa.jpg',
 };
-const scholarshipLogo = (title?: string, provider?: string) => {
+export const resolveScholarshipLogo = (title?: string, provider?: string) => {
 	const identity = `${title || ''} ${provider || ''}`.toLowerCase();
 	if (/el-yurt umidi|el yurt umidi|el-yurt umidi foundation|\bel-yurt\b/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/75ee047a-35fc-4fad-9804-8a9208888099.jpg`;
 	if (/maec-aecid|\baecid\b|spanish agency for international development cooperation/.test(identity)) return `${BACKEND_STATIC_BASE_URL}/uploads/property/3512432f-6448-4b54-b269-945dbd73aa77.png`;
@@ -71,7 +71,7 @@ export const toScholarshipCardViewModel = (property: Property): ScholarshipCardV
 	const logoImage = property.scholarshipLogo
 		? `${REACT_APP_API_URL}/${property.scholarshipLogo.replace(/^\/+/, '')}`
 		: undefined;
-	const existingScholarshipLogo = scholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider);
+	const existingScholarshipLogo = resolveScholarshipLogo(property.scholarshipTitle || property.propertyTitle, provider);
 	return {
 		id: property._id, title: property.scholarshipTitle || property.propertyTitle, provider,
 		country: countryName(property.hostCountry), countryCode: code?.toLowerCase(),
