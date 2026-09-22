@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /_admin/
+Disallow: /mypage/
+Disallow: /account/
+
+Sitemap: https://goldenticket.uz/sitemap.xml
