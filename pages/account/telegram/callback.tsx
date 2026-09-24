@@ -40,11 +40,21 @@ const TelegramCallback: NextPage = () => {
 
 		const processTelegramCallback = async () => {
 			handledCallback.current = true;
+			console.info('[Telegram OAuth callback] callback reached');
 			const authorizationCode = typeof router.query.code === 'string' ? router.query.code : '';
 			const returnedState = typeof router.query.state === 'string' ? router.query.state : '';
 			const authError = typeof router.query.error === 'string' ? router.query.error : '';
 			const storedState = sessionStorage.getItem(telegramStorageKeys.state) ?? '';
 			const codeVerifier = sessionStorage.getItem(telegramStorageKeys.codeVerifier) ?? '';
+
+			console.info('[Telegram OAuth callback] authorizationCode exists:', Boolean(authorizationCode));
+			console.info('[Telegram OAuth callback] returnedState exists:', Boolean(returnedState));
+			console.info('[Telegram OAuth callback] storedState exists:', Boolean(storedState));
+			console.info(
+				'[Telegram OAuth callback] state matches:',
+				Boolean(returnedState && storedState && returnedState === storedState),
+			);
+			console.info('[Telegram OAuth callback] codeVerifier exists:', Boolean(codeVerifier));
 
 			sessionStorage.removeItem(telegramStorageKeys.state);
 			sessionStorage.removeItem(telegramStorageKeys.codeVerifier);
@@ -57,6 +67,7 @@ const TelegramCallback: NextPage = () => {
 				}
 				if (!codeVerifier) throw new Error('Telegram sign-in session is missing or expired.');
 
+				console.info('[Telegram OAuth callback] calling logInWithTelegram');
 				const result = await logInWithTelegram(authorizationCode, codeVerifier);
 				if (result.requiresNickname) {
 					setTelegramNickname('');
@@ -66,6 +77,7 @@ const TelegramCallback: NextPage = () => {
 
 				await redirectAfterAuth();
 			} catch (err: any) {
+				console.error('[Telegram OAuth callback] caught error:', err?.message ?? 'Unknown error');
 				sessionStorage.removeItem(telegramStorageKeys.referrer);
 				await sweetMixinErrorAlert(err.message ?? 'Telegram authentication failed.');
 				await router.push('/account/join');
