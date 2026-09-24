@@ -414,6 +414,13 @@ const Join: NextPage = () => {
 			authorizationUrl.searchParams.set('code_challenge', codeChallenge);
 			authorizationUrl.searchParams.set('code_challenge_method', 'S256');
 
+			console.log('[Telegram OAuth authorization]', {
+				telegramClientId,
+				telegramRedirectUri,
+				scope: authorizationUrl.searchParams.get('scope'),
+				hasCodeChallenge: authorizationUrl.searchParams.has('code_challenge'),
+				codeChallengeMethod: authorizationUrl.searchParams.get('code_challenge_method'),
+			});
 			window.location.assign(authorizationUrl.toString());
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message ?? 'Telegram sign-in could not be started.');
