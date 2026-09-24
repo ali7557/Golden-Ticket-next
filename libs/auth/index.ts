@@ -276,6 +276,8 @@ export const completeTelegramSignUp = async (signupTicket: string, memberNick: s
 };
 
 export const logOut = () => {
+	// @ts-expect-error The local GIS type omits the runtime disableAutoSelect API.
+	window.google?.accounts?.id?.disableAutoSelect();
 	deleteStorage();
 	deleteUserInfo();
 	window.location.reload();
