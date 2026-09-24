@@ -126,22 +126,20 @@ const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
 };
 
 interface SocialButtonsProps {
-	buttonIndex: number;
 	googleBusy: boolean;
 	googleScriptReady: boolean;
 	googleScriptFailed: boolean;
 	telegramBusy: boolean;
-	setGoogleButtonRef: (buttonIndex: number, element: HTMLDivElement | null) => void;
+	onGoogleLogin: () => void;
 	onTelegramLogin: () => void;
 }
 
 const SocialButtons = ({
-	buttonIndex,
 	googleBusy,
 	googleScriptReady,
 	googleScriptFailed,
 	telegramBusy,
-	setGoogleButtonRef,
+	onGoogleLogin,
 	onTelegramLogin,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
@@ -149,18 +147,11 @@ const SocialButtons = ({
 			<Button
 				className={'social-login-button'}
 				type="button"
-				tabIndex={-1}
-				aria-hidden="true"
+				onClick={onGoogleLogin}
 				disabled={!googleClientId || googleScriptFailed || !googleScriptReady}
 			>
 				Continue with Google
 			</Button>
-			<div
-				className={'google-login-button'}
-				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
-				aria-label="Continue with Google"
-				style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0 }}
-			/>
 		</div>
 		<Button
 			className={'social-login-button'}
@@ -189,7 +180,6 @@ const Join: NextPage = () => {
 	const [telegramBusy, setTelegramBusy] = useState(false);
 	const [signupBusy, setSignupBusy] = useState(false);
 	const signupRequestInFlight = useRef(false);
-	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const googleRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -258,9 +248,6 @@ const Join: NextPage = () => {
 		setInput((prev) => ({ ...prev, [name]: value }));
 	}, []);
 
-	const setGoogleButtonRef = useCallback((buttonIndex: number, element: HTMLDivElement | null) => {
-		googleButtonRefs.current[buttonIndex] = element;
-	}, []);
 
 	const doLogin = useCallback(async () => {
 		try {
@@ -328,6 +315,18 @@ const Join: NextPage = () => {
 		[redirectAfterAuth],
 	);
 
+	const googleLoginHandler = useCallback(async () => {
+		if (googleBusy) return;
+
+		const googleIdentity = window.google?.accounts?.id as { prompt?: () => void } | undefined;
+		if (!googleClientId || !googleScriptReady || !googleIdentity?.prompt) {
+			await sweetMixinErrorAlert('Google sign-in is unavailable. Please try again.');
+			return;
+		}
+
+		googleIdentity.prompt();
+	}, [googleBusy, googleScriptReady]);
+
 	useEffect(() => {
 		if (!googleScriptReady || !googleClientId || !window.google?.accounts?.id) return;
 
@@ -337,19 +336,7 @@ const Join: NextPage = () => {
 			ux_mode: 'popup',
 		});
 
-		googleButtonRefs.current.forEach((container) => {
-			if (!container) return;
-			container.replaceChildren();
-			const measuredWidth = Math.floor(container.getBoundingClientRect().width);
-			window.google?.accounts.id.renderButton(container, {
-				theme: 'outline',
-				size: 'large',
-				text: 'continue_with',
-				shape: 'rectangular',
-				width: Math.min(400, Math.max(200, measuredWidth)),
-			});
-		});
-	}, [googleCredentialHandler, googleScriptReady, loginView]);
+	}, [googleCredentialHandler, googleScriptReady]);
 
 	useEffect(
 		() => () => {
@@ -485,12 +472,11 @@ const Join: NextPage = () => {
 							</h1>
 							<p className={'auth-subtitle'}>Continue your scholarship journey.</p>
 							<SocialButtons
-								buttonIndex={0}
 								googleBusy={googleBusy}
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
-								setGoogleButtonRef={setGoogleButtonRef}
+								onGoogleLogin={googleLoginHandler}
 								onTelegramLogin={telegramLoginHandler}
 							/>
 							<div className={'auth-divider'}>
@@ -548,12 +534,11 @@ const Join: NextPage = () => {
 							</h1>
 							<p className={'auth-subtitle'}>Start your global scholarship journey.</p>
 							<SocialButtons
-								buttonIndex={1}
 								googleBusy={googleBusy}
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
-								setGoogleButtonRef={setGoogleButtonRef}
+								onGoogleLogin={googleLoginHandler}
 								onTelegramLogin={telegramLoginHandler}
 							/>
 							<div className={'auth-divider'}>
