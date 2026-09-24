@@ -146,16 +146,21 @@ const SocialButtons = ({
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
 		<div className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
+			<Button
+				className={'social-login-button'}
+				type="button"
+				tabIndex={-1}
+				aria-hidden="true"
+				disabled={!googleClientId || googleScriptFailed || !googleScriptReady}
+			>
+				Continue with Google
+			</Button>
 			<div
 				className={'google-login-button'}
 				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
 				aria-label="Continue with Google"
+				style={{ position: 'absolute', inset: 0, zIndex: 1, opacity: 0 }}
 			/>
-			{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
-				<Button className={'social-login-button google-login-fallback'} type="button" disabled>
-					{!googleClientId || googleScriptFailed ? 'Google sign-in unavailable' : 'Loading Google sign-in...'}
-				</Button>
-			)}
 		</div>
 		<Button
 			className={'social-login-button'}
