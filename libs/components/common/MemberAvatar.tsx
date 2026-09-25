@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { getMemberImageSrc } from '../../utils';
 
 interface MemberAvatarProps {
@@ -8,15 +8,31 @@ interface MemberAvatarProps {
 	alt?: string;
 }
 
+const DEFAULT_MEMBER_IMAGE = '/img/icons/user.svg';
+
 const MemberAvatar = ({ memberImage, name, className = '', alt = '' }: MemberAvatarProps) => {
 	const image = memberImage?.trim();
-	const initial = name?.trim().charAt(0).toUpperCase() || '?';
+	const imageSrc = image && image !== DEFAULT_MEMBER_IMAGE ? getMemberImageSrc(image) : '';
+	const [imageFailed, setImageFailed] = useState(false);
 
-	const placeholderStyle: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: '#e6eef5', color: '#0b2545', fontWeight: 800, lineHeight: 1 };
+	useEffect(() => setImageFailed(false), [imageSrc]);
 
-	return image
-		? <img className={className} src={getMemberImageSrc(image)} alt={alt} />
-		: <span className={`member-avatar-placeholder ${className}`.trim()} style={placeholderStyle} aria-label={alt || `${name || 'User'} profile`}>{initial}</span>;
+	if (imageSrc && !imageFailed) {
+		return (
+			<img
+				className={`member-avatar-image ${className}`.trim()}
+				src={imageSrc}
+				alt={alt}
+				onError={() => setImageFailed(true)}
+			/>
+		);
+	}
+
+	return (
+		<span className={`member-avatar-placeholder ${className}`.trim()} aria-label={alt || `${name || 'User'} profile`}>
+			<img src={DEFAULT_MEMBER_IMAGE} alt="" aria-hidden="true" />
+		</span>
+	);
 };
 
 export default MemberAvatar;

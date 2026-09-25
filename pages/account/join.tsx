@@ -117,41 +117,43 @@ type TelegramLoginApi = {
 const getTelegramLoginApi = (): TelegramLoginApi | undefined =>
 	(window as Window & { Telegram?: { Login?: TelegramLoginApi } }).Telegram?.Login;
 interface SocialButtonsProps {
+	buttonIndex: number;
 	googleBusy: boolean;
 	googleScriptReady: boolean;
 	googleScriptFailed: boolean;
 	telegramBusy: boolean;
 	telegramScriptReady: boolean;
 	telegramScriptFailed: boolean;
-	onGoogleLogin: () => void;
+	setGoogleButtonRef: (buttonIndex: number, element: HTMLDivElement | null) => void;
 }
 
 const SocialButtons = ({
+	buttonIndex,
 	googleBusy,
 	googleScriptReady,
 	googleScriptFailed,
 	telegramBusy,
 	telegramScriptReady,
 	telegramScriptFailed,
-	onGoogleLogin,
+	setGoogleButtonRef,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
 		<div className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
-			<Button
-				className={'social-login-button'}
-				type="button"
-				onClick={onGoogleLogin}
-				disabled={!googleClientId || googleScriptFailed || !googleScriptReady}
-			>
-				Continue with Google
-			</Button>
+			<div
+				className={'google-login-button'}
+				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
+				aria-label="Continue with Google"
+			/>
+			{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
+				<span className="google-login-loading" aria-hidden="true" />
+			)}
 		</div>
 		<button
 			className="tg-auth-button"
 			data-style="rounded outlined"
 			type="button"
 			disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
-			style={{ width: '100%', justifyContent: 'center' }}
+			style={{ width: '100%', height: 40, justifyContent: 'center' }}
 		>
 			Sign In with Telegram
 		</button>
@@ -178,6 +180,8 @@ const Join: NextPage = () => {
 	const [signupBusy, setSignupBusy] = useState(false);
 	const signupRequestInFlight = useRef(false);
 	const googleRequestInFlight = useRef(false);
+	const googleInitializedRef = useRef(false);
+	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const telegramRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -246,6 +250,9 @@ const Join: NextPage = () => {
 		setInput((prev) => ({ ...prev, [name]: value }));
 	}, []);
 
+	const setGoogleButtonRef = useCallback((buttonIndex: number, element: HTMLDivElement | null) => {
+		googleButtonRefs.current[buttonIndex] = element;
+	}, []);
 	const doLogin = useCallback(async () => {
 		try {
 			await logIn(input.nick, input.password);
@@ -312,27 +319,33 @@ const Join: NextPage = () => {
 		[redirectAfterAuth],
 	);
 
-	const googleLoginHandler = useCallback(async () => {
-		if (googleBusy) return;
-
-		const googleIdentity = window.google?.accounts?.id as { prompt?: () => void } | undefined;
-		if (!googleClientId || !googleScriptReady || !googleIdentity?.prompt) {
-			await sweetMixinErrorAlert('Google sign-in is unavailable. Please try again.');
-			return;
-		}
-
-		googleIdentity.prompt();
-	}, [googleBusy, googleScriptReady]);
-
 	useEffect(() => {
 		if (!googleScriptReady || !googleClientId || !window.google?.accounts?.id) return;
 
-		window.google.accounts.id.initialize({
-			client_id: googleClientId,
-			callback: (response) => void googleCredentialHandler(response),
-			ux_mode: 'popup',
+		if (!googleInitializedRef.current) {
+			window.google.accounts.id.initialize({
+				client_id: googleClientId,
+				callback: (response) => void googleCredentialHandler(response),
+				ux_mode: 'popup',
+			});
+			googleInitializedRef.current = true;
+		}
+
+		googleButtonRefs.current.forEach((container) => {
+			if (!container) return;
+			container.replaceChildren();
+			const measuredWidth = Math.floor(container.getBoundingClientRect().width);
+			window.google?.accounts.id.renderButton(container, {
+				type: 'standard',
+				theme: 'outline',
+				size: 'large',
+				text: 'continue_with',
+				shape: 'pill',
+				logo_alignment: 'left',
+				width: Math.min(400, Math.max(200, measuredWidth)),
+			} as GoogleButtonConfiguration & { type: 'standard'; logo_alignment: 'left' });
 		});
-	}, [googleCredentialHandler, googleScriptReady]);
+	}, [googleCredentialHandler, googleScriptReady, loginView]);
 
 	useEffect(
 		() => () => {
@@ -516,13 +529,14 @@ const Join: NextPage = () => {
 							</h1>
 							<p className={'auth-subtitle'}>Continue your scholarship journey.</p>
 							<SocialButtons
+								buttonIndex={0}
 								googleBusy={googleBusy}
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
 								telegramScriptReady={telegramScriptReady}
 								telegramScriptFailed={telegramScriptFailed}
-								onGoogleLogin={googleLoginHandler}
+								setGoogleButtonRef={setGoogleButtonRef}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
@@ -579,13 +593,14 @@ const Join: NextPage = () => {
 							</h1>
 							<p className={'auth-subtitle'}>Start your global scholarship journey.</p>
 							<SocialButtons
+								buttonIndex={1}
 								googleBusy={googleBusy}
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
 								telegramScriptReady={telegramScriptReady}
 								telegramScriptFailed={telegramScriptFailed}
-								onGoogleLogin={googleLoginHandler}
+								setGoogleButtonRef={setGoogleButtonRef}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
