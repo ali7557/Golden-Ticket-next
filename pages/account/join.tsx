@@ -138,11 +138,15 @@ const SocialButtons = ({
 	setGoogleButtonRef,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
-		<div className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
+		<div
+			className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}
+			style={{ width: '100%', height: 40, borderRadius: 999, overflow: 'hidden' }}
+		>
 			<div
 				className={'google-login-button'}
 				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
 				aria-label="Continue with Google"
+				style={{ width: '100%', height: 40, display: 'flex', justifyContent: 'center' }}
 			/>
 			{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
 				<span className="google-login-loading" aria-hidden="true" />
@@ -327,6 +331,13 @@ const Join: NextPage = () => {
 				client_id: googleClientId,
 				callback: (response) => void googleCredentialHandler(response),
 				ux_mode: 'popup',
+				auto_select: false,
+				button_auto_select: false,
+				use_fedcm_for_button: false,
+			} as GoogleIdConfiguration & {
+				auto_select: false;
+				button_auto_select: false;
+				use_fedcm_for_button: false;
 			});
 			googleInitializedRef.current = true;
 		}
@@ -341,9 +352,9 @@ const Join: NextPage = () => {
 				size: 'large',
 				text: 'continue_with',
 				shape: 'pill',
-				logo_alignment: 'left',
+				logo_alignment: 'center',
 				width: Math.min(400, Math.max(200, measuredWidth)),
-			} as GoogleButtonConfiguration & { type: 'standard'; logo_alignment: 'left' });
+			} as GoogleButtonConfiguration & { type: 'standard'; logo_alignment: 'center' });
 		});
 	}, [googleCredentialHandler, googleScriptReady, loginView]);
 
