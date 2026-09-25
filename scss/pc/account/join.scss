@@ -213,13 +213,6 @@
 				align-items: center;
 				justify-content: center;
 				overflow: visible;
-
-				iframe {
-					width: 100% !important;
-					height: 40px !important;
-					max-width: 100%;
-					display: block;
-				}
 			}
 
 			.google-login-fallback.MuiButton-root {
@@ -993,14 +986,20 @@
 .join-page .social-login-group {
 	.google-login-slot,
 	.google-login-button,
-	.google-login-button > div,
-	.google-login-button iframe,
 	.tg-auth-button {
 		width: 100% !important;
 		max-width: 400px;
+		box-sizing: border-box;
 	}
 
-	.google-login-button iframe,
+	.google-login-slot,
+	.google-login-button {
+		display: flex;
+		justify-content: center;
+		overflow: visible;
+	}
+
+	.google-login-button,
 	.tg-auth-button {
 		height: 40px !important;
 	}

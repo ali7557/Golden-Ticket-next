@@ -112,6 +112,7 @@ type TelegramLoginApi = {
 		options: { client_id: number; scope: Array<'profile'> },
 		callback: (response: TelegramLoginResponse) => void,
 	) => void;
+	open: () => void;
 };
 
 const getTelegramLoginApi = (): TelegramLoginApi | undefined =>
@@ -125,6 +126,7 @@ interface SocialButtonsProps {
 	telegramScriptReady: boolean;
 	telegramScriptFailed: boolean;
 	setGoogleButtonRef: (buttonIndex: number, element: HTMLDivElement | null) => void;
+	onTelegramClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 const SocialButtons = ({
@@ -136,6 +138,7 @@ const SocialButtons = ({
 	telegramScriptReady,
 	telegramScriptFailed,
 	setGoogleButtonRef,
+	onTelegramClick,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
 		<div
@@ -154,7 +157,9 @@ const SocialButtons = ({
 			className="tg-auth-button"
 			data-style="rounded outlined"
 			type="button"
+			onClick={onTelegramClick}
 			disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
+			aria-label="Sign in with Telegram"
 			style={{ width: '100%', height: 40, justifyContent: 'center' }}
 		>
 			Sign In with Telegram
@@ -192,6 +197,11 @@ const Join: NextPage = () => {
 	const hasInitializedView = useRef(false);
 	const authTransitionTimeoutRef = useRef<number | null>(null);
 	const authTransitioningRef = useRef(false);
+	const logTelegramMobile = useCallback((message: string) => {
+		if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+			console.debug(`[Telegram Login] ${message}`);
+		}
+	}, []);
 	const markGoogleScriptReady = useCallback(() => {
 		if (!window.google?.accounts?.id) return;
 		setGoogleScriptFailed(false);
@@ -343,7 +353,8 @@ const Join: NextPage = () => {
 
 		googleButtonRefs.current.forEach((container) => {
 			if (!container || renderedGoogleButtonsRef.current.has(container)) return;
-			const measuredWidth = Math.floor(container.getBoundingClientRect().width);
+			const wrapperWidth = container.getBoundingClientRect().width;
+			const renderedWidth = Math.min(400, Math.max(0, Math.floor(wrapperWidth - 8)));
 			window.google?.accounts.id.renderButton(container, {
 				type: 'standard',
 				theme: 'outline',
@@ -351,7 +362,7 @@ const Join: NextPage = () => {
 				text: 'continue_with',
 				shape: 'pill',
 				logo_alignment: 'center',
-				width: Math.min(400, measuredWidth),
+				width: renderedWidth,
 			} as GoogleButtonConfiguration & { type: 'standard'; logo_alignment: 'center' });
 			renderedGoogleButtonsRef.current.add(container);
 		});
@@ -406,14 +417,17 @@ const Join: NextPage = () => {
 		async (response: TelegramLoginResponse) => {
 			if (telegramRequestInFlight.current) return;
 			if (response.error) {
+				logTelegramMobile('callback error');
 				await sweetMixinErrorAlert(`Telegram sign-in failed: ${response.error}`);
 				return;
 			}
 			if (!response.id_token) {
+				logTelegramMobile('callback error');
 				await sweetMixinErrorAlert('Telegram did not return a valid ID token.');
 				return;
 			}
 
+			logTelegramMobile('callback success');
 			telegramRequestInFlight.current = true;
 			setTelegramBusy(true);
 			try {
@@ -431,22 +445,51 @@ const Join: NextPage = () => {
 				setTelegramBusy(false);
 			}
 		},
-		[redirectAfterAuth],
+		[logTelegramMobile, redirectAfterAuth],
 	);
 
-	useEffect(() => {
-		if (!telegramScriptReady || !telegramClientId) return;
+	const initializeTelegramLogin = useCallback(() => {
+		if (!telegramClientId) return;
 		const telegramLogin = getTelegramLoginApi();
 		if (!telegramLogin) {
+			setTelegramScriptReady(false);
 			setTelegramScriptFailed(true);
 			return;
 		}
 
-		telegramLogin.init(
-			{ client_id: Number(telegramClientId), scope: ['profile'] },
-			(response) => void telegramLoginHandler(response),
-		);
-	}, [telegramLoginHandler, telegramScriptReady]);
+		try {
+			telegramLogin.init(
+				{ client_id: Number(telegramClientId), scope: ['profile'] },
+				(response) => void telegramLoginHandler(response),
+			);
+			setTelegramScriptFailed(false);
+			setTelegramScriptReady(true);
+			logTelegramMobile('SDK ready');
+		} catch {
+			setTelegramScriptReady(false);
+			setTelegramScriptFailed(true);
+			logTelegramMobile('SDK initialization error');
+		}
+	}, [logTelegramMobile, telegramLoginHandler]);
+
+	const openTelegramLogin = useCallback(
+		(event: React.MouseEvent<HTMLButtonElement>) => {
+			event.stopPropagation();
+			logTelegramMobile('button tapped');
+			const telegramLogin = getTelegramLoginApi();
+			if (!telegramScriptReady || !telegramLogin) return;
+
+			try {
+				// Keep this synchronous and directly inside the trusted click handler.
+				logTelegramMobile('Telegram.Login.open invoked');
+				telegramLogin.open();
+			} catch {
+				logTelegramMobile('Telegram.Login.open error');
+				void sweetMixinErrorAlert('Telegram sign-in could not be opened. Please try again.');
+			}
+		},
+		[logTelegramMobile, telegramScriptReady],
+	);
 
 	const closeTelegramNicknameDialog = () => {
 		if (telegramBusy) return;
@@ -492,10 +535,9 @@ const Join: NextPage = () => {
 				id="telegram-login-library"
 				src="https://oauth.telegram.org/js/telegram-login.js?6"
 				strategy="afterInteractive"
-				onLoad={() => {
-					setTelegramScriptFailed(false);
-					setTelegramScriptReady(true);
-				}}
+				onLoad={initializeTelegramLogin}
+				onReady={initializeTelegramLogin}
+
 				onError={() => {
 					setTelegramScriptReady(false);
 					setTelegramScriptFailed(true);
@@ -547,6 +589,7 @@ const Join: NextPage = () => {
 								telegramScriptReady={telegramScriptReady}
 								telegramScriptFailed={telegramScriptFailed}
 								setGoogleButtonRef={setGoogleButtonRef}
+								onTelegramClick={openTelegramLogin}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
@@ -611,6 +654,7 @@ const Join: NextPage = () => {
 								telegramScriptReady={telegramScriptReady}
 								telegramScriptFailed={telegramScriptFailed}
 								setGoogleButtonRef={setGoogleButtonRef}
+								onTelegramClick={openTelegramLogin}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>

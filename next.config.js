@@ -28,6 +28,19 @@ if (process.env.npm_lifecycle_event === 'build') {
 
 const nextConfig = {
 	reactStrictMode: true,
+	async headers() {
+		return [
+			{
+				source: '/account/join',
+				headers: [
+					{
+						key: 'Cross-Origin-Opener-Policy',
+						value: 'same-origin-allow-popups',
+					},
+				],
+			},
+		];
+	},
 	devIndicators: {
 		buildActivity: false,
 	},
