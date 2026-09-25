@@ -14,17 +14,18 @@ import {
 	FormControlLabel,
 	Stack,
 } from '@mui/material';
-import TelegramIcon from '@mui/icons-material/Telegram';
 import { useRouter } from 'next/router';
-import { completeGoogleSignUp, logIn, logInWithGoogle, signUp } from '../../libs/auth';
+import {
+	completeGoogleSignUp,
+	completeTelegramSignUp,
+	logIn,
+	logInWithGoogle,
+	logInWithTelegram,
+	signUp,
+} from '../../libs/auth';
 import { sweetMixinErrorAlert } from '../../libs/sweetAlert';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useTranslation } from 'next-i18next';
-import {
-	sha256Hex,
-	TelegramAuthorizationFingerprint,
-	telegramTraceStorageKeys,
-} from '../../libs/telegramOAuthTrace';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -40,13 +41,6 @@ const AUTH_EDITORIAL_MEDIA: AuthEditorialMediaConfig = {
 };
 const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 const telegramClientId = process.env.NEXT_PUBLIC_TELEGRAM_CLIENT_ID ?? '';
-const telegramRedirectUri = process.env.NEXT_PUBLIC_TELEGRAM_REDIRECT_URI ?? '';
-const telegramAuthorizationUrl = 'https://oauth.telegram.org/auth';
-const telegramStorageKeys = {
-	codeVerifier: 'telegram_oidc_code_verifier',
-	state: 'telegram_oidc_state',
-	referrer: 'telegram_oidc_referrer',
-};
 const DESKTOP_AUTH_TRANSITION_MS = 560;
 const MOBILE_AUTH_TRANSITION_MS = 560;
 
@@ -112,31 +106,24 @@ const AuthEditorialPanel = ({
 const getSafeRedirectTarget = (referrer: string | string[] | undefined): string =>
 	typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/';
 
-const base64UrlEncode = (buffer: ArrayBuffer): string =>
-	btoa(String.fromCharCode(...Array.from(new Uint8Array(buffer))))
-		.replace(/\+/g, '-')
-		.replace(/\//g, '_')
-		.replace(/=+$/g, '');
-
-const generateRandomString = (byteLength: number): string => {
-	const randomBytes = new Uint8Array(byteLength);
-	window.crypto.getRandomValues(randomBytes);
-	return base64UrlEncode(randomBytes.buffer);
+type TelegramLoginResponse = { id_token?: string; error?: string };
+type TelegramLoginApi = {
+	init: (
+		options: { client_id: number; scope: Array<'profile'> },
+		callback: (response: TelegramLoginResponse) => void,
+	) => void;
 };
 
-const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
-	const encodedVerifier = new TextEncoder().encode(codeVerifier);
-	const digest = await window.crypto.subtle.digest('SHA-256', encodedVerifier);
-	return base64UrlEncode(digest);
-};
-
+const getTelegramLoginApi = (): TelegramLoginApi | undefined =>
+	(window as Window & { Telegram?: { Login?: TelegramLoginApi } }).Telegram?.Login;
 interface SocialButtonsProps {
 	googleBusy: boolean;
 	googleScriptReady: boolean;
 	googleScriptFailed: boolean;
 	telegramBusy: boolean;
+	telegramScriptReady: boolean;
+	telegramScriptFailed: boolean;
 	onGoogleLogin: () => void;
-	onTelegramLogin: () => void;
 }
 
 const SocialButtons = ({
@@ -144,8 +131,9 @@ const SocialButtons = ({
 	googleScriptReady,
 	googleScriptFailed,
 	telegramBusy,
+	telegramScriptReady,
+	telegramScriptFailed,
 	onGoogleLogin,
-	onTelegramLogin,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
 		<div className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}>
@@ -158,15 +146,15 @@ const SocialButtons = ({
 				Continue with Google
 			</Button>
 		</div>
-		<Button
-			className={'social-login-button'}
+		<button
+			className="tg-auth-button"
+			data-style="rounded outlined"
 			type="button"
-			onClick={onTelegramLogin}
-			startIcon={<TelegramIcon />}
-			disabled={telegramBusy}
+			disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
+			style={{ width: '100%', justifyContent: 'center' }}
 		>
-			{telegramBusy ? 'Connecting to Telegram...' : 'Continue with Telegram'}
-		</Button>
+			Sign In with Telegram
+		</button>
 	</div>
 );
 
@@ -183,9 +171,14 @@ const Join: NextPage = () => {
 	const [googleSignupTicket, setGoogleSignupTicket] = useState('');
 	const [googleNickname, setGoogleNickname] = useState('');
 	const [telegramBusy, setTelegramBusy] = useState(false);
+	const [telegramScriptReady, setTelegramScriptReady] = useState(false);
+	const [telegramScriptFailed, setTelegramScriptFailed] = useState(false);
+	const [telegramSignupTicket, setTelegramSignupTicket] = useState('');
+	const [telegramNickname, setTelegramNickname] = useState('');
 	const [signupBusy, setSignupBusy] = useState(false);
 	const signupRequestInFlight = useRef(false);
 	const googleRequestInFlight = useRef(false);
+	const telegramRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const hasChangedView = useRef(false);
@@ -252,7 +245,6 @@ const Join: NextPage = () => {
 	const handleInput = useCallback((name: string, value: string) => {
 		setInput((prev) => ({ ...prev, [name]: value }));
 	}, []);
-
 
 	const doLogin = useCallback(async () => {
 		try {
@@ -340,7 +332,6 @@ const Join: NextPage = () => {
 			callback: (response) => void googleCredentialHandler(response),
 			ux_mode: 'popup',
 		});
-
 	}, [googleCredentialHandler, googleScriptReady]);
 
 	useEffect(
@@ -388,68 +379,78 @@ const Join: NextPage = () => {
 		}
 	};
 
-	const telegramLoginHandler = useCallback(async () => {
-		if (telegramBusy) return;
-		if (!telegramClientId || !telegramRedirectUri) {
-			await sweetMixinErrorAlert('Telegram sign-in is not configured.');
+	const telegramLoginHandler = useCallback(
+		async (response: TelegramLoginResponse) => {
+			if (telegramRequestInFlight.current) return;
+			if (response.error) {
+				await sweetMixinErrorAlert(`Telegram sign-in failed: ${response.error}`);
+				return;
+			}
+			if (!response.id_token) {
+				await sweetMixinErrorAlert('Telegram did not return a valid ID token.');
+				return;
+			}
+
+			telegramRequestInFlight.current = true;
+			setTelegramBusy(true);
+			try {
+				const result = await logInWithTelegram(response.id_token);
+				if (result.requiresNickname) {
+					setTelegramNickname('');
+					setTelegramSignupTicket(result.signupTicket);
+					return;
+				}
+				await redirectAfterAuth();
+			} catch (err: any) {
+				await sweetMixinErrorAlert(err.message ?? 'Telegram authentication failed.');
+			} finally {
+				telegramRequestInFlight.current = false;
+				setTelegramBusy(false);
+			}
+		},
+		[redirectAfterAuth],
+	);
+
+	useEffect(() => {
+		if (!telegramScriptReady || !telegramClientId) return;
+		const telegramLogin = getTelegramLoginApi();
+		if (!telegramLogin) {
+			setTelegramScriptFailed(true);
 			return;
 		}
-		if (!window.crypto?.subtle) {
-			await sweetMixinErrorAlert('Telegram sign-in requires a secure browser context.');
+
+		telegramLogin.init(
+			{ client_id: Number(telegramClientId), scope: ['profile'] },
+			(response) => void telegramLoginHandler(response),
+		);
+	}, [telegramLoginHandler, telegramScriptReady]);
+
+	const closeTelegramNicknameDialog = () => {
+		if (telegramBusy) return;
+		setTelegramSignupTicket('');
+		setTelegramNickname('');
+	};
+
+	const completeTelegramNickname = async (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const trimmedNickname = telegramNickname.trim();
+		if (trimmedNickname.length < 3 || trimmedNickname.length > 12) {
+			await sweetMixinErrorAlert('Nickname must contain between 3 and 12 characters.');
 			return;
 		}
 
 		setTelegramBusy(true);
 		try {
-			const codeVerifier = generateRandomString(64);
-			const state = generateRandomString(32);
-			const traceId = generateRandomString(16);
-			const codeChallenge = await createCodeChallenge(codeVerifier);
-			const scope = 'openid profile';
-			const codeChallengeMethod = 'S256';
-			const referrer = getSafeRedirectTarget(router.query.referrer);
-			const authorizationUrl = new URL(telegramAuthorizationUrl);
-			const [clientIdSha256, redirectUriSha256, verifierSha256, codeChallengeSha256] = await Promise.all([
-				sha256Hex(telegramClientId),
-				sha256Hex(telegramRedirectUri),
-				sha256Hex(codeVerifier),
-				sha256Hex(codeChallenge),
-			]);
-			const traceFingerprint: TelegramAuthorizationFingerprint = {
-				traceId,
-				clientIdLength: telegramClientId.length,
-				clientIdSha256,
-				redirectUriLength: telegramRedirectUri.length,
-				redirectUriSha256,
-				verifierLength: codeVerifier.length,
-				verifierSha256,
-				codeChallengeLength: codeChallenge.length,
-				codeChallengeSha256,
-				scope,
-				codeChallengeMethod,
-			};
-
-			sessionStorage.setItem(telegramStorageKeys.codeVerifier, codeVerifier);
-			sessionStorage.setItem(telegramStorageKeys.state, state);
-			sessionStorage.setItem(telegramStorageKeys.referrer, referrer);
-			sessionStorage.setItem(telegramTraceStorageKeys.traceId, traceId);
-			sessionStorage.setItem(telegramTraceStorageKeys.startFingerprint, JSON.stringify(traceFingerprint));
-
-			authorizationUrl.searchParams.set('response_type', 'code');
-			authorizationUrl.searchParams.set('client_id', telegramClientId);
-			authorizationUrl.searchParams.set('redirect_uri', telegramRedirectUri);
-			authorizationUrl.searchParams.set('scope', scope);
-			authorizationUrl.searchParams.set('state', state);
-			authorizationUrl.searchParams.set('code_challenge', codeChallenge);
-			authorizationUrl.searchParams.set('code_challenge_method', codeChallengeMethod);
-
-			console.info('[Telegram OAuth trace] authorization start', traceFingerprint);
-			window.location.assign(authorizationUrl.toString());
+			await completeTelegramSignUp(telegramSignupTicket, trimmedNickname);
+			setTelegramSignupTicket('');
+			setTelegramNickname('');
+			await redirectAfterAuth();
 		} catch (err: any) {
-			await sweetMixinErrorAlert(err.message ?? 'Telegram sign-in could not be started.');
+			await sweetMixinErrorAlert(err.message ?? 'Telegram signup failed.');
+		} finally {
 			setTelegramBusy(false);
 		}
-	}, [router.query.referrer, telegramBusy]);
+	};
 
 	return (
 		<Stack className={`join-page ${device === 'mobile' ? 'is-mobile' : ''}`}>
@@ -462,6 +463,19 @@ const Join: NextPage = () => {
 				onError={() => {
 					setGoogleScriptReady(false);
 					setGoogleScriptFailed(true);
+				}}
+			/>
+			<Script
+				id="telegram-login-library"
+				src="https://oauth.telegram.org/js/telegram-login.js?6"
+				strategy="afterInteractive"
+				onLoad={() => {
+					setTelegramScriptFailed(false);
+					setTelegramScriptReady(true);
+				}}
+				onError={() => {
+					setTelegramScriptReady(false);
+					setTelegramScriptFailed(true);
 				}}
 			/>
 			<div className="auth-page-backdrop" aria-hidden="true">
@@ -506,8 +520,9 @@ const Join: NextPage = () => {
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
+								telegramScriptReady={telegramScriptReady}
+								telegramScriptFailed={telegramScriptFailed}
 								onGoogleLogin={googleLoginHandler}
-								onTelegramLogin={telegramLoginHandler}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
@@ -568,8 +583,9 @@ const Join: NextPage = () => {
 								googleScriptReady={googleScriptReady}
 								googleScriptFailed={googleScriptFailed}
 								telegramBusy={telegramBusy}
+								telegramScriptReady={telegramScriptReady}
+								telegramScriptFailed={telegramScriptFailed}
 								onGoogleLogin={googleLoginHandler}
-								onTelegramLogin={telegramLoginHandler}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
@@ -679,6 +695,45 @@ const Join: NextPage = () => {
 							disabled={googleBusy || googleNickname.trim().length < 3 || googleNickname.trim().length > 12}
 						>
 							{googleBusy ? 'Creating account...' : 'Continue'}
+						</Button>
+					</DialogActions>
+				</form>
+			</Dialog>
+			<Dialog
+				open={Boolean(telegramSignupTicket)}
+				onClose={closeTelegramNicknameDialog}
+				PaperProps={{ className: 'google-nickname-dialog' }}
+				aria-labelledby="telegram-nickname-title"
+			>
+				<form onSubmit={completeTelegramNickname}>
+					<DialogTitle id="telegram-nickname-title">Choose your Golden Ticket nickname</DialogTitle>
+					<DialogContent className={'google-nickname-content'}>
+						<p>Your Telegram account is verified. Pick a nickname to finish creating your account.</p>
+						<label>
+							<span>Nickname</span>
+							<input
+								type="text"
+								value={telegramNickname}
+								onChange={(event) => setTelegramNickname(event.target.value)}
+								minLength={3}
+								maxLength={12}
+								autoComplete="username"
+								autoFocus
+								required
+							/>
+							<small>Use 3-12 characters.</small>
+						</label>
+					</DialogContent>
+					<DialogActions className={'google-nickname-actions'}>
+						<Button type="button" onClick={closeTelegramNicknameDialog} disabled={telegramBusy}>
+							Cancel
+						</Button>
+						<Button
+							type="submit"
+							variant="contained"
+							disabled={telegramBusy || telegramNickname.trim().length < 3 || telegramNickname.trim().length > 12}
+						>
+							{telegramBusy ? 'Creating account...' : 'Continue'}
 						</Button>
 					</DialogActions>
 				</form>

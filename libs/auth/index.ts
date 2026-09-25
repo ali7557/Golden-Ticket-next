@@ -11,15 +11,10 @@ import {
 	SIGN_UP,
 	TELEGRAM_LOGIN,
 } from '../../apollo/user/mutation';
-import { sha256Hex } from '../telegramOAuthTrace';
 
-export type GoogleLoginResult =
-	| { requiresNickname: false }
-	| { requiresNickname: true; signupTicket: string };
+export type GoogleLoginResult = { requiresNickname: false } | { requiresNickname: true; signupTicket: string };
 
-export type TelegramLoginResult =
-	| { requiresNickname: false }
-	| { requiresNickname: true; signupTicket: string };
+export type TelegramLoginResult = { requiresNickname: false } | { requiresNickname: true; signupTicket: string };
 
 export function getJwtToken(): any {
 	if (typeof window !== 'undefined') {
@@ -147,9 +142,7 @@ export const updateUserInfo = (jwtToken: any) => {
 		memberNick: claims.memberNick ?? '',
 		memberFullName: claims.memberFullName ?? '',
 		memberImage:
-			claims.memberImage === null || claims.memberImage === undefined
-				? '/img/icons/user.svg'
-				: `${claims.memberImage}`,
+			claims.memberImage === null || claims.memberImage === undefined ? '/img/icons/user.svg' : `${claims.memberImage}`,
 		memberAddress: claims.memberAddress ?? '',
 		memberDesc: claims.memberDesc ?? '',
 		memberProperties: claims.memberProperties,
@@ -222,26 +215,14 @@ export const completeGoogleSignUp = async (signupTicket: string, memberNick: str
 	}
 };
 
-export const logInWithTelegram = async (
-	authorizationCode: string,
-	codeVerifier: string,
-	traceId?: string,
-): Promise<TelegramLoginResult> => {
-	if (!authorizationCode) throw new Error('Telegram authentication did not return an authorization code.');
-	if (!codeVerifier) throw new Error('Telegram authentication session is missing or expired.');
+export const logInWithTelegram = async (idToken: string): Promise<TelegramLoginResult> => {
+	if (!idToken) throw new Error('Telegram authentication did not return an ID token.');
 	const apolloClient = await initializeApollo();
-	console.info('[Telegram OAuth trace] GraphQL input', {
-		traceId,
-		authorizationCodeLength: authorizationCode.length,
-		authorizationCodeSha256: await sha256Hex(authorizationCode),
-		codeVerifierLength: codeVerifier.length,
-		codeVerifierSha256: await sha256Hex(codeVerifier),
-	});
 
 	try {
 		const result = await apolloClient.mutate({
 			mutation: TELEGRAM_LOGIN,
-			variables: { input: { authorizationCode, codeVerifier, traceId } },
+			variables: { input: { idToken } },
 			fetchPolicy: 'network-only',
 			context: { suppressGlobalErrorAlert: true },
 		});
@@ -262,7 +243,6 @@ export const logInWithTelegram = async (
 		throw new Error(getAuthErrorMessage(err, 'Telegram authentication failed.'));
 	}
 };
-
 export const completeTelegramSignUp = async (signupTicket: string, memberNick: string): Promise<void> => {
 	const trimmedNick = memberNick.trim();
 	if (!signupTicket) throw new Error('Telegram signup session is missing or expired.');
