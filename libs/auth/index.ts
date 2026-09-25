@@ -11,6 +11,7 @@ import {
 	SIGN_UP,
 	TELEGRAM_LOGIN,
 } from '../../apollo/user/mutation';
+import { sha256Hex } from '../telegramOAuthTrace';
 
 export type GoogleLoginResult =
 	| { requiresNickname: false }
@@ -224,15 +225,23 @@ export const completeGoogleSignUp = async (signupTicket: string, memberNick: str
 export const logInWithTelegram = async (
 	authorizationCode: string,
 	codeVerifier: string,
+	traceId?: string,
 ): Promise<TelegramLoginResult> => {
 	if (!authorizationCode) throw new Error('Telegram authentication did not return an authorization code.');
 	if (!codeVerifier) throw new Error('Telegram authentication session is missing or expired.');
 	const apolloClient = await initializeApollo();
+	console.info('[Telegram OAuth trace] GraphQL input', {
+		traceId,
+		authorizationCodeLength: authorizationCode.length,
+		authorizationCodeSha256: await sha256Hex(authorizationCode),
+		codeVerifierLength: codeVerifier.length,
+		codeVerifierSha256: await sha256Hex(codeVerifier),
+	});
 
 	try {
 		const result = await apolloClient.mutate({
 			mutation: TELEGRAM_LOGIN,
-			variables: { input: { authorizationCode, codeVerifier } },
+			variables: { input: { authorizationCode, codeVerifier, traceId } },
 			fetchPolicy: 'network-only',
 			context: { suppressGlobalErrorAlert: true },
 		});

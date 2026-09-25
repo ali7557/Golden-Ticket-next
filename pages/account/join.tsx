@@ -20,6 +20,11 @@ import { completeGoogleSignUp, logIn, logInWithGoogle, signUp } from '../../libs
 import { sweetMixinErrorAlert } from '../../libs/sweetAlert';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useTranslation } from 'next-i18next';
+import {
+	sha256Hex,
+	TelegramAuthorizationFingerprint,
+	telegramTraceStorageKeys,
+} from '../../libs/telegramOAuthTrace';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -398,29 +403,47 @@ const Join: NextPage = () => {
 		try {
 			const codeVerifier = generateRandomString(64);
 			const state = generateRandomString(32);
+			const traceId = generateRandomString(16);
 			const codeChallenge = await createCodeChallenge(codeVerifier);
+			const scope = 'openid profile';
+			const codeChallengeMethod = 'S256';
 			const referrer = getSafeRedirectTarget(router.query.referrer);
 			const authorizationUrl = new URL(telegramAuthorizationUrl);
+			const [clientIdSha256, redirectUriSha256, verifierSha256, codeChallengeSha256] = await Promise.all([
+				sha256Hex(telegramClientId),
+				sha256Hex(telegramRedirectUri),
+				sha256Hex(codeVerifier),
+				sha256Hex(codeChallenge),
+			]);
+			const traceFingerprint: TelegramAuthorizationFingerprint = {
+				traceId,
+				clientIdLength: telegramClientId.length,
+				clientIdSha256,
+				redirectUriLength: telegramRedirectUri.length,
+				redirectUriSha256,
+				verifierLength: codeVerifier.length,
+				verifierSha256,
+				codeChallengeLength: codeChallenge.length,
+				codeChallengeSha256,
+				scope,
+				codeChallengeMethod,
+			};
 
 			sessionStorage.setItem(telegramStorageKeys.codeVerifier, codeVerifier);
 			sessionStorage.setItem(telegramStorageKeys.state, state);
 			sessionStorage.setItem(telegramStorageKeys.referrer, referrer);
+			sessionStorage.setItem(telegramTraceStorageKeys.traceId, traceId);
+			sessionStorage.setItem(telegramTraceStorageKeys.startFingerprint, JSON.stringify(traceFingerprint));
 
 			authorizationUrl.searchParams.set('response_type', 'code');
 			authorizationUrl.searchParams.set('client_id', telegramClientId);
 			authorizationUrl.searchParams.set('redirect_uri', telegramRedirectUri);
-			authorizationUrl.searchParams.set('scope', 'openid profile');
+			authorizationUrl.searchParams.set('scope', scope);
 			authorizationUrl.searchParams.set('state', state);
 			authorizationUrl.searchParams.set('code_challenge', codeChallenge);
-			authorizationUrl.searchParams.set('code_challenge_method', 'S256');
+			authorizationUrl.searchParams.set('code_challenge_method', codeChallengeMethod);
 
-			console.log('[Telegram OAuth authorization]', {
-				telegramClientId,
-				telegramRedirectUri,
-				scope: authorizationUrl.searchParams.get('scope'),
-				hasCodeChallenge: authorizationUrl.searchParams.has('code_challenge'),
-				codeChallengeMethod: authorizationUrl.searchParams.get('code_challenge_method'),
-			});
+			console.info('[Telegram OAuth trace] authorization start', traceFingerprint);
 			window.location.assign(authorizationUrl.toString());
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message ?? 'Telegram sign-in could not be started.');

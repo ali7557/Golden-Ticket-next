@@ -6,6 +6,11 @@ import withLayoutBasic from '../../../libs/components/layout/LayoutBasic';
 import { completeTelegramSignUp, logInWithTelegram } from '../../../libs/auth';
 import { sweetMixinErrorAlert } from '../../../libs/sweetAlert';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import {
+	readTelegramStartFingerprint,
+	sha256Hex,
+	telegramTraceStorageKeys,
+} from '../../../libs/telegramOAuthTrace';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -21,6 +26,21 @@ const telegramStorageKeys = {
 
 const getSafeRedirectTarget = (referrer: string | null): string =>
 	referrer && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/';
+
+const getRawQueryParameter = (search: string, name: string): string => {
+	const prefix = `${name}=`;
+	const entry = search.replace(/^\?/, '').split('&').find((part) => part.startsWith(prefix));
+	return entry ? entry.slice(prefix.length) : '';
+};
+
+const base64UrlEncode = (buffer: ArrayBuffer): string =>
+	btoa(String.fromCharCode(...Array.from(new Uint8Array(buffer))))
+		.replace(/\+/g, '-')
+		.replace(/\//g, '_')
+		.replace(/=+$/g, '');
+
+const createCodeChallenge = async (codeVerifier: string): Promise<string> =>
+	base64UrlEncode(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier)));
 
 const TelegramCallback: NextPage = () => {
 	const router = useRouter();
@@ -40,21 +60,32 @@ const TelegramCallback: NextPage = () => {
 
 		const processTelegramCallback = async () => {
 			handledCallback.current = true;
-			console.info('[Telegram OAuth callback] callback reached');
 			const authorizationCode = typeof router.query.code === 'string' ? router.query.code : '';
+			const rawAuthorizationCode = getRawQueryParameter(window.location.search, 'code');
 			const returnedState = typeof router.query.state === 'string' ? router.query.state : '';
 			const authError = typeof router.query.error === 'string' ? router.query.error : '';
 			const storedState = sessionStorage.getItem(telegramStorageKeys.state) ?? '';
 			const codeVerifier = sessionStorage.getItem(telegramStorageKeys.codeVerifier) ?? '';
-
-			console.info('[Telegram OAuth callback] authorizationCode exists:', Boolean(authorizationCode));
-			console.info('[Telegram OAuth callback] returnedState exists:', Boolean(returnedState));
-			console.info('[Telegram OAuth callback] storedState exists:', Boolean(storedState));
-			console.info(
-				'[Telegram OAuth callback] state matches:',
-				Boolean(returnedState && storedState && returnedState === storedState),
-			);
-			console.info('[Telegram OAuth callback] codeVerifier exists:', Boolean(codeVerifier));
+			const traceId = sessionStorage.getItem(telegramTraceStorageKeys.traceId) ?? '';
+			const startFingerprint = readTelegramStartFingerprint();
+			const derivedCodeChallenge = codeVerifier ? await createCodeChallenge(codeVerifier) : '';
+			const [rawCodeSha256, routerCodeSha256, verifierSha256, derivedCodeChallengeSha256] = await Promise.all([
+				sha256Hex(rawAuthorizationCode),
+				sha256Hex(authorizationCode),
+				sha256Hex(codeVerifier),
+				sha256Hex(derivedCodeChallenge),
+			]);
+			console.info('[Telegram OAuth trace] callback', {
+				traceId,
+				rawCodeSha256,
+				routerCodeSha256,
+				codeHashesMatch: rawCodeSha256 === routerCodeSha256,
+				verifierLength: codeVerifier.length,
+				verifierSha256,
+				derivedCodeChallengeSha256,
+				verifierMatchesAuthorizationStart: verifierSha256 === startFingerprint?.verifierSha256,
+				challengeMatchesAuthorizationStart: derivedCodeChallengeSha256 === startFingerprint?.codeChallengeSha256,
+			});
 
 			sessionStorage.removeItem(telegramStorageKeys.state);
 			sessionStorage.removeItem(telegramStorageKeys.codeVerifier);
@@ -67,8 +98,7 @@ const TelegramCallback: NextPage = () => {
 				}
 				if (!codeVerifier) throw new Error('Telegram sign-in session is missing or expired.');
 
-				console.info('[Telegram OAuth callback] calling logInWithTelegram');
-				const result = await logInWithTelegram(authorizationCode, codeVerifier);
+				const result = await logInWithTelegram(authorizationCode, codeVerifier, traceId);
 				if (result.requiresNickname) {
 					setTelegramNickname('');
 					setTelegramSignupTicket(result.signupTicket);
@@ -77,7 +107,6 @@ const TelegramCallback: NextPage = () => {
 
 				await redirectAfterAuth();
 			} catch (err: any) {
-				console.error('[Telegram OAuth callback] caught error:', err?.message ?? 'Unknown error');
 				sessionStorage.removeItem(telegramStorageKeys.referrer);
 				await sweetMixinErrorAlert(err.message ?? 'Telegram authentication failed.');
 				await router.push('/account/join');
