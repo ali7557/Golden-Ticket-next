@@ -10,6 +10,7 @@ import {
 	LOGIN,
 	SIGN_UP,
 	TELEGRAM_LOGIN,
+	TELEGRAM_MINI_APP_LOGIN,
 } from '../../apollo/user/mutation';
 
 export type GoogleLoginResult = { requiresNickname: false } | { requiresNickname: true; signupTicket: string };
@@ -243,6 +244,35 @@ export const logInWithTelegram = async (idToken: string): Promise<TelegramLoginR
 		throw new Error(getAuthErrorMessage(err, 'Telegram authentication failed.'));
 	}
 };
+export const logInWithTelegramMiniApp = async (initData: string): Promise<TelegramLoginResult> => {
+	if (!initData) throw new Error('Telegram Mini App authentication data is missing.');
+	const apolloClient = await initializeApollo();
+
+	try {
+		const result = await apolloClient.mutate({
+			mutation: TELEGRAM_MINI_APP_LOGIN,
+			variables: { input: { initData } },
+			fetchPolicy: 'network-only',
+			context: { suppressGlobalErrorAlert: true },
+		});
+		const payload = result?.data?.telegramMiniAppLogin;
+		const accessToken = payload?.member?.accessToken;
+
+		if (accessToken) {
+			applyAuthenticatedToken(accessToken, 'Telegram');
+			return { requiresNickname: false };
+		}
+
+		if (payload?.requiresNickname === true && payload?.signupTicket) {
+			return { requiresNickname: true, signupTicket: payload.signupTicket };
+		}
+
+		throw new Error('Telegram Mini App authentication returned an invalid response.');
+	} catch (err: any) {
+		throw new Error(getAuthErrorMessage(err, 'Telegram Mini App authentication failed.'));
+	}
+};
+
 export const completeTelegramSignUp = async (signupTicket: string, memberNick: string): Promise<void> => {
 	const trimmedNick = memberNick.trim();
 	if (!signupTicket) throw new Error('Telegram signup session is missing or expired.');

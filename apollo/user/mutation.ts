@@ -172,6 +172,18 @@ export const TELEGRAM_LOGIN = gql`
 	}
 `;
 
+export const TELEGRAM_MINI_APP_LOGIN = gql`
+	mutation TelegramMiniAppLogin($input: TelegramMiniAppLoginInput!) {
+		telegramMiniAppLogin(input: $input) {
+			requiresNickname
+			signupTicket
+			member {
+				accessToken
+			}
+		}
+	}
+`;
+
 export const COMPLETE_TELEGRAM_SIGNUP = gql`
 	mutation CompleteTelegramSignup($input: CompleteTelegramSignupInput!) {
 		completeTelegramSignup(input: $input) {

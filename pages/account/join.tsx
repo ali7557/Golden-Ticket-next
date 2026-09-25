@@ -18,9 +18,11 @@ import { useRouter } from 'next/router';
 import {
 	completeGoogleSignUp,
 	completeTelegramSignUp,
+	getJwtToken,
 	logIn,
 	logInWithGoogle,
 	logInWithTelegram,
+	logInWithTelegramMiniApp,
 	signUp,
 } from '../../libs/auth';
 import { sweetMixinErrorAlert } from '../../libs/sweetAlert';
@@ -127,6 +129,7 @@ interface SocialButtonsProps {
 	telegramScriptFailed: boolean;
 	setGoogleButtonRef: (buttonIndex: number, element: HTMLDivElement | null) => void;
 	onTelegramClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+	showTelegramLogin: boolean;
 }
 
 const SocialButtons = ({
@@ -139,6 +142,7 @@ const SocialButtons = ({
 	telegramScriptFailed,
 	setGoogleButtonRef,
 	onTelegramClick,
+	showTelegramLogin,
 }: SocialButtonsProps) => (
 	<div className={'social-login-group'}>
 		<div
@@ -153,17 +157,19 @@ const SocialButtons = ({
 				<span className="google-login-loading" aria-hidden="true" />
 			)}
 		</div>
-		<button
-			className="tg-auth-button"
-			data-style="rounded outlined"
-			type="button"
-			onClick={onTelegramClick}
-			disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
-			aria-label="Sign in with Telegram"
-			style={{ width: '100%', height: 40, justifyContent: 'center' }}
-		>
-			Sign In with Telegram
-		</button>
+		{showTelegramLogin && (
+			<button
+				className="tg-auth-button"
+				data-style="rounded outlined"
+				type="button"
+				onClick={onTelegramClick}
+				disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
+				aria-label="Sign in with Telegram"
+				style={{ width: '100%', height: 40, justifyContent: 'center' }}
+			>
+				Sign In with Telegram
+			</button>
+		)}
 	</div>
 );
 
@@ -182,6 +188,7 @@ const Join: NextPage = () => {
 	const [telegramBusy, setTelegramBusy] = useState(false);
 	const [telegramScriptReady, setTelegramScriptReady] = useState(false);
 	const [telegramScriptFailed, setTelegramScriptFailed] = useState(false);
+	const [telegramMiniAppInitData, setTelegramMiniAppInitData] = useState<string | null>();
 	const [telegramSignupTicket, setTelegramSignupTicket] = useState('');
 	const [telegramNickname, setTelegramNickname] = useState('');
 	const [signupBusy, setSignupBusy] = useState(false);
@@ -191,17 +198,13 @@ const Join: NextPage = () => {
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
 	const renderedGoogleButtonsRef = useRef(new WeakSet<HTMLDivElement>());
 	const telegramRequestInFlight = useRef(false);
+	const telegramMiniAppRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const hasChangedView = useRef(false);
 	const hasInitializedView = useRef(false);
 	const authTransitionTimeoutRef = useRef<number | null>(null);
 	const authTransitioningRef = useRef(false);
-	const logTelegramMobile = useCallback((message: string) => {
-		if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-			console.debug(`[Telegram Login] ${message}`);
-		}
-	}, []);
 	const markGoogleScriptReady = useCallback(() => {
 		if (!window.google?.accounts?.id) return;
 		setGoogleScriptFailed(false);
@@ -230,6 +233,13 @@ const Join: NextPage = () => {
 			window.clearTimeout(readinessTimeout);
 		};
 	}, [markGoogleScriptReady]);
+
+	useEffect(() => {
+		const telegramWebApp = window.Telegram?.WebApp;
+		telegramWebApp?.ready();
+		const initData = telegramWebApp?.initData?.trim();
+		setTelegramMiniAppInitData(initData || null);
+	}, []);
 
 	useEffect(() => {
 		if (!router.isReady || hasInitializedView.current) return;
@@ -417,17 +427,13 @@ const Join: NextPage = () => {
 		async (response: TelegramLoginResponse) => {
 			if (telegramRequestInFlight.current) return;
 			if (response.error) {
-				logTelegramMobile('callback error');
 				await sweetMixinErrorAlert(`Telegram sign-in failed: ${response.error}`);
 				return;
 			}
 			if (!response.id_token) {
-				logTelegramMobile('callback error');
 				await sweetMixinErrorAlert('Telegram did not return a valid ID token.');
 				return;
 			}
-
-			logTelegramMobile('callback success');
 			telegramRequestInFlight.current = true;
 			setTelegramBusy(true);
 			try {
@@ -445,8 +451,33 @@ const Join: NextPage = () => {
 				setTelegramBusy(false);
 			}
 		},
-		[logTelegramMobile, redirectAfterAuth],
+		[redirectAfterAuth],
 	);
+
+	useEffect(() => {
+		if (!telegramMiniAppInitData || telegramMiniAppRequestInFlight.current) return;
+		if (getJwtToken()) {
+			void redirectAfterAuth();
+			return;
+		}
+
+		telegramMiniAppRequestInFlight.current = true;
+		setTelegramBusy(true);
+		void logInWithTelegramMiniApp(telegramMiniAppInitData)
+			.then((result) => {
+				if (result.requiresNickname) {
+					setTelegramNickname('');
+					setTelegramSignupTicket(result.signupTicket);
+					return;
+				}
+				return redirectAfterAuth();
+			})
+			.catch((err: Error) => sweetMixinErrorAlert(err.message ?? 'Telegram Mini App authentication failed.'))
+			.finally(() => {
+				telegramMiniAppRequestInFlight.current = false;
+				setTelegramBusy(false);
+			});
+	}, [redirectAfterAuth, telegramMiniAppInitData]);
 
 	const initializeTelegramLogin = useCallback(() => {
 		if (!telegramClientId) return;
@@ -464,31 +495,26 @@ const Join: NextPage = () => {
 			);
 			setTelegramScriptFailed(false);
 			setTelegramScriptReady(true);
-			logTelegramMobile('SDK ready');
 		} catch {
 			setTelegramScriptReady(false);
 			setTelegramScriptFailed(true);
-			logTelegramMobile('SDK initialization error');
 		}
-	}, [logTelegramMobile, telegramLoginHandler]);
+	}, [telegramLoginHandler]);
 
 	const openTelegramLogin = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement>) => {
 			event.stopPropagation();
-			logTelegramMobile('button tapped');
 			const telegramLogin = getTelegramLoginApi();
 			if (!telegramScriptReady || !telegramLogin) return;
 
 			try {
 				// Keep this synchronous and directly inside the trusted click handler.
-				logTelegramMobile('Telegram.Login.open invoked');
 				telegramLogin.open();
 			} catch {
-				logTelegramMobile('Telegram.Login.open error');
 				void sweetMixinErrorAlert('Telegram sign-in could not be opened. Please try again.');
 			}
 		},
-		[logTelegramMobile, telegramScriptReady],
+		[telegramScriptReady],
 	);
 
 	const closeTelegramNicknameDialog = () => {
@@ -531,18 +557,19 @@ const Join: NextPage = () => {
 					setGoogleScriptFailed(true);
 				}}
 			/>
-			<Script
-				id="telegram-login-library"
-				src="https://oauth.telegram.org/js/telegram-login.js?6"
-				strategy="afterInteractive"
-				onLoad={initializeTelegramLogin}
-				onReady={initializeTelegramLogin}
-
-				onError={() => {
-					setTelegramScriptReady(false);
-					setTelegramScriptFailed(true);
-				}}
-			/>
+			{telegramMiniAppInitData === null && (
+				<Script
+					id="telegram-login-library"
+					src="https://oauth.telegram.org/js/telegram-login.js?6"
+					strategy="afterInteractive"
+					onLoad={initializeTelegramLogin}
+					onReady={initializeTelegramLogin}
+					onError={() => {
+						setTelegramScriptReady(false);
+						setTelegramScriptFailed(true);
+					}}
+				/>
+			)}
 			<div className="auth-page-backdrop" aria-hidden="true">
 				<img src="/img/hero/global.jpg" alt="" draggable={false} />
 			</div>
@@ -590,6 +617,7 @@ const Join: NextPage = () => {
 								telegramScriptFailed={telegramScriptFailed}
 								setGoogleButtonRef={setGoogleButtonRef}
 								onTelegramClick={openTelegramLogin}
+								showTelegramLogin={telegramMiniAppInitData === null}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>
@@ -655,6 +683,7 @@ const Join: NextPage = () => {
 								telegramScriptFailed={telegramScriptFailed}
 								setGoogleButtonRef={setGoogleButtonRef}
 								onTelegramClick={openTelegramLogin}
+								showTelegramLogin={telegramMiniAppInitData === null}
 							/>
 							<div className={'auth-divider'}>
 								<span>OR</span>

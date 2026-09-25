@@ -26,6 +26,12 @@ interface GoogleButtonConfiguration {
 }
 
 interface Window {
+	Telegram?: {
+		WebApp?: {
+			initData: string;
+			ready: () => void;
+		};
+	};
 	google?: {
 		accounts: {
 			id: {
