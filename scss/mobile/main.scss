@@ -5884,10 +5884,17 @@
 }
 
 .login-user {
+	width: 42px;
+	height: 42px;
+	min-width: 42px;
+	flex: 0 0 42px;
+	padding: 0;
 	box-sizing: border-box;
 	border: 1px solid #cbd5e1 !important;
+	border-radius: 50%;
 	background: #f1f5f9 !important;
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+	overflow: hidden;
 
 	> .member-avatar-image,
 	> .member-avatar-placeholder {
@@ -5913,5 +5920,14 @@
 			height: 58%;
 			object-fit: contain;
 		}
+	}
+}
+/* Keep the phone header account trigger at its established compact size. */
+@media (max-width: 767px) {
+	.login-user {
+		width: 40px;
+		height: 40px;
+		min-width: 40px;
+		flex-basis: 40px;
 	}
 }

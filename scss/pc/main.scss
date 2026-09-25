@@ -4971,10 +4971,17 @@ body::-webkit-scrollbar {
 .login-user .member-avatar-placeholder { width: 42px; height: 42px; flex: 0 0 42px; }
 
 .login-user {
+	width: 42px;
+	height: 42px;
+	min-width: 42px;
+	flex: 0 0 42px;
+	padding: 0;
 	box-sizing: border-box;
 	border: 1px solid #cbd5e1 !important;
+	border-radius: 50%;
 	background: #f1f5f9 !important;
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+	overflow: hidden;
 
 	> .member-avatar-image,
 	> .member-avatar-placeholder {
