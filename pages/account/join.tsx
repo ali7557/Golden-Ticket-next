@@ -140,13 +140,11 @@ const SocialButtons = ({
 	<div className={'social-login-group'}>
 		<div
 			className={`google-login-slot ${googleBusy ? 'is-busy' : ''}`}
-			style={{ width: '100%', height: 40, borderRadius: 999, overflow: 'hidden' }}
 		>
 			<div
 				className={'google-login-button'}
 				ref={(element) => setGoogleButtonRef(buttonIndex, element)}
 				aria-label="Continue with Google"
-				style={{ width: '100%', height: 40, display: 'flex', justifyContent: 'center' }}
 			/>
 			{(!googleClientId || googleScriptFailed || !googleScriptReady) && (
 				<span className="google-login-loading" aria-hidden="true" />
@@ -186,6 +184,7 @@ const Join: NextPage = () => {
 	const googleRequestInFlight = useRef(false);
 	const googleInitializedRef = useRef(false);
 	const googleButtonRefs = useRef<Array<HTMLDivElement | null>>([]);
+	const renderedGoogleButtonsRef = useRef(new WeakSet<HTMLDivElement>());
 	const telegramRequestInFlight = useRef(false);
 	const loginHeadingRef = useRef<HTMLHeadingElement | null>(null);
 	const registerHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -343,8 +342,7 @@ const Join: NextPage = () => {
 		}
 
 		googleButtonRefs.current.forEach((container) => {
-			if (!container) return;
-			container.replaceChildren();
+			if (!container || renderedGoogleButtonsRef.current.has(container)) return;
 			const measuredWidth = Math.floor(container.getBoundingClientRect().width);
 			window.google?.accounts.id.renderButton(container, {
 				type: 'standard',
@@ -353,10 +351,11 @@ const Join: NextPage = () => {
 				text: 'continue_with',
 				shape: 'pill',
 				logo_alignment: 'center',
-				width: Math.min(400, Math.max(200, measuredWidth)),
+				width: Math.min(400, measuredWidth),
 			} as GoogleButtonConfiguration & { type: 'standard'; logo_alignment: 'center' });
+			renderedGoogleButtonsRef.current.add(container);
 		});
-	}, [googleCredentialHandler, googleScriptReady, loginView]);
+	}, [googleCredentialHandler, googleScriptReady]);
 
 	useEffect(
 		() => () => {
