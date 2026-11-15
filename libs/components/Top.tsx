@@ -55,7 +55,7 @@ const GoldenTicketLogo = () => {
 
 const Top = () => {
 	const device = useDeviceDetect();
-	const compactNavigation = useMediaQuery('(max-width:1279px)', { defaultMatches: false });
+	const compactNavigation = useMediaQuery('(max-width:1439px)', { defaultMatches: false });
 	const phoneNavigation = useMediaQuery('(max-width:767px)', { defaultMatches: false });
 	const user = useReactiveVar(userVar);
 	const { t } = useTranslation('common');
