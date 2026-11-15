@@ -160,6 +160,83 @@
 	.mypage-menu-close { background: var(--mypage-selected); color: var(--mypage-navy); }
 }
 
+/* Dark palette for custom workspace surfaces, shared by desktop and mobile. */
+html[data-theme='dark'] :is(#pc-wrap, #mobile-wrap) #my-page {
+	--mypage-navy: var(--gt-brand-blue);
+	--mypage-navy-hover: #bdd1ff;
+	--mypage-ink: var(--gt-text);
+	--mypage-secondary: var(--gt-text-muted);
+	--mypage-muted: #a9b9ce;
+	--mypage-border: var(--gt-border);
+	--mypage-border-soft: var(--gt-border);
+	--mypage-selected: #1d3859;
+	--mypage-surface: var(--gt-surface);
+	--mypage-surface-blue: var(--gt-surface-raised);
+	--mypage-shadow: rgba(0, 0, 0, .28);
+	background: var(--gt-page);
+	color: var(--gt-text);
+
+	:is(.left-config, .mypage-panel, .dashboard-panel, .dashboard-metric, .profile-information-card,
+	.form-section, .article-editor-card, .my-article-card, .mentor-editor-card, .mentor-section-stack,
+	.mentor-experiences-section, .mentor-experience-card, .profile-identity-card, .mentor-onboarding-empty,
+	#member-follows-page .follows-list-box, #my-favorites-page .scholarship-card) {
+		background: var(--gt-surface);
+		color: var(--gt-text);
+		border-color: var(--gt-border);
+	}
+	:is(.dashboard-welcome, .mentor-completeness-card) {
+		background: linear-gradient(125deg, var(--gt-surface), var(--gt-surface-raised));
+		color: var(--gt-text);
+		border-color: var(--gt-border);
+	}
+	:is(.dashboard-welcome, .dashboard-metric, .dashboard-panel, .profile-identity-card,
+	.profile-information-card, .mentor-workspace, .mentor-section-stack, .mentor-editor-card,
+	.mentor-experience-card, .mentor-onboarding-empty, .article-editor-card, .my-article-card,
+	.form-section, .provider-upload-grid > div) :is(h1, h2, h3, h4, strong, label, .section-title, .article-editor-label) {
+		color: var(--gt-text);
+	}
+	:is(.dashboard-welcome p, .metric-copy small, .dashboard-state, .dashboard-empty > span,
+	.activity-row, .recent-scholarship-copy span, .recent-scholarship-copy small,
+	.profile-identity-main p, .profile-identity-main small, .profile-card-heading p,
+	.profile-photo-copy span, .profile-field-grid label > span, .field-helper, .mentor-loading,
+	.mentor-onboarding-empty p, .mentor-editor-card header p, .mentor-experience-card span,
+	.article-editor-card .cover-image-copy span, .provider-summary-grid > span) {
+		color: var(--gt-text-muted);
+	}
+	:is(.dashboard-welcome, .dashboard-panel, .dashboard-metric, .profile-information-card,
+	.profile-field-grid input, .article-editor-card input, .article-editor-card textarea,
+	.form-section input, .form-section textarea, .form-section select, .scholarship-section-nav,
+	.submission-actions, .cover-image-upload, .toastui-editor-defaultUI) {
+		border-color: var(--gt-border);
+	}
+	:is(.recent-scholarship-actions button, .profile-field-grid input, .article-editor-card input,
+	.article-editor-card textarea, .form-section input, .form-section textarea,
+	.form-section select, .MuiAutocomplete-root .MuiOutlinedInput-root, .scholarship-section-nav,
+	.submission-actions, .cover-image-upload, .toastui-editor-defaultUI, .toastui-editor-toolbar,
+	.mentor-availability, .provider-upload-grid > div, .profile-photo-copy label, .upload-zone) {
+		background-color: var(--gt-surface-raised);
+		color: var(--gt-text);
+	}
+	:is(.recent-scholarship-row, .activity-row, .profile-photo-row, .profile-section-nav,
+	.mentor-section-stack > .mentor-editor-card + .mentor-editor-card, .mentor-accordion-panel,
+	.mentor-profile-status, .follows-card-box) { border-color: var(--gt-border); }
+	:is(.mypage-menu-row, .mypage-menu-row.is-indented, .mypage-menu-toggle, .mypage-menu-close,
+	.dashboard-panel > header button, .recent-scholarship-actions button, .profile-field-grid input,
+	.article-editor-card input, .article-editor-card textarea, .form-section input, .form-section textarea,
+	.form-section select, .mentor-accordion-trigger, .mentor-accordion-copy strong,
+	.mentor-accordion-copy small, .mentor-availability strong, .mentor-availability span) { color: var(--gt-text); }
+	:is(.mypage-menu-row:hover, .mypage-menu-row.is-active, .mypage-menu-close,
+	.mentor-accordion-trigger:hover, .mentor-profile-status, .upload-zone, .mentor-experience-locked,
+	.activity-note, .labeler, .profile-save-row) { background-color: var(--gt-surface-soft); }
+	:is(.MuiOutlinedInput-notchedOutline, .MuiInputBase-root, .profile-field-grid input,
+	.article-editor-card input, .article-editor-card textarea, .form-section input,
+	.form-section textarea, .form-section select) { border-color: var(--gt-border); }
+	.article-editor-card .toastui-editor-defaultUI,
+	.article-editor-card .toastui-editor-contents,
+	.article-editor-card .toastui-editor-ww-container { background-color: var(--gt-surface-raised); color: var(--gt-text); }
+	.article-editor-card .toastui-editor-toolbar { background-color: var(--gt-surface-soft); }
+}
+
 /* Phone-only My Page finish. Keep tablet and desktop unchanged. */
 @media (max-width: 767px) {
 	:is(#pc-wrap, #mobile-wrap) #my-page {

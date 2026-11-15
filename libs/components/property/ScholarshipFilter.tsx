@@ -6,6 +6,7 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import { DegreeLevel, FundingCoverage } from '../../enums/property.enum';
 import { PropertiesInquiry } from '../../types/property/property.input';
+import { useTranslation } from 'next-i18next';
 
 interface ScholarshipFilterProps {
 	currentInput: PropertiesInquiry;
@@ -17,6 +18,7 @@ export interface ScholarshipDestination {
 }
 
 const ScholarshipFilter = ({ currentInput, onFilterChange, destinations }: ScholarshipFilterProps) => {
+	const { t } = useTranslation('common');
 	const [keywords, setKeywords] = useState(currentInput.search?.text || '');
 	const [destination, setDestination] = useState(currentInput.search?.hostCountries?.[0] || '');
 	const [degree, setDegree] = useState(currentInput.search?.degreeLevels?.[0] || '');
@@ -46,17 +48,17 @@ const ScholarshipFilter = ({ currentInput, onFilterChange, destinations }: Schol
 		await onFilterChange({ ...currentInput, page: 1, search: {} });
 	};
 
-	return <section className="scholarship-filter" aria-label="Search scholarships">
+	return <section className="scholarship-filter" aria-label={t('Search scholarships')}>
 		<form className="discovery-form" onSubmit={submitFilters}>
-			<label className="keyword-filter"><SearchRoundedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">Keywords</span><input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="Search scholarships..." /></span></label>
-			<button type="button" className="filter-toggle" aria-expanded={filtersExpanded} aria-controls="scholarship-secondary-filters" onClick={() => setFiltersExpanded((expanded) => !expanded)}>{`Filters${activeSecondaryFilterCount ? ` (${activeSecondaryFilterCount})` : ''}`}</button>
+			<label className="keyword-filter"><SearchRoundedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">{t('Keywords')}</span><input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder={t('Search scholarships...')} /></span></label>
+			<button type="button" className="filter-toggle" aria-expanded={filtersExpanded} aria-controls="scholarship-secondary-filters" onClick={() => setFiltersExpanded((expanded) => !expanded)}>{`${t('Filters')}${activeSecondaryFilterCount ? ` (${activeSecondaryFilterCount})` : ''}`}</button>
 			<div className={`secondary-filters ${filtersExpanded ? 'is-expanded' : ''}`} id="scholarship-secondary-filters">
-				<label><LocationOnOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">Destination</span><select value={destination} onChange={(e) => setDestination(e.target.value)}><option value="">Any country</option>{destinations.map((item) => <option value={item.code} key={item.code}>{item.country}</option>)}</select></span></label>
-				<label><SchoolOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">Degree level</span><select value={degree} onChange={(e) => setDegree(e.target.value)}><option value="">All levels</option>{Object.values(DegreeLevel).map((value) => <option value={value} key={value}>{value.replace('_', ' ')}</option>)}</select></span></label>
-				<label><MenuBookOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">Field of study</span><input value={field} onChange={(e) => setField(e.target.value)} placeholder="All fields" /></span></label>
-				<label><PaymentsOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">Funding type</span><select value={funding} onChange={(e) => setFunding(e.target.value)}><option value="">All funding</option>{Object.values(FundingCoverage).map((value) => <option value={value} key={value}>{value.replace(/_/g, ' ')}</option>)}</select></span></label>
+				<label><LocationOnOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">{t('Destination')}</span><select value={destination} onChange={(e) => setDestination(e.target.value)}><option value="">{t('Any country')}</option>{destinations.map((item) => <option value={item.code} key={item.code}>{t(`country.${item.code}`, { keySeparator: false })}</option>)}</select></span></label>
+				<label><SchoolOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">{t('Degree level')}</span><select value={degree} onChange={(e) => setDegree(e.target.value)}><option value="">{t('All levels')}</option>{Object.values(DegreeLevel).map((value) => <option value={value} key={value}>{t(`degree.${value}`, { keySeparator: false })}</option>)}</select></span></label>
+				<label><MenuBookOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">{t('Field of study')}</span><input value={field} onChange={(e) => setField(e.target.value)} placeholder={t('All fields')} /></span></label>
+				<label><PaymentsOutlinedIcon className="filter-field-icon" /><span className="filter-field-copy"><span className="filter-label">{t('Funding type')}</span><select value={funding} onChange={(e) => setFunding(e.target.value)}><option value="">{t('All funding')}</option>{Object.values(FundingCoverage).map((value) => <option value={value} key={value}>{t(`funding.${value}`, { keySeparator: false })}</option>)}</select></span></label>
 			</div>
-			<div className="discovery-actions"><button type="button" className="reset-filter" onClick={resetFilters}>Reset all</button><button className="discovery-submit" type="submit"><SearchRoundedIcon />Search</button></div>
+			<div className="discovery-actions"><button type="button" className="reset-filter" onClick={resetFilters}>{t('Reset all')}</button><button className="discovery-submit" type="submit"><SearchRoundedIcon />{t('Search')}</button></div>
 		</form>
 	</section>;
 };

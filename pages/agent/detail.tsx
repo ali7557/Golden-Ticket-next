@@ -1,10 +1,10 @@
+import LocalizedDate from '../../libs/components/common/LocalizedDate';
 import React, { ChangeEvent, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { Alert, Box, Button, Chip, CircularProgress, Pagination, Stack, Typography } from '@mui/material';
-import Moment from 'react-moment';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
@@ -17,6 +17,7 @@ import { CREATE_COMMENT, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutati
 import { GET_COMMENTS, GET_MEMBER, GET_MENTOR_DETAIL } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
 import { getMemberImageSrc } from '../../libs/utils';
+import { useTranslation } from 'next-i18next';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: { ...(await serverSideTranslations(locale, ['common'])) },
@@ -42,6 +43,7 @@ const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl
 	: null;
 
 const AgentDetail: NextPage = ({ initialComment }: any) => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const agentId = router.isReady && typeof router.query.agentId === 'string' ? router.query.agentId.trim() : '';
@@ -107,10 +109,10 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 		} catch (error) { await sweetErrorHandling(error); }
 	};
 
-	if (!router.isReady || mentorQuery.loading) return <Stack className="agent-detail-page mentor-detail-state" alignItems="center" justifyContent="center"><CircularProgress aria-label="Loading mentor profile" /></Stack>;
+	if (!router.isReady || mentorQuery.loading) return <Stack className="agent-detail-page mentor-detail-state" alignItems="center" justifyContent="center"><CircularProgress aria-label={t('Loading mentor profile')} /></Stack>;
 	if (!agentId || mentorQuery.error || !mentor?.member) return (
 		<Stack className="agent-detail-page mentor-detail-state"><Stack className="container"><Alert severity={mentorQuery.error ? 'error' : 'info'}>
-			{mentorQuery.error ? 'This mentor profile could not be loaded.' : 'Mentor profile not found.'}
+			{t(mentorQuery.error ? 'This mentor profile could not be loaded.' : 'Mentor profile not found.')}
 		</Alert></Stack></Stack>
 	);
 
@@ -124,8 +126,8 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 			<Box component="section" className="mentor-detail-hero">
 				<div className="mentor-detail-hero-overlay" />
 				<Stack className="container mentor-detail-hero-content">
-					<Typography component="h1">Mentor Profile</Typography>
-					<Typography className="mentor-hero-breadcrumb">Home / Mentors</Typography>
+					<Typography component="h1">{t('Mentor Profile')}</Typography>
+					<Typography className="mentor-hero-breadcrumb">{t('Home')} / {t('Mentors')}</Typography>
 				</Stack>
 			</Box>
 
@@ -135,15 +137,15 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 					<img className="mentor-profile-avatar" src={getMemberImageSrc(mentor.member.memberImage)} alt={`${mentorName}'s profile`} />
 					<strong>{mentorName}</strong>
 					{countryName && <Typography>{countryName}</Typography>}
-					<Chip className="mentor-availability-chip" size="small" color={mentor.availableForMentoring ? 'success' : 'default'} label={mentor.availableForMentoring ? 'Available for mentoring' : 'Currently unavailable'} />
+					<Chip className="mentor-availability-chip" size="small" color={mentor.availableForMentoring ? 'success' : 'default'} label={t(mentor.availableForMentoring ? 'Available for mentoring' : 'Currently unavailable')} />
 					{user?._id !== mentor.member._id && <Button
 						className={`mentor-follow-button${isFollowing ? ' is-following' : ''}`}
 						disabled={followLoading}
 						onClick={(event) => { event.stopPropagation(); void followHandler(); }}
-					>{isFollowing ? '✓ Following' : '+ Follow'}</Button>}
+					>{isFollowing ? `✓ ${t('Following')}` : `+ ${t('Follow')}`}</Button>}
 				</Box>
 				<Box component="div" className="mentor-profile-info">
-					<Typography component="h2">About this mentor</Typography>
+					<Typography component="h2">{t('About this mentor')}</Typography>
 					{mentor.biography && <Typography className="mentor-biography">{mentor.biography}</Typography>}
 					{Boolean(mentor.expertise?.length) && <Box component="div" className="mentor-profile-field"><Typography component="h3">Expertise</Typography><Stack className="mentor-expertise-list" direction="row" flexWrap="wrap">{mentor.expertise!.map((item) => <Chip key={item} size="small" label={item} />)}</Stack></Box>}
 					{Boolean(mentor.languages?.length) && <Box component="div" className="mentor-profile-field"><Typography component="h3">Languages</Typography><Stack className="mentor-language-list" direction="row" flexWrap="wrap">{mentor.languages!.map((item) => <Chip key={item} size="small" label={item} />)}</Stack></Box>}
@@ -173,7 +175,7 @@ const AgentDetail: NextPage = ({ initialComment }: any) => {
 				<Stack className="main-intro"><span>Reviews</span><p>What students say about this mentor</p></Stack>
 				{commentTotal !== 0 && <Stack className="review-wrap mentor-review-list">
 					<Typography className="mentor-review-count">{commentTotal} review{commentTotal === 1 ? '' : 's'}</Typography>
-					{agentComments.map((comment) => <Box component="article" className="mentor-review-card" key={comment._id}><Stack direction="row" alignItems="center"><img src={getMemberImageSrc(comment.memberData?.memberImage)} alt="" /><Box component="div"><Typography component="strong">{comment.memberData?.memberNick}</Typography><Typography component="span"><Moment format="DD MMMM">{comment.createdAt}</Moment></Typography></Box></Stack><Typography>{comment.commentContent}</Typography></Box>)}
+					{agentComments.map((comment) => <Box component="article" className="mentor-review-card" key={comment._id}><Stack direction="row" alignItems="center"><img src={getMemberImageSrc(comment.memberData?.memberImage)} alt="" /><Box component="div"><Typography component="strong">{comment.memberData?.memberNick}</Typography><Typography component="span"><LocalizedDate value={comment.createdAt} format="long" /></Typography></Box></Stack><Typography>{comment.commentContent}</Typography></Box>)}
 					<Box component="div" className="pagination-box"><Pagination page={commentInquiry.page} count={Math.ceil(commentTotal / commentInquiry.limit) || 1} onChange={(_event: ChangeEvent<unknown>, value: number) => setCommentInquiry((current) => ({ ...current, page: value }))} shape="circular" color="primary" /></Box>
 				</Stack>}
 				<Stack className="leave-review-config">

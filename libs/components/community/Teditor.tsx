@@ -14,6 +14,7 @@ import { sweetErrorHandling, sweetTopSmallSuccessAlert } from '../../sweetAlert'
 import { GET_PROPERTIES } from '../../../apollo/user/query';
 import { Property } from '../../types/property/property';
 import { BoardArticle } from '../../types/board-article/board-article';
+import { useTranslation } from 'next-i18next';
 
 const isValidYoutubeUrl = (value: string) => {
 	try {
@@ -28,6 +29,7 @@ const isValidYoutubeUrl = (value: string) => {
 };
 
 const TuiEditor = ({ article }: { article?: BoardArticle }) => {
+	const { t } = useTranslation('common');
 	const editorRef = useRef<Editor>(null),
 		editorInstanceRef = useRef<any>(null),
 		loadedArticleIdRef = useRef<string | null>(null),
@@ -130,11 +132,11 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 			const currentContent = editorRef.current?.getInstance().getHTML() ?? articleContent;
 			const currentContentText = currentContent.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
 
-			if (!isEditMode && !storyTopic) throw new Error('Please select a story topic.');
-			if (!currentTitle) throw new Error('Please enter a title.');
-			if (!currentContentText) throw new Error('Please write your article.');
+			if (!isEditMode && !storyTopic) throw new Error(t('Please select a story topic.'));
+			if (!currentTitle) throw new Error(t('Please enter a title.'));
+			if (!currentContentText) throw new Error(t('Please write your article.'));
 			const currentYoutubeUrl = youtubeUrl.trim();
-			if (currentYoutubeUrl && !isValidYoutubeUrl(currentYoutubeUrl)) throw new Error('Please enter a valid YouTube URL.');
+			if (currentYoutubeUrl && !isValidYoutubeUrl(currentYoutubeUrl)) throw new Error(t('Please enter a valid YouTube URL.'));
 
 			if (isEditMode) {
 				await updateBoardArticle({
@@ -165,7 +167,7 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 					},
 				});
 			}
-			await sweetTopSmallSuccessAlert(isEditMode ? 'Story updated successfully' : 'Article is created successfully', 700);
+			await sweetTopSmallSuccessAlert(t(isEditMode ? 'Story updated successfully' : 'Article is created successfully'), 700);
 			await router.push({
 				pathname: '/mypage',
 				query: {
@@ -183,16 +185,16 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 			<Stack direction="row" className="article-editor-fields">
 				<Box component={'div'} className={'form_row article-editor-field'}>
 					<Typography className="article-editor-label" variant="h3">
-						Story Topic
+						{t('Story Topic')}
 					</Typography>
 					<FormControl sx={{ width: '100%', background: 'white' }}>
 						<Select
 							value={storyTopic}
 							onChange={(event) => setStoryTopic(event.target.value as BoardArticleStoryTopic)}
 							displayEmpty
-							inputProps={{ 'aria-label': 'Story topic' }}
+							inputProps={{ 'aria-label': t('Story topic') }}
 						>
-							<MenuItem value="" disabled={!isEditMode}>{isEditMode ? 'No story topic' : 'Select a story topic'}</MenuItem>
+							<MenuItem value="" disabled={!isEditMode}>{isEditMode ? t('No story topic') : t('Select a story topic')}</MenuItem>
 							{Object.values(BoardArticleStoryTopic).map((topic) => (
 								<MenuItem value={topic} key={topic}>{BOARD_ARTICLE_STORY_TOPIC_LABELS[topic]}</MenuItem>
 							))}
@@ -200,7 +202,7 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 					</FormControl>
 				</Box>
 				<Box component={'div'} className="article-editor-field">
-					<Typography className="article-editor-label" variant="h3">Related Scholarship</Typography>
+					<Typography className="article-editor-label" variant="h3">{t('Related Scholarship')}</Typography>
 					<Autocomplete
 						options={scholarships}
 						value={relatedScholarship}
@@ -211,25 +213,25 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 						}}
 						getOptionLabel={(option) => option.scholarshipTitle ?? ''}
 						isOptionEqualToValue={(option, value) => option._id === value._id}
-						renderInput={(params) => <TextField {...params} label="Search scholarships..." />}
+						renderInput={(params) => <TextField {...params} label={t('Search scholarships...')} />}
 					/>
 				</Box>
 			</Stack>
 			<Stack direction="row" className="article-editor-fields">
 				<Box component={'div'} className="article-editor-field">
 					<Typography className="article-editor-label" variant="h3">
-						Title
+						{t('Title')}
 					</Typography>
 					<TextField
 						onChange={articleTitleHandler}
 						value={articleTitle}
 						id="filled-basic"
-						label="Type Title"
+						label={t('Type Title')}
 						className="article-title-input"
 					/>
 				</Box>
 				<Box component={'div'} className="article-editor-field">
-					<Typography className="article-editor-label" variant="h3">YouTube Video URL (optional)</Typography>
+					<Typography className="article-editor-label" variant="h3">{t('YouTube Video URL (optional)')}</Typography>
 					<TextField
 						value={youtubeUrl}
 						onChange={(event) => setYoutubeUrl(event.target.value)}
@@ -240,36 +242,36 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 			</Stack>
 
 			<Box component={'div'} className="cover-image-field">
-				<Typography className="article-editor-label" variant="h3">Cover Image</Typography>
+				<Typography className="article-editor-label" variant="h3">{t('Cover Image')}</Typography>
 				<input ref={coverInputRef} type="file" accept="image/*" hidden onChange={coverImageHandler} />
 				<div className={'cover-image-upload' + (articleImage ? ' has-image' : '')}>
 					{articleImage ? (
 						<>
-							<img src={REACT_APP_API_URL + '/' + articleImage} alt="Story cover preview" />
+							<img src={REACT_APP_API_URL + '/' + articleImage} alt={t('Story cover preview')} />
 							<div className="cover-image-copy">
-								<strong>Cover image uploaded</strong>
-								<span>Used as the story preview</span>
+								<strong>{t('Cover image uploaded')}</strong>
+								<span>{t('Used as the story preview')}</span>
 							</div>
 							<div className="cover-image-actions">
-								<Button size="small" onClick={() => coverInputRef.current?.click()}>Replace</Button>
-								<Button size="small" color="error" onClick={() => setArticleImage('')}>Remove</Button>
+								<Button size="small" onClick={() => coverInputRef.current?.click()}>{t('Replace')}</Button>
+								<Button size="small" color="error" onClick={() => setArticleImage('')}>{t('Remove')}</Button>
 							</div>
 						</>
 					) : (
 						<>
 							<div className="cover-image-copy">
-								<strong>Upload cover image</strong>
-								<span>Used as the story preview</span>
+								<strong>{t('Upload cover image')}</strong>
+								<span>{t('Used as the story preview')}</span>
 							</div>
-							<Button size="small" onClick={() => coverInputRef.current?.click()}>Upload</Button>
+							<Button size="small" onClick={() => coverInputRef.current?.click()}>{t('Upload')}</Button>
 						</>
 					)}
 				</div>
 			</Box>
 
 			<Editor
-				initialValue={isEditMode ? '' : 'Type here'}
-				placeholder={'Type here'}
+				initialValue={isEditMode ? '' : t('Type here')}
+				placeholder={t('Type here')}
 				previewStyle={'vertical'}
 				height={'440px'}
 				// @ts-ignore
@@ -301,7 +303,7 @@ const TuiEditor = ({ article }: { article?: BoardArticle }) => {
 					className="article-register-button"
 					onClick={handleRegisterButton}
 				>
-					{isEditMode ? 'Save Changes' : 'Publish Story'}
+					{t(isEditMode ? 'Save Changes' : 'Publish Story')}
 				</Button>
 			</Stack>
 		</Stack>

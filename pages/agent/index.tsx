@@ -22,6 +22,7 @@ import { PublicMentorProfile } from '../../libs/types/mentor/mentor';
 import { GET_MENTORS } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
 import { getMemberImageSrc, isNoDataFoundError } from '../../libs/utils';
+import { useTranslation } from 'next-i18next';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -88,6 +89,7 @@ interface AgentListProps {
 }
 
 const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const initialInquiry = useMemo(
 		() => parseInquiry(router.query.input, initialInput),
@@ -161,8 +163,8 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 						<img src="/img/hero/mentorhero-wide.jpg" alt="" />
 					</div>
 					<div className="mentors-hero-copy">
-						<nav className="mentors-breadcrumb" aria-label="Breadcrumb">
-							<Link href="/">Home</Link>
+						<nav className="mentors-breadcrumb" aria-label={t('Breadcrumb')}>
+							<Link href="/">{t('Home')}</Link>
 							<span aria-hidden="true">/</span>
 							<span>Mentors</span>
 						</nav>
@@ -212,7 +214,7 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 					</div>
 
 					{getMentorsLoading && mentors.length === 0 ? (
-						<div className="mentor-grid" aria-label="Loading mentors">
+						<div className="mentor-grid" aria-label={t('Loading mentors')}>
 							{Array.from({ length: 8 }).map((_, index) => (
 								<div className="mentor-card-skeleton" key={index} aria-hidden="true">
 									<div />
@@ -225,23 +227,23 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 					) : mentorsError ? (
 						<div className="mentor-results-state" role="alert">
 							<ErrorOutlineRoundedIcon aria-hidden="true" />
-							<h3>We couldn’t load mentors</h3>
-							<p>Please check your connection and try again.</p>
+							<h3>{t('We couldn’t load mentors')}</h3>
+							<p>{t('Please check your connection and try again.')}</p>
 							<button type="button" onClick={() => void getMentorsRefetch({ input: searchFilter })}>
-								Try again
+								{t('Try again')}
 							</button>
 						</div>
 					) : mentors.length === 0 ? (
 						<div className="mentor-results-state">
 							<ManageSearchRoundedIcon aria-hidden="true" />
-							<h3>No mentors available yet</h3>
-							<p>Verified mentors will appear here when their profiles become active.</p>
+							<h3>{t('No mentors available yet')}</h3>
+							<p>{t('Verified mentors will appear here when their profiles become active.')}</p>
 						</div>
 					) : filteredMentors.length === 0 ? (
 						<div className="mentor-results-state">
 							<ManageSearchRoundedIcon aria-hidden="true" />
-							<h3>No mentors match this goal yet</h3>
-							<p>Try another goal to explore the available mentor expertise.</p>
+							<h3>{t('No mentors match this goal yet')}</h3>
+							<p>{t('Try another goal to explore the available mentor expertise.')}</p>
 						</div>
 					) : (
 						<div className="mentor-grid" aria-busy={getMentorsLoading}>
@@ -250,9 +252,9 @@ const AgentList: NextPage<AgentListProps> = ({ initialInput }) => {
 							))}
 							{activeGoal === 'all' && <article className="mentor-journey-card">
 								<div>
-									<span>Your next step</span><h3>Your journey<br />is easier together.</h3>
-									<p>We’ll connect you with mentors who have walked the path and can help you reach your goals.</p>
-									<button type="button" onClick={() => setMatchingNoticeOpen(true)}>Request a Mentor <ArrowForwardRoundedIcon aria-hidden="true" /></button>
+									<span>{t('Your next step')}</span><h3>{t('Your journey is easier together.')}</h3>
+									<p>{t('We’ll connect you with mentors who have walked the path and can help you reach your goals.')}</p>
+									<button type="button" onClick={() => setMatchingNoticeOpen(true)}>{t('Request a Mentor')} <ArrowForwardRoundedIcon aria-hidden="true" /></button>
 								</div>
 							</article>}
 						</div>

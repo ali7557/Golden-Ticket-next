@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
+import { formatLocalizedDate, getIntlLocale } from '../../../i18n';
 import {
 	Alert,
 	Button,
@@ -35,13 +38,10 @@ const mentorStatusLabels: Record<MentorStatus, string> = {
 	[MentorStatus.ACTIVE]: 'Active',
 };
 
-const dateLabel = (value?: Date) =>
-	value ? new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value)) : '—';
-
-const countryLabel = (code?: string) => {
+const countryLabel = (code?: string, locale?: string) => {
 	if (!code) return '—';
 	try {
-		return `${new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code} (${code})`;
+		return `${new Intl.DisplayNames([getIntlLocale(locale)], { type: 'region' }).of(code) ?? code} (${code})`;
 	} catch {
 		return code;
 	}
@@ -60,6 +60,9 @@ interface Props {
 }
 
 export const MentorApplicationsList = ({ applications, onReview }: Props) => {
+	const { t } = useTranslation('common');
+	const { locale } = useRouter();
+	const dateLabel = (value?: Date) => value ? formatLocalizedDate(value, locale) : '—';
 	const [preview, setPreview] = useState<MentorProfileAdmin | null>(null);
 	const [rejecting, setRejecting] = useState<MentorProfileAdmin | null>(null);
 	const [suspending, setSuspending] = useState<MentorProfileAdmin | null>(null);
@@ -95,7 +98,7 @@ export const MentorApplicationsList = ({ applications, onReview }: Props) => {
 		if (!rejecting) return;
 		const trimmedReason = reason.trim();
 		if (!trimmedReason) {
-			setReasonError('A rejection reason is required.');
+			setReasonError(t('A rejection reason is required.'));
 			return;
 		}
 		await runReview(rejecting, MentorReviewAction.REJECT, trimmedReason);
@@ -109,15 +112,15 @@ export const MentorApplicationsList = ({ applications, onReview }: Props) => {
 
 	const actions = (application: MentorProfileAdmin, showPreview = true) => (
 		<Stack className="scholarship-row-actions" direction="row">
-			{showPreview && <Button size="small" onClick={() => { setActionError(''); setPreview(application); }}>Preview</Button>}
+			{showPreview && <Button size="small" onClick={() => { setActionError(''); setPreview(application); }}>{t('Preview')}</Button>}
 			{application.verificationStatus === MentorVerificationStatus.PENDING && (
-				<Button size="small" variant="contained" disabled={busy} onClick={() => void runReview(application, MentorReviewAction.APPROVE)}>Approve</Button>
+				<Button size="small" variant="contained" disabled={busy} onClick={() => void runReview(application, MentorReviewAction.APPROVE)}>{t('Approve')}</Button>
 			)}
 			{application.verificationStatus === MentorVerificationStatus.PENDING && (
-				<Button size="small" color="error" disabled={busy} onClick={() => openReject(application)}>Reject</Button>
+				<Button size="small" color="error" disabled={busy} onClick={() => openReject(application)}>{t('Reject')}</Button>
 			)}
 			{application.verificationStatus === MentorVerificationStatus.VERIFIED && (
-				<Button size="small" color="warning" disabled={busy} onClick={() => openSuspend(application)}>Suspend</Button>
+				<Button size="small" color="warning" disabled={busy} onClick={() => openSuspend(application)}>{t('Suspend')}</Button>
 			)}
 		</Stack>
 	);
@@ -128,17 +131,17 @@ export const MentorApplicationsList = ({ applications, onReview }: Props) => {
 			<TableContainer className="scholarship-review-table mentor-applications-table">
 				<Table size="small" sx={{ minWidth: 1100 }}>
 					<TableHead><TableRow>
-						{['Mentor', 'Home Country', 'Expertise', 'Availability', 'Status', 'Submitted', 'Actions'].map((label) => <TableCell key={label}>{label}</TableCell>)}
+						{['Mentor', 'Home Country', 'Expertise', 'Availability', 'Status', 'Submitted', 'Actions'].map((label) => <TableCell key={label}>{t(label)}</TableCell>)}
 					</TableRow></TableHead>
 					<TableBody>
-						{!applications.length && <TableRow><TableCell colSpan={7} align="center"><span className="no-data">No mentor applications found.</span></TableCell></TableRow>}
+						{!applications.length && <TableRow><TableCell colSpan={7} align="center"><span className="no-data">{t('No mentor applications found.')}</span></TableCell></TableRow>}
 						{applications.map((application) => (
 							<TableRow hover key={application._id}>
 								<TableCell><strong>Member {application.memberId.slice(-8)}</strong><Typography className="record-id">Profile {application._id.slice(-8)}</Typography></TableCell>
-								<TableCell>{countryLabel(application.homeCountry)}</TableCell>
+			<TableCell>{countryLabel(application.homeCountry, locale)}</TableCell>
 								<TableCell>{application.expertise?.join(', ') || '—'}</TableCell>
 								<TableCell>{application.availableForMentoring ? 'Available' : 'Unavailable'}</TableCell>
-								<TableCell><Chip className={`status-pill status-${application.verificationStatus.toLowerCase()}`} size="small" label={statusLabels[application.verificationStatus]} /></TableCell>
+								<TableCell><Chip className={`status-pill status-${application.verificationStatus.toLowerCase()}`} size="small" label={t(statusLabels[application.verificationStatus])} /></TableCell>
 								<TableCell>{dateLabel(application.createdAt)}</TableCell>
 								<TableCell>{actions(application)}</TableCell>
 							</TableRow>
@@ -149,14 +152,14 @@ export const MentorApplicationsList = ({ applications, onReview }: Props) => {
 
 			<Dialog open={Boolean(preview)} onClose={() => !busy && setPreview(null)} fullWidth maxWidth="md" className="scholarship-review-dialog mentor-applications-dialog">
 				{preview && <>
-					<DialogTitle>Mentor application</DialogTitle>
+					<DialogTitle>{t('Mentor Applications')}</DialogTitle>
 					<DialogContent dividers><Stack gap={2.25}>
 						{actionError && <Alert severity="error">{actionError}</Alert>}
 						<div className="review-grid">
 							{reviewField('Member ID', preview.memberId)}
 							{reviewField('Profile ID', preview._id)}
-							{reviewField('Home country', countryLabel(preview.homeCountry))}
-							{reviewField('Availability', preview.availableForMentoring ? 'Available for mentoring' : 'Currently unavailable')}
+							{reviewField('Home country', countryLabel(preview.homeCountry, locale))}
+							{reviewField('Availability', preview.availableForMentoring ? t('Available for mentoring') : t('Currently unavailable'))}
 							{reviewField('Verification status', statusLabels[preview.verificationStatus])}
 							{reviewField('Mentor status', mentorStatusLabels[preview.mentorStatus])}
 							{reviewField('Submitted', dateLabel(preview.createdAt))}
@@ -165,22 +168,22 @@ export const MentorApplicationsList = ({ applications, onReview }: Props) => {
 							{reviewField('Rejection reason', preview.rejectionReason)}
 						</div>
 						<Divider />
-						<div><Typography variant="subtitle2">Expertise</Typography><Typography>{preview.expertise?.join(', ') || 'No expertise provided.'}</Typography></div>
-						<div><Typography variant="subtitle2">Languages</Typography><Typography>{preview.languages?.join(', ') || 'No languages provided.'}</Typography></div>
-						<div><Typography variant="subtitle2">Biography</Typography><Typography sx={{ whiteSpace: 'pre-wrap' }}>{preview.biography || 'No biography provided.'}</Typography></div>
+						<div><Typography variant="subtitle2">Expertise</Typography><Typography>{preview.expertise?.join(', ') || t('No expertise provided.')}</Typography></div>
+						<div><Typography variant="subtitle2">Languages</Typography><Typography>{preview.languages?.join(', ') || t('No languages provided.')}</Typography></div>
+						<div><Typography variant="subtitle2">Biography</Typography><Typography sx={{ whiteSpace: 'pre-wrap' }}>{preview.biography || t('No biography provided.')}</Typography></div>
 					</Stack></DialogContent>
-					<DialogActions><Button disabled={busy} onClick={() => setPreview(null)}>Close</Button>{actions(preview, false)}</DialogActions>
+					<DialogActions><Button disabled={busy} onClick={() => setPreview(null)}>{t('Close')}</Button>{actions(preview, false)}</DialogActions>
 				</>}
 			</Dialog>
 
 			<Dialog open={Boolean(rejecting)} onClose={() => !busy && setRejecting(null)} fullWidth maxWidth="sm">
-				<DialogTitle>Reject mentor application</DialogTitle>
-				<DialogContent><Typography mb={2}>Give the mentor applicant a clear reason for rejection.</Typography>{actionError && <Alert severity="error">{actionError}</Alert>}<TextField autoFocus multiline minRows={4} fullWidth value={reason} error={Boolean(reasonError)} helperText={reasonError} onChange={(event) => { setReason(event.target.value); setReasonError(''); }} /></DialogContent>
-				<DialogActions><Button disabled={busy} onClick={() => setRejecting(null)}>Cancel</Button><Button disabled={busy} color="error" variant="contained" onClick={() => void reject()}>Reject</Button></DialogActions>
+				<DialogTitle>{t('Reject mentor application')}</DialogTitle>
+				<DialogContent><Typography mb={2}>{t('Give the mentor applicant a clear reason for rejection.')}</Typography>{actionError && <Alert severity="error">{actionError}</Alert>}<TextField autoFocus multiline minRows={4} fullWidth value={reason} error={Boolean(reasonError)} helperText={reasonError} onChange={(event) => { setReason(event.target.value); setReasonError(''); }} /></DialogContent>
+				<DialogActions><Button disabled={busy} onClick={() => setRejecting(null)}>{t('Cancel')}</Button><Button disabled={busy} color="error" variant="contained" onClick={() => void reject()}>Reject</Button></DialogActions>
 			</Dialog>
 
 			<Dialog open={Boolean(suspending)} onClose={() => !busy && setSuspending(null)} fullWidth maxWidth="sm">
-				<DialogTitle>Suspend mentor</DialogTitle>
+				<DialogTitle>{t('Suspend mentor')}</DialogTitle>
 				<DialogContent><Typography>Suspending this verified mentor makes the profile inactive and locks scholarship experience management. The member account role remains unchanged.</Typography>{actionError && <Alert severity="error" sx={{ mt: 2 }}>{actionError}</Alert>}</DialogContent>
 				<DialogActions><Button disabled={busy} onClick={() => setSuspending(null)}>Cancel</Button><Button disabled={busy} color="warning" variant="contained" onClick={() => suspending && void runReview(suspending, MentorReviewAction.SUSPEND)}>Suspend</Button></DialogActions>
 			</Dialog>

@@ -1,8 +1,10 @@
+import LocalizedDate from '../common/LocalizedDate';
+import LocalizedNumber from '../common/LocalizedNumber';
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { CircularProgress } from '@mui/material';
 import { useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
-import Moment from 'react-moment';
 import {
 	ArticleOutlined,
 	BookmarkBorderOutlined,
@@ -28,6 +30,7 @@ const formatEnum = (value?: string) => value ? value.toLowerCase().replace(/_/g,
 const queryTotal = (data: any, key: string, loading: boolean, error?: Error) => loading || (error && !isNoDataFoundError(error)) ? '—' : data?.[key]?.metaCounter?.[0]?.total ?? 0;
 
 const MyPageOverview = () => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const isAgent = user.memberType === 'AGENT';
@@ -76,10 +79,10 @@ const MyPageOverview = () => {
 		<div className="dashboard-overview">
 			<section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
 				<div className="dashboard-welcome-copy">
-					<span className="dashboard-eyebrow">Golden Ticket workspace</span>
-					<h1 id="dashboard-welcome-title">Welcome back, {displayName}</h1>
-					<p>Your global scholarship journey starts here.</p>
-					{isAgent && <button type="button" onClick={() => router.push('/mypage?category=addProperty')}>Add Scholarship</button>}
+					<span className="dashboard-eyebrow">{t('Golden Ticket workspace')}</span>
+					<h1 id="dashboard-welcome-title">{t('Welcome back, {{name}}', { name: displayName })}</h1>
+					<p>{t('Your global scholarship journey starts here.')}</p>
+					{isAgent && <button type="button" onClick={() => router.push('/mypage?category=addProperty')}>{t('Add Scholarship')}</button>}
 				</div>
 				<div className="dashboard-academic-art" aria-hidden="true">
 					<div className="academic-orbit" />
@@ -88,31 +91,31 @@ const MyPageOverview = () => {
 				</div>
 			</section>
 
-			<section className="dashboard-metrics" aria-label="Key account metrics">
+			<section className="dashboard-metrics" aria-label={t('Key account metrics')}>
 				{metrics.map((metric) => <article className="dashboard-metric" key={metric.label}>
 					<span className={`metric-icon metric-icon-${metric.tone}`}>{metric.icon}</span>
-					<span className="metric-copy"><strong>{metric.value}</strong><small>{metric.label}</small></span>
+					<span className="metric-copy"><strong>{metric.value}</strong><small>{t(metric.label)}</small></span>
 				</article>)}
 			</section>
 
 			<div className="dashboard-panels">
 				<section className="dashboard-panel recent-scholarships-panel">
-					<header><div><span className="panel-kicker">Workspace</span><h2>Recent Scholarships</h2></div>{isAgent && <button type="button" onClick={() => router.push('/mypage?category=myProperties')}>View all</button>}</header>
-					{isAgent && recent.loading ? <div className="dashboard-state"><CircularProgress size={24} /><span>Loading scholarships…</span></div> : isAgent && recent.error && !isNoDataFoundError(recent.error) ? <div className="dashboard-state">Scholarships are unavailable right now.</div> : isAgent && scholarships.length ? <div className="recent-scholarship-list">
+					<header><div><span className="panel-kicker">{t('Workspace')}</span><h2>{t('Recent Scholarships')}</h2></div>{isAgent && <button type="button" onClick={() => router.push('/mypage?category=myProperties')}>{t('View all')}</button>}</header>
+					{isAgent && recent.loading ? <div className="dashboard-state"><CircularProgress size={24} /><span>{t('Loading scholarships…')}</span></div> : isAgent && recent.error && !isNoDataFoundError(recent.error) ? <div className="dashboard-state">{t('Scholarships are unavailable right now.')}</div> : isAgent && scholarships.length ? <div className="recent-scholarship-list">
 						{scholarships.map((scholarship) => <article className="recent-scholarship-row" key={scholarship._id}>
 							<button className="recent-scholarship-image" type="button" onClick={() => router.push({ pathname: '/property/detail', query: { id: scholarship._id } })}>
 								{(scholarship.scholarshipCoverImage || scholarship.scholarshipImages?.[0]) ? <img src={`${process.env.REACT_APP_API_URL}/${(scholarship.scholarshipCoverImage || scholarship.scholarshipImages![0]).replace(/^\/+/, '')}`} alt="" /> : <SchoolOutlined />}
 							</button>
-							<div className="recent-scholarship-copy"><strong>{scholarship.scholarshipTitle || 'Untitled scholarship'}</strong><span>{[scholarship.providerName, scholarship.hostCountry].filter(Boolean).join(' · ') || 'Details unavailable'}</span><small>{scholarship.degreeLevels?.map(formatEnum).join(', ') || 'Degree level unavailable'}</small></div>
-							<div className="recent-scholarship-meta"><span className={`scholarship-status status-${scholarship.publicationStatus?.toLowerCase()}`}>{formatEnum(scholarship.publicationStatus)}</span><small>Updated <Moment format="DD MMM YYYY">{scholarship.updatedAt}</Moment></small><small>{scholarship.propertyViews?.toLocaleString() ?? 0} views</small></div>
-							<div className="recent-scholarship-actions"><button type="button" onClick={() => router.push({ pathname: '/property/detail', query: { id: scholarship._id } })}>View</button><button type="button" onClick={() => router.push({ pathname: '/mypage', query: { category: 'addProperty', propertyId: scholarship._id } })}>Edit</button></div>
+							<div className="recent-scholarship-copy"><strong>{scholarship.scholarshipTitle || t('Untitled scholarship')}</strong><span>{[scholarship.providerName, scholarship.hostCountry].filter(Boolean).join(' · ') || t('Details unavailable')}</span><small>{scholarship.degreeLevels?.map(formatEnum).join(', ') || t('Degree level unavailable')}</small></div>
+							<div className="recent-scholarship-meta"><span className={`scholarship-status status-${scholarship.publicationStatus?.toLowerCase()}`}>{formatEnum(scholarship.publicationStatus)}</span><small>{t('Updated')} <LocalizedDate value={scholarship.updatedAt} format="short" /></small><small><LocalizedNumber value={scholarship.propertyViews ?? 0} /> {t('views')}</small></div>
+							<div className="recent-scholarship-actions"><button type="button" onClick={() => router.push({ pathname: '/property/detail', query: { id: scholarship._id } })}>{t('View')}</button><button type="button" onClick={() => router.push({ pathname: '/mypage', query: { category: 'addProperty', propertyId: scholarship._id } })}>{t('Edit')}</button></div>
 						</article>)}
-					</div> : <div className="dashboard-state dashboard-empty"><SchoolOutlined /><strong>{isAgent ? 'No scholarships yet' : user.memberType === 'USER' ? 'Your scholarship activity will appear here' : 'Use the admin dashboard to manage scholarships'}</strong><span>{isAgent ? 'Create your first scholarship opportunity.' : user.memberType === 'USER' ? 'Explore your saved and recently visited scholarships.' : 'This overview only displays data already available to your account.'}</span>{isAgent ? <button type="button" onClick={() => router.push('/mypage?category=addProperty')}>Add Scholarship</button> : user.memberType === 'USER' ? <button type="button" onClick={() => router.push('/mypage?category=myFavorites')}>View Saved</button> : <button type="button" onClick={() => router.push('/_admin')}>Admin Dashboard</button>}</div>}
+					</div> : <div className="dashboard-state dashboard-empty"><SchoolOutlined /><strong>{isAgent ? t('No scholarships yet') : user.memberType === 'USER' ? t('Your scholarship activity will appear here') : t('Use the admin dashboard to manage scholarships')}</strong><span>{isAgent ? t('Create your first scholarship opportunity.') : user.memberType === 'USER' ? t('Explore your saved and recently visited scholarships.') : t('This overview only displays data already available to your account.')}</span>{isAgent ? <button type="button" onClick={() => router.push('/mypage?category=addProperty')}>{t('Add Scholarship')}</button> : user.memberType === 'USER' ? <button type="button" onClick={() => router.push('/mypage?category=myFavorites')}>{t('View Saved')}</button> : <button type="button" onClick={() => router.push('/_admin')}>{t('Admin Dashboard')}</button>}</div>}
 				</section>
 
 				<section className="dashboard-panel activity-panel">
-					<header><div><span className="panel-kicker">Real account data</span><h2>Activity Overview</h2></div></header>
-					<div className="activity-list">{activity.map(([label, value], index) => <div className="activity-row" key={String(label)}><span className={`activity-mark activity-mark-${index + 1}`}><span /></span><span>{label}</span><strong>{value}</strong></div>)}</div>
+					<header><div><span className="panel-kicker">{t('Real account data')}</span><h2>{t('Activity Overview')}</h2></div></header>
+					<div className="activity-list">{activity.map(([label, value], index) => <div className="activity-row" key={String(label)}><span className={`activity-mark activity-mark-${index + 1}`}><span /></span><span>{t(String(label))}</span><strong>{value}</strong></div>)}</div>
 				</section>
 			</div>
 		</div>

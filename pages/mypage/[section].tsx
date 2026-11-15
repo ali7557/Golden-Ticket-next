@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
+import { GetServerSideProps } from 'next';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { useRequireAuth } from '../../libs/hooks/useRequireAuth';
 
 const sectionCategories: Record<string, string> = {
@@ -26,3 +28,7 @@ const MyPageSectionRedirect: NextPage = () => {
 };
 
 export default MyPageSectionRedirect;
+
+export const getServerSideProps: GetServerSideProps = async ({ locale }) => ({
+	props: { ...(await serverSideTranslations(locale ?? 'en', ['common'])) },
+});

@@ -750,8 +750,10 @@
 	}
 }
 
-/* Mobile admin shell and member cards. Desktop admin remains governed by the rules above. */
+/* Admin header actions and mobile shell. */
 #pc-wrap.admin {
+	.admin-desktop-toolbar { display: flex; align-items: center; justify-content: flex-end; }
+	.admin-desktop-actions { margin-left: auto; }
 	.admin-mobile-toolbar,
 	.member-mobile-list {
 		display: none;
@@ -772,9 +774,7 @@
 			border-bottom: 1px solid #dce4ee;
 			z-index: 1200;
 		}
-		.admin-desktop-toolbar {
-			display: none;
-		}
+		.admin-desktop-toolbar { display: none; }
 		.admin-mobile-toolbar {
 			width: 100%;
 			min-height: 58px;
@@ -789,6 +789,7 @@
 			object-fit: contain;
 			object-position: left center;
 		}
+		.admin-mobile-toolbar .theme-toggle.MuiIconButton-root { width: 42px; height: 42px; flex-basis: 42px; }
 		.admin-mobile-profile.MuiIconButton-root {
 			width: 42px;
 			height: 42px;

@@ -12,6 +12,7 @@ import { getJwtToken } from '../../auth';
 import { DegreeLevel, FundingCoverage, ScholarshipStatus, ScholarshipSubmissionAction, ScholarshipType } from '../../enums/property.enum';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
 import { PropertyInput } from '../../types/property/property.input';
+import { useTranslation } from 'next-i18next';
 
 type FormErrors = Partial<Record<keyof PropertyInput | 'form', string>>;
 type CountryOption = { code: string; name: string };
@@ -49,6 +50,7 @@ const getImagePreviewUrl = (imagePath: string): string | null => {
 };
 
 const AddProperty = () => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const logoInputRef = useRef<HTMLInputElement>(null);
 	const coverInputRef = useRef<HTMLInputElement>(null);
@@ -198,10 +200,10 @@ const AddProperty = () => {
 
 	const field = (label: string, key: keyof PropertyInput, input: React.ReactNode, helper?: string) => (
 		<Stack className="scholarship-field" data-invalid={Boolean(errors[key])}>
-			<label htmlFor={String(key)}>{label}<span aria-hidden="true"> *</span></label>
+			<label htmlFor={String(key)}>{t(label)}<span aria-hidden="true"> *</span></label>
 			{input}
 			{helper && !errors[key] && <Typography className="field-helper">{helper}</Typography>}
-			{errors[key] && <Typography id={`${String(key)}-error`} className="field-error" role="alert">{errors[key]}</Typography>}
+			{errors[key] && <Typography id={`${String(key)}-error`} className="field-error" role="alert">{t(errors[key]!)}</Typography>}
 		</Stack>
 	);
 
@@ -212,25 +214,25 @@ const AddProperty = () => {
 
 	return (
 		<div id="add-property-page">
-			<Stack className="main-title-box"><Typography className="main-title">Create a Scholarship</Typography><Typography className="sub-title">Share an official scholarship opportunity with students.</Typography></Stack>
-			<nav className="scholarship-section-nav" aria-label="Scholarship form sections">{FORM_SECTIONS.map((section) => <button key={section.id} type="button" className={activeSection === section.id ? 'is-active' : ''} aria-current={activeSection === section.id ? 'step' : undefined} onClick={() => document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{section.label}</button>)}</nav>
+			<Stack className="main-title-box"><Typography className="main-title">{t('Create a Scholarship')}</Typography><Typography className="sub-title">{t('Share an official scholarship opportunity with students.')}</Typography></Stack>
+			<nav className="scholarship-section-nav" aria-label={t('Scholarship form sections')}>{FORM_SECTIONS.map((section) => <button key={section.id} type="button" className={activeSection === section.id ? 'is-active' : ''} aria-current={activeSection === section.id ? 'step' : undefined} onClick={() => document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{t(section.label)}</button>)}</nav>
 			{(loadError || errors.form) && <Alert severity="error">{loadError?.message || errors.form}</Alert>}
 			<Stack className="config scholarship-form">
-				<section id="scholarship-basic" className="form-section"><div className="section-heading"><span>01</span><div><Typography className="section-title">Basic Information</Typography><Typography>Introduce the opportunity and its official source.</Typography></div></div><div className="field-grid">
+				<section id="scholarship-basic" className="form-section"><div className="section-heading"><span>01</span><div><Typography className="section-title">{t('Basic Information')}</Typography><Typography>{t('Introduce the opportunity and its official source.')}</Typography></div></div><div className="field-grid">
 					{field('Scholarship Title', 'scholarshipTitle', <input id="scholarshipTitle" aria-invalid={Boolean(errors.scholarshipTitle)} aria-describedby={errors.scholarshipTitle ? 'scholarshipTitle-error' : undefined} value={form.scholarshipTitle} placeholder="e.g. Global Excellence Scholarship" onChange={(e) => setField('scholarshipTitle', e.target.value)} />)}
 					{field('University / Provider', 'providerName', <input id="providerName" aria-invalid={Boolean(errors.providerName)} value={form.providerName} placeholder="University or funding organization" onChange={(e) => setField('providerName', e.target.value)} />)}
 					{field('Country', 'hostCountry', <Autocomplete id="hostCountry" options={countryOptions} value={countryOptions.find((option) => option.code === form.hostCountry) ?? null} getOptionLabel={(option) => option.name} isOptionEqualToValue={(option, value) => option.code === value.code} onChange={(_, option) => setField('hostCountry', option?.code ?? '')} renderInput={(params) => <TextField {...params} placeholder="Search countries" error={Boolean(errors.hostCountry)} />} />)}
 					{field('Official Application URL', 'officialApplicationUrl', <input id="officialApplicationUrl" type="url" aria-invalid={Boolean(errors.officialApplicationUrl)} value={form.officialApplicationUrl} placeholder="https://example.edu/scholarships" onChange={(e) => setField('officialApplicationUrl', e.target.value)} />)}
 				</div></section>
 
-				<section id="scholarship-academic" className="form-section"><div className="section-heading"><span>02</span><div><Typography className="section-title">Academic Information</Typography><Typography>Define the study level, discipline, and award type.</Typography></div></div><div className="field-grid">
+				<section id="scholarship-academic" className="form-section"><div className="section-heading"><span>02</span><div><Typography className="section-title">{t('Academic Information')}</Typography><Typography>{t('Define the study level, discipline, and award type.')}</Typography></div></div><div className="field-grid">
 					{field('Degree Level', 'degreeLevels', <select id="degreeLevels" value={form.degreeLevels[0] ?? ''} onChange={(e) => setField('degreeLevels', e.target.value ? [e.target.value] : [])}><option value="">Select level</option>{Object.values(DegreeLevel).map((value) => <option key={value} value={value}>{labels[value]}</option>)}</select>)}
 					{field('Scholarship Type', 'scholarshipType', <select id="scholarshipType" value={form.scholarshipType} onChange={(e) => setField('scholarshipType', e.target.value)}><option value="">Select type</option>{Object.values(ScholarshipType).map((value) => <option key={value} value={value}>{labels[value]}</option>)}</select>)}
 					{field('Funding Coverage', 'fundingCoverage', <select id="fundingCoverage" value={form.fundingCoverage} onChange={(e) => setField('fundingCoverage', e.target.value)}><option value="">Select coverage</option>{Object.values(FundingCoverage).map((value) => <option key={value} value={value}>{labels[value]}</option>)}</select>, 'Choose the closest available funding model.')}
 					{field('Field(s) of Study', 'fieldOfStudy', <Autocomplete multiple freeSolo id="fieldOfStudy" options={STUDY_FIELDS} value={form.fieldOfStudy} onChange={(_, value) => setField('fieldOfStudy', value.map((item) => item.trim()).filter(Boolean))} renderInput={(params) => <TextField {...params} placeholder={form.fieldOfStudy.length ? '' : 'Search or add fields'} error={Boolean(errors.fieldOfStudy)} />} />)}
 				</div></section>
 
-				<section id="scholarship-eligibility" className="form-section"><div className="section-heading"><span>03</span><div><Typography className="section-title">Eligibility</Typography><Typography>Clarify timing, language, and nationality requirements.</Typography></div></div><div className="field-grid">
+				<section id="scholarship-eligibility" className="form-section"><div className="section-heading"><span>03</span><div><Typography className="section-title">{t('Eligibility')}</Typography><Typography>{t('Clarify timing, language, and nationality requirements.')}</Typography></div></div><div className="field-grid">
 					{field('Application Deadline', 'applicationDeadline', <input id="applicationDeadline" type="date" min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} value={String(form.applicationDeadline)} onChange={(e) => setField('applicationDeadline', e.target.value)} />)}
 					{field('Language Requirement', 'languageRequirement', <Autocomplete freeSolo id="languageRequirement" options={LANGUAGE_OPTIONS} value={form.languageRequirement || null} onInputChange={(_, value) => setField('languageRequirement', value)} onChange={(_, value) => setField('languageRequirement', value ?? '')} renderInput={(params) => <TextField {...params} placeholder="Select or enter a requirement" error={Boolean(errors.languageRequirement)} />} />)}
 					<div className="field-span-two">{field('Eligible Nationalities', 'eligibleNationalities', <Autocomplete multiple id="eligibleNationalities" options={nationalityOptions} value={nationalityOptions.filter((option) => form.eligibleNationalities.includes(option.code))} getOptionLabel={(option) => option.name} isOptionEqualToValue={(option, value) => option.code === value.code} onChange={(_, options) => setField('eligibleNationalities', options.some((option) => option.code === 'ALL') ? ['ALL'] : options.map((option) => option.code))} renderInput={(params) => <TextField {...params} placeholder={form.eligibleNationalities.length ? '' : 'Search nationalities'} error={Boolean(errors.eligibleNationalities)} />} />, 'Choose All Nationalities or one or more specific countries.')}</div>

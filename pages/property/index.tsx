@@ -23,6 +23,8 @@ import { LIKE_TARGET_PROPERTY } from '../../apollo/user/mutation';
 import { T } from '../../libs/types/common';
 import { isNoDataFoundError } from '../../libs/utils';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import { useTranslation } from 'next-i18next';
+import { formatLocalizedNumber } from '../../libs/i18n';
 
 export const getStaticProps = async ({ locale }: any) => ({ props: { ...(await serverSideTranslations(locale, ['common'])) } });
 
@@ -47,6 +49,7 @@ const parseFilterInput = (input: string | string[] | undefined, fallback: Proper
 
 const PropertyList: NextPage = ({ initialInput }: any) => {
 	const router = useRouter();
+	const { t } = useTranslation('common');
 	const [searchFilter, setSearchFilter] = useState<PropertiesInquiry>(() => parseFilterInput(router.query.input, initialInput));
 	const [properties, setProperties] = useState<Property[]>([]);
 	const [total, setTotal] = useState(0);
@@ -60,7 +63,7 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		onCompleted: (data: T) => { setProperties(data?.getProperties?.list || []); setTotal(data?.getProperties?.metaCounter[0]?.total || 0); },
 	});
 	const queryError = isNoDataFoundError(error) ? undefined : error;
-	const scholarshipCards = useMemo(() => properties.map(toScholarshipCardViewModel), [properties]);
+	const scholarshipCards = useMemo(() => properties.map((property) => toScholarshipCardViewModel(property, router.locale)), [properties, router.locale]);
 
 	useEffect(() => {
 		if (!router.isReady) return;
@@ -86,15 +89,15 @@ const PropertyList: NextPage = ({ initialInput }: any) => {
 		<section className="scholarship-hero" aria-labelledby="scholarship-page-title">
 			<div className="scholarship-map-decoration" aria-hidden="true" />
 			<div className="hero-content">
-				<div className="hero-copy"><span className="hero-eyebrow">Explore global opportunities</span><h1 id="scholarship-page-title"><span className="desktop-hero-copy">Find a Scholarship<br />That Takes You Further</span><span className="mobile-hero-copy">Find Scholarships</span></h1><p><span className="desktop-hero-copy">Discover fully funded and merit-based opportunities from universities around the world.</span><span className="mobile-hero-copy">Funding for your future.</span></p><div className="hero-value-points"><span><CheckCircleRoundedIcon />Fully funded opportunities</span><span><CheckCircleRoundedIcon />Global universities</span><span><CheckCircleRoundedIcon />All degree levels</span></div></div>
+				<div className="hero-copy"><span className="hero-eyebrow">{t('Explore global opportunities')}</span><h1 id="scholarship-page-title"><span className="desktop-hero-copy">{t('Find a Scholarship That Takes You Further')}</span><span className="mobile-hero-copy">{t('Find Scholarships')}</span></h1><p><span className="desktop-hero-copy">{t('Discover fully funded and merit-based opportunities from universities around the world.')}</span><span className="mobile-hero-copy">{t('Funding for your future.')}</span></p><div className="hero-value-points"><span><CheckCircleRoundedIcon />{t('Fully funded opportunities')}</span><span><CheckCircleRoundedIcon />{t('Global universities')}</span><span><CheckCircleRoundedIcon />{t('All degree levels')}</span></div></div>
 			</div>
 		</section>
 		<ScholarshipFilter currentInput={searchFilter} onFilterChange={pushFilter} destinations={destinations} />
 		<div className="scholarship-results-spacer" aria-hidden="true" />
 		<section className="scholarship-page-shell" id="scholarship-discovery">
 			<section className="featured-results" aria-labelledby="scholarship-results-title">
-				<div className="results-toolbar"><div><h2 id="scholarship-results-title">Explore Scholarships</h2><p>{loading ? 'Refreshing opportunities…' : `${total} opportunities available`}</p></div><div className="sort-control"><span>Sort by</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{filterSortName}</Button><Menu className="scholarship-sort-menu" anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="closing-soon">Closing Soon</MenuItem><MenuItem onClick={sortingHandler} id="recently-added">Recently Added</MenuItem></Menu></div></div>
-				{loading && !properties.length ? <div className="scholarship-grid">{Array.from({ length: 6 }).map((_, i) => <div className="scholarship-skeleton" key={i}><div /><span /><span /><span /></div>)}</div> : queryError ? <div className="results-state" role="alert"><ErrorOutlineRoundedIcon /><h3>We couldn’t load scholarships</h3><p>Please check your connection and try again.</p><button type="button" onClick={() => refetch({ input: searchFilter })}>Try again</button></div> : !properties.length ? <div className="results-state"><SearchRoundedIcon /><h3>No scholarships found</h3><p>Try another search or reset your filters.</p></div> : <div className="scholarship-grid" aria-busy={loading}>{scholarshipCards.map((item) => <ScholarshipCard scholarship={item} likePropertyHandler={likePropertyHandler} key={item.id} />)}</div>}
+				<div className="results-toolbar"><div><h2 id="scholarship-results-title">{t('Explore Scholarships')}</h2><p>{loading ? t('Refreshing opportunities…') : t('{{count}} opportunities available', { count: total, formatted: formatLocalizedNumber(total, router.locale) })}</p></div><div className="sort-control"><span>{t('Sort by')}</span><Button onClick={(event: MouseEvent<HTMLElement>) => { setAnchorEl(event.currentTarget); setSortingOpen(true); }} endIcon={<KeyboardArrowDownRoundedIcon />}>{t(filterSortName)}</Button><Menu className="scholarship-sort-menu" anchorEl={anchorEl} open={sortingOpen} onClose={() => { setSortingOpen(false); setAnchorEl(null); }}><MenuItem onClick={sortingHandler} id="closing-soon">{t('Closing Soon')}</MenuItem><MenuItem onClick={sortingHandler} id="recently-added">{t('Recently Added')}</MenuItem></Menu></div></div>
+				{loading && !properties.length ? <div className="scholarship-grid">{Array.from({ length: 6 }).map((_, i) => <div className="scholarship-skeleton" key={i}><div /><span /><span /><span /></div>)}</div> : queryError ? <div className="results-state" role="alert"><ErrorOutlineRoundedIcon /><h3>{t('We couldn’t load scholarships')}</h3><p>{t('Please check your connection and try again.')}</p><button type="button" onClick={() => refetch({ input: searchFilter })}>{t('Try again')}</button></div> : !properties.length ? <div className="results-state"><SearchRoundedIcon /><h3>{t('No scholarships found')}</h3><p>{t('Try another search or reset your filters.')}</p></div> : <div className="scholarship-grid" aria-busy={loading}>{scholarshipCards.map((item) => <ScholarshipCard scholarship={item} likePropertyHandler={likePropertyHandler} key={item.id} />)}</div>}
 				{!!properties.length && <div className="scholarship-pagination"><Pagination page={currentPage} count={Math.ceil(total / searchFilter.limit)} onChange={(_event: ChangeEvent<unknown>, page) => pushFilter({ ...searchFilter, page })} shape="rounded" color="primary" /></div>}
 			</section>
 		</section>

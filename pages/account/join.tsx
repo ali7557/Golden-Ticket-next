@@ -160,14 +160,16 @@ const SocialButtons = ({
 		{showTelegramLogin && (
 			<button
 				className="tg-auth-button"
-				data-style="rounded outlined"
 				type="button"
 				onClick={onTelegramClick}
 				disabled={telegramBusy || !telegramClientId || telegramScriptFailed || !telegramScriptReady}
 				aria-label="Sign in with Telegram"
 				style={{ width: '100%', height: 40, justifyContent: 'center' }}
 			>
-				Sign In with Telegram
+				<svg className="tg-auth-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path d="M23.91 3.79 20.3 21.29c-.27 1.25-.98 1.56-1.98.97l-5.47-4.03-2.64 2.54c-.29.29-.53.53-1.08.53l.39-5.57L19.66 6.9c.42-.39-.09-.61-.65-.22L7.87 13.71 2.49 12.03c-1.17-.36-1.19-1.17.24-1.7L21.2 3.2c1.03-.38 1.93.24 1.6 1.59Z" />
+				</svg>
+				<span>Sign In with Telegram</span>
 			</button>
 		)}
 	</div>

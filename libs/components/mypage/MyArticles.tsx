@@ -1,9 +1,9 @@
+import LocalizedDate from '../common/LocalizedDate';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Pagination, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
-import Moment from 'react-moment';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
@@ -77,7 +77,7 @@ const MyArticleCard = ({ article, onDelete }: { article: BoardArticle; onDelete:
 				{excerpt && <Typography className="my-article-excerpt">{excerpt}</Typography>}
 				<div className="my-article-footer">
 					<div className="my-article-meta">
-						<Moment format="MMM D, YYYY">{article.createdAt}</Moment>
+						<LocalizedDate value={article.createdAt} format="short" />
 						<span><VisibilityOutlinedIcon />{article.articleViews}</span>
 						<span><ChatBubbleOutlineRoundedIcon />{article.articleComments}</span>
 						<span><FavoriteBorderRoundedIcon />{article.articleLikes}</span>

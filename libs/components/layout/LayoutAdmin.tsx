@@ -22,6 +22,7 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberType } from '../../enums/member.enum';
 import { getMemberImageSrc } from '../../utils';
+import ThemeToggle from '../common/ThemeToggle';
 const drawerWidth = 280;
 
 const AdminExitActions = ({ onBack, onLogout }: { onBack: () => void; onLogout: () => void }) => (
@@ -101,11 +102,14 @@ const withAdminLayout = (Component: ComponentType) => {
 						}}
 					>
 						<Toolbar className="admin-desktop-toolbar">
-							<Tooltip title="Open settings">
-								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-									<Avatar src={getMemberImageSrc(user?.memberImage)} />
-								</IconButton>
-							</Tooltip>
+							<Stack className="admin-desktop-actions" direction="row" alignItems="center" spacing={1}>
+								<ThemeToggle />
+								<Tooltip title="Open settings">
+									<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+										<Avatar src={getMemberImageSrc(user?.memberImage)} />
+									</IconButton>
+								</Tooltip>
+							</Stack>
 							<Menu
 								sx={{ mt: '45px' }}
 								id="menu-appbar"
@@ -152,6 +156,7 @@ const withAdminLayout = (Component: ComponentType) => {
 						<Toolbar className="admin-mobile-toolbar">
 							<img className="admin-mobile-logo" src="/img/logo/logo1.png" alt="Golden Ticket" />
 							<Stack direction="row" alignItems="center" spacing={0.5}>
+								<ThemeToggle />
 								<Tooltip title="Admin profile">
 									<IconButton
 										onClick={handleOpenUserMenu}

@@ -1,3 +1,4 @@
+import LocalizedDate from '../common/LocalizedDate';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Avatar, Stack, Typography } from '@mui/material';
@@ -6,7 +7,6 @@ import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
 import RemoveRedEyeOutlinedIcon from '@mui/icons-material/RemoveRedEyeOutlined';
-import Moment from 'react-moment';
 import { BACKEND_STATIC_BASE_URL } from '../../config';
 import { BoardArticle } from '../../types/board-article/board-article';
 import { getMemberImageSrc } from '../../utils';
@@ -135,7 +135,7 @@ const StorySpotlight = ({ article, loading, error }: StorySpotlightProps) => {
 						{authorName && <Avatar src={getMemberImageSrc(article.memberData?.memberImage)} alt="" />}
 						<span>{authorName || 'Community member'}</span>
 						<span aria-hidden="true">·</span>
-						<Moment format="MMM D, YYYY">{article.createdAt}</Moment>
+						<LocalizedDate value={article.createdAt} format="short" />
 					</div>
 					<div className="spotlight-metrics" aria-label="Story engagement">
 						<span>

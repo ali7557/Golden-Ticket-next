@@ -10,6 +10,7 @@
 		align-items: center;
 		box-sizing: border-box;
 		background: #ffffff;
+		&.phone-top, &.compact-top { width: 100%; background: var(--gt-surface); }
 
 		.mobile-top-row {
 			width: 100%;
@@ -5855,12 +5856,12 @@
 
 .join-page .social-login-group {
 	.google-login-slot,
-	.google-login-button,
-	.tg-auth-button {
+	.google-login-button {
 		width: 100% !important;
 		max-width: 400px;
 		box-sizing: border-box;
 	}
+	.tg-auth-button { width: calc(100% - 8px) !important; max-width: 400px; box-sizing: border-box; }
 
 	.google-login-slot,
 	.google-login-button {

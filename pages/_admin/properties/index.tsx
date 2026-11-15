@@ -1,3 +1,4 @@
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
 import type { NextPage } from 'next';
 import { useMutation, useQuery } from '@apollo/client';
@@ -176,3 +177,7 @@ AdminProperties.defaultProps = {
 	initialInquiry: { page: 1, limit: 10, sort: 'createdAt', direction: 'DESC', search: {} },
 };
 export default withAdminLayout(AdminProperties);
+
+export const getStaticProps = async ({ locale }: any) => ({
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
+});

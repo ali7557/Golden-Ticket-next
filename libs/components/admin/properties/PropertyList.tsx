@@ -1,4 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
+import { formatLocalizedDate, getIntlLocale } from '../../../i18n';
 import {
 	Avatar,
 	Box,
@@ -32,13 +35,11 @@ const titleCase = (value?: string) =>
 				.replace(/_/g, ' ')
 				.replace(/\b\w/g, (letter) => letter.toUpperCase())
 		: '—';
-const dateLabel = (value?: Date) =>
-	value ? new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value)) : '—';
-const countryName = (code?: string) => {
+const countryName = (code?: string, locale?: string) => {
 	if (!code) return '—';
 	try {
 		const flag = String.fromCodePoint(...code.toUpperCase().split('').map((letter) => 127397 + letter.charCodeAt(0)));
-		return `${flag} ${new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code} / ${code}`;
+		return `${flag} ${new Intl.DisplayNames([getIntlLocale(locale)], { type: 'region' }).of(code) ?? code} / ${code}`;
 	} catch {
 		return code;
 	}
@@ -62,6 +63,9 @@ interface Props {
 }
 
 export const PropertyPanelList = ({ properties, onUpdate }: Props) => {
+	const { t } = useTranslation('common');
+	const { locale } = useRouter();
+	const dateLabel = (value?: Date | string) => value ? formatLocalizedDate(value, locale) : '—';
 	const [review, setReview] = useState<Property | null>(null);
 	const [rejecting, setRejecting] = useState<Property | null>(null);
 	const [reason, setReason] = useState('');
@@ -172,7 +176,7 @@ export const PropertyPanelList = ({ properties, onUpdate }: Props) => {
 									</Stack>
 								</TableCell>
 								<TableCell>{property.providerName ?? '—'}</TableCell>
-								<TableCell>{countryName(property.hostCountry)}</TableCell>
+				<TableCell>{countryName(property.hostCountry, locale)}</TableCell>
 								<TableCell>{property.degreeLevels?.map(titleCase).join(', ') || '—'}</TableCell>
 								<TableCell>{titleCase(property.fundingCoverage)}</TableCell>
 								<TableCell>{property.memberData?.memberNick || property.memberData?.memberFullName || '—'}</TableCell>
@@ -217,7 +221,7 @@ export const PropertyPanelList = ({ properties, onUpdate }: Props) => {
 								</Stack>
 								<div className="review-grid">
 									{reviewField('Provider', review.providerName)}
-									{reviewField('Country', countryName(review.hostCountry))}
+							{reviewField('Country', countryName(review.hostCountry, locale))}
 									{reviewField('Degree levels', review.degreeLevels?.map(titleCase).join(', '))}
 									{reviewField('Type', titleCase(review.scholarshipType))}
 									{reviewField('Funding', titleCase(review.fundingCoverage))}

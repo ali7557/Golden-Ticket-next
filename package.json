@@ -8,6 +8,7 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "next lint",
+		"check:i18n": "node scripts/check-i18n-catalogs.js",
 		"changelog": "standard-version --skip.tag"
 	},
 	"dependencies": {

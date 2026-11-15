@@ -1,3 +1,4 @@
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useState } from 'react';
 import type { NextPage } from 'next';
 import withAdminLayout from '../../../libs/components/layout/LayoutAdmin';
@@ -13,8 +14,10 @@ import TablePagination from '@mui/material/TablePagination';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import { FaqArticlesPanelList } from '../../../libs/components/admin/cs/FaqList';
+import { useTranslation } from 'next-i18next';
 
 const FaqArticles: NextPage = (props: any) => {
+	const { t } = useTranslation('common');
 	const [anchorEl, setAnchorEl] = useState<[] | HTMLElement[]>([]);
 
 	/** APOLLO REQUESTS **/
@@ -25,7 +28,7 @@ const FaqArticles: NextPage = (props: any) => {
 		// @ts-ignore
 		<Box component={'div'} className={'content faq-admin-page'}>
 			<Box component={'div'} className={'title flex_space'}>
-				<Typography variant={'h2'}>FAQ Management</Typography>
+				<Typography variant={'h2'}>{t('FAQ Management')}</Typography>
 				<Button
 					className="btn_add"
 					variant={'contained'}
@@ -33,7 +36,7 @@ const FaqArticles: NextPage = (props: any) => {
 					// onClick={() => router.push(`/_admin/cs/faq_create`)}
 				>
 					<AddRoundedIcon sx={{ mr: '8px' }} />
-					ADD
+					{t('ADD')}
 				</Button>
 			</Box>
 			<Box component={'div'} className={'table-wrap'}>
@@ -46,35 +49,35 @@ const FaqArticles: NextPage = (props: any) => {
 									value="all"
 									className={'all' === 'all' ? 'li on' : 'li'}
 								>
-									All (0)
+									{t('All')} (0)
 								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'active')}
 									value="active"
 									className={'all' === 'all' ? 'li on' : 'li'}
 								>
-									Active (0)
+									{t('Active')} (0)
 								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'blocked')}
 									value="blocked"
 									className={'all' === 'all' ? 'li on' : 'li'}
 								>
-									Blocked (0)
+									{t('Blocked')} (0)
 								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'deleted')}
 									value="deleted"
 									className={'all' === 'all' ? 'li on' : 'li'}
 								>
-									Deleted (0)
+									{t('Deleted')} (0)
 								</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
 								<Select sx={{ width: '160px', mr: '20px' }} value={'searchCategory'}>
-									<MenuItem value={'mb_nick'}>mb_nick</MenuItem>
-									<MenuItem value={'mb_id'}>mb_id</MenuItem>
+								<MenuItem value={'mb_nick'}>{t('Nickname')}</MenuItem>
+								<MenuItem value={'mb_id'}>{t('Member ID')}</MenuItem>
 								</Select>
 
 								<OutlinedInput
@@ -82,7 +85,7 @@ const FaqArticles: NextPage = (props: any) => {
 									// onChange={(e) => handleInput(e.target.value)}
 									sx={{ width: '100%' }}
 									className={'search'}
-									placeholder="Search user name"
+								placeholder={t('Search user name')}
 									onKeyDown={(event) => {
 										// if (event.key == 'Enter') searchTargetHandler().then();
 									}}
@@ -125,3 +128,7 @@ const FaqArticles: NextPage = (props: any) => {
 };
 
 export default withAdminLayout(FaqArticles);
+
+export const getStaticProps = async ({ locale }: any) => ({
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
+});

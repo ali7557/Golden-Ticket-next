@@ -1,4 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
+import { useTranslation } from 'next-i18next';
+import { formatLocalizedDate, getIntlLocale } from '../../../i18n';
 import {
 	Alert,
 	Avatar,
@@ -54,12 +57,10 @@ const mediaUrl = (path?: string) => {
 };
 const logoUrl = (path?: string) => (path && providerLogoPath.test(path) ? mediaUrl(path) : undefined);
 const documentUrl = (path: string) => (verificationDocumentPath.test(path) ? mediaUrl(path) : undefined);
-const dateLabel = (value?: Date) =>
-	value ? new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value)) : '—';
-const countryLabel = (code?: string) => {
+const countryLabel = (code?: string, locale?: string) => {
 	if (!code) return '—';
 	try {
-		return `${new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code} (${code})`;
+		return `${new Intl.DisplayNames([getIntlLocale(locale)], { type: 'region' }).of(code) ?? code} (${code})`;
 	} catch {
 		return code;
 	}
@@ -77,6 +78,9 @@ interface Props {
 }
 
 export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
+	const { t } = useTranslation('common');
+	const { locale } = useRouter();
+	const dateLabel = (value?: Date) => value ? formatLocalizedDate(value, locale) : '—';
 	const [preview, setPreview] = useState<ProviderProfileAdmin | null>(null);
 	const [rejecting, setRejecting] = useState<ProviderProfileAdmin | null>(null);
 	const [suspending, setSuspending] = useState<ProviderProfileAdmin | null>(null);
@@ -104,7 +108,7 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 			setRejecting(null);
 			setSuspending(null);
 		} catch (error: any) {
-			setActionError(error.message ?? 'The provider review could not be completed.');
+			setActionError(error.message ?? t('The provider review could not be completed.'));
 		} finally {
 			setBusy(false);
 		}
@@ -114,7 +118,7 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 		if (!rejecting) return;
 		const trimmedReason = reason.trim();
 		if (!trimmedReason) {
-			setReasonError('A rejection reason is required.');
+			setReasonError(t('A rejection reason is required.'));
 			return;
 		}
 		await runReview(rejecting, ProviderReviewAction.REJECT, trimmedReason);
@@ -131,14 +135,14 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 
 	const actions = (application: ProviderProfileAdmin, showPreview = true) => (
 		<Stack className="scholarship-row-actions" direction="row">
-			{showPreview && <Button size="small" onClick={() => setPreview(application)}>Preview</Button>}
+			{showPreview && <Button size="small" onClick={() => setPreview(application)}>{t('Preview')}</Button>}
 			{[ProviderVerificationStatus.PENDING, ProviderVerificationStatus.REJECTED].includes(application.verificationStatus) && (
 				<Button size="small" variant="contained" disabled={busy} onClick={() => void runReview(application, ProviderReviewAction.APPROVE)}>
 					Approve
 				</Button>
 			)}
 			{[ProviderVerificationStatus.PENDING, ProviderVerificationStatus.REJECTED].includes(application.verificationStatus) && (
-				<Button size="small" color="error" disabled={busy} onClick={() => openReject(application)}>Reject</Button>
+				<Button size="small" color="error" disabled={busy} onClick={() => openReject(application)}>{t('Reject')}</Button>
 			)}
 			{application.verificationStatus === ProviderVerificationStatus.VERIFIED && (
 				<Button size="small" color="warning" disabled={busy} onClick={() => { setSuspending(application); setActionError(''); }}>
@@ -156,13 +160,13 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 					<TableHead>
 						<TableRow>
 							{['Organization', 'Type', 'Country', 'Official Email', 'Status', 'Submitted', 'Actions'].map((label) => (
-								<TableCell key={label}>{label}</TableCell>
+								<TableCell key={label}>{t(label)}</TableCell>
 							))}
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{!applications.length && (
-							<TableRow><TableCell colSpan={7} align="center"><span className="no-data">No provider applications found.</span></TableCell></TableRow>
+							<TableRow><TableCell colSpan={7} align="center"><span className="no-data">{t('No provider applications found.')}</span></TableCell></TableRow>
 						)}
 						{applications.map((application) => (
 							<TableRow hover key={application._id}>
@@ -173,9 +177,9 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 									</Stack>
 								</TableCell>
 								<TableCell>{organizationLabels[application.organizationType]}</TableCell>
-								<TableCell>{countryLabel(application.country)}</TableCell>
+				<TableCell>{countryLabel(application.country, locale)}</TableCell>
 								<TableCell>{application.officialEmail}</TableCell>
-								<TableCell><Chip className={`status-pill status-${application.verificationStatus.toLowerCase()}`} size="small" label={statusLabels[application.verificationStatus]} /></TableCell>
+								<TableCell><Chip className={`status-pill status-${application.verificationStatus.toLowerCase()}`} size="small" label={t(statusLabels[application.verificationStatus])} /></TableCell>
 								<TableCell>{dateLabel(application.createdAt)}</TableCell>
 								<TableCell>{actions(application)}</TableCell>
 							</TableRow>
@@ -191,19 +195,19 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 						{actionError && <Alert severity="error">{actionError}</Alert>}
 						<Stack className="provider-applications-dialog-identity" direction="row" alignItems="center" gap={2}>
 							<Avatar variant="rounded" src={logoUrl(preview.organizationLogo)}>{preview.organizationName.slice(0, 1)}</Avatar>
-							<div><Typography variant="h6">{preview.organizationName}</Typography><Typography>{organizationLabels[preview.organizationType]} · {countryLabel(preview.country)}</Typography></div>
+							<div><Typography variant="h6">{preview.organizationName}</Typography><Typography>{organizationLabels[preview.organizationType]} · {countryLabel(preview.country, locale)}</Typography></div>
 						</Stack>
 						<div className="review-grid">
-							{reviewField('Official email', preview.officialEmail)}
-							{reviewField('Status', statusLabels[preview.verificationStatus])}
-							{reviewField('Contact person', preview.contactPersonName)}
-							{reviewField('Contact title', preview.contactPersonTitle)}
-							{reviewField('Contact phone', preview.contactPhone)}
-							{reviewField('Member ID', preview.memberId)}
-							{reviewField('Submitted', dateLabel(preview.createdAt))}
-							{reviewField('Reviewed', dateLabel(preview.reviewedAt))}
-							{reviewField('Reviewed by', preview.reviewedByMemberId)}
-							{reviewField('Rejection reason', preview.rejectionReason)}
+							{reviewField(t('Official email'), preview.officialEmail)}
+							{reviewField(t('Status'), t(statusLabels[preview.verificationStatus]))}
+							{reviewField(t('Contact person'), preview.contactPersonName)}
+							{reviewField(t('Contact title'), preview.contactPersonTitle)}
+							{reviewField(t('Contact phone'), preview.contactPhone)}
+							{reviewField(t('Member ID'), preview.memberId)}
+							{reviewField(t('Submitted'), dateLabel(preview.createdAt))}
+							{reviewField(t('Reviewed'), dateLabel(preview.reviewedAt))}
+							{reviewField(t('Reviewed by'), preview.reviewedByMemberId)}
+							{reviewField(t('Review reason'), preview.rejectionReason)}
 						</div>
 						<Button component="a" href={preview.officialWebsite} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>Official website</Button>
 						<Divider />
@@ -220,20 +224,20 @@ export const ProviderApplicationsList = ({ applications, onReview }: Props) => {
 							</div>
 						</div>
 					</Stack></DialogContent>
-					<DialogActions><Button disabled={busy} onClick={() => setPreview(null)}>Close</Button>{actions(preview, false)}</DialogActions>
+					<DialogActions><Button disabled={busy} onClick={() => setPreview(null)}>{t('Close')}</Button>{actions(preview, false)}</DialogActions>
 				</>}
 			</Dialog>
 
 			<Dialog open={Boolean(rejecting)} onClose={() => !busy && setRejecting(null)} fullWidth maxWidth="sm">
-				<DialogTitle>Reject provider application</DialogTitle>
-				<DialogContent><Typography mb={2}>Give the organization a clear reason for rejection.</Typography>{actionError && <Alert severity="error">{actionError}</Alert>}<TextField autoFocus multiline minRows={4} fullWidth value={reason} error={Boolean(reasonError)} helperText={reasonError} onChange={(event) => { setReason(event.target.value); setReasonError(''); }} /></DialogContent>
-				<DialogActions><Button disabled={busy} onClick={() => setRejecting(null)}>Cancel</Button><Button disabled={busy} color="error" variant="contained" onClick={() => void reject()}>Reject</Button></DialogActions>
+				<DialogTitle>{t('Reject provider application')}</DialogTitle>
+				<DialogContent><Typography mb={2}>{t('Give the organization a clear reason for rejection.')}</Typography>{actionError && <Alert severity="error">{actionError}</Alert>}<TextField autoFocus multiline minRows={4} fullWidth value={reason} error={Boolean(reasonError)} helperText={reasonError} onChange={(event) => { setReason(event.target.value); setReasonError(''); }} /></DialogContent>
+				<DialogActions><Button disabled={busy} onClick={() => setRejecting(null)}>{t('Cancel')}</Button><Button disabled={busy} color="error" variant="contained" onClick={() => void reject()}>Reject</Button></DialogActions>
 			</Dialog>
 
 			<Dialog open={Boolean(suspending)} onClose={() => !busy && setSuspending(null)} fullWidth maxWidth="sm">
-				<DialogTitle>Suspend provider</DialogTitle>
+				<DialogTitle>{t('Suspend provider')}</DialogTitle>
 				<DialogContent><Typography>Suspending this verified provider removes its publishing role through the backend. Existing scholarship ownership is not changed.</Typography>{actionError && <Alert severity="error" sx={{ mt: 2 }}>{actionError}</Alert>}</DialogContent>
-				<DialogActions><Button disabled={busy} onClick={() => setSuspending(null)}>Cancel</Button><Button disabled={busy} color="warning" variant="contained" onClick={() => suspending && void runReview(suspending, ProviderReviewAction.SUSPEND)}>Suspend</Button></DialogActions>
+				<DialogActions><Button disabled={busy} onClick={() => setSuspending(null)}>Cancel</Button><Button disabled={busy} color="warning" variant="contained" onClick={() => suspending && void runReview(suspending, ProviderReviewAction.SUSPEND)}>{t('Suspend')}</Button></DialogActions>
 			</Dialog>
 		</>
 	);

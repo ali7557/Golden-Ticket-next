@@ -6,11 +6,13 @@ import { ForumRounded, HomeRounded, PersonRounded, SchoolRounded } from '@mui/ic
 import { userVar } from '../../apollo/store';
 import BackToTop from './BackToTop';
 import Chat from './Chat';
+import { useTranslation } from 'next-i18next';
 
 const PublicFloatingControls = () => {
 	const controlsRef = useRef<HTMLDivElement>(null);
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const { t } = useTranslation('common');
 	const [novaOpen, setNovaOpen] = useState(false);
 	const profileHref = user?._id ? '/mypage' : '/account/join';
 	const isActive = (pathname: string) =>
@@ -55,12 +57,12 @@ const PublicFloatingControls = () => {
 				<BackToTop />
 				<Chat mobileOpen={novaOpen} onMobileOpenChange={setNovaOpen} />
 			</div>
-			<nav className={`mobile-bottom-navigation ${novaOpen ? 'is-hidden' : ''}`} aria-label="Mobile navigation" aria-hidden={novaOpen}>
-				<Link href="/" className={isActive('/') ? 'is-active' : undefined}><HomeRounded /><span>Home</span></Link>
-				<Link href="/property" className={isActive('/property') ? 'is-active' : undefined}><SchoolRounded /><span>Scholarships</span></Link>
-				<button type="button" className="mobile-nova-action" onClick={() => setNovaOpen(true)} aria-label="Open Nova chat" aria-expanded={novaOpen}><img className="mobile-nova-icon" src="/img/hero/Ai robot.svg" alt="" aria-hidden="true" /><span>Nova</span></button>
-				<Link href="/community" className={isActive('/community') ? 'is-active' : undefined}><ForumRounded /><span>Community</span></Link>
-				<Link href={profileHref} className={isActive('/mypage') || isActive('/member') || isActive('/account') ? 'is-active' : undefined}><PersonRounded /><span>Profile</span></Link>
+			<nav className={`mobile-bottom-navigation ${novaOpen ? 'is-hidden' : ''}`} aria-label={t('Mobile navigation')} aria-hidden={novaOpen}>
+				<Link href="/" className={isActive('/') ? 'is-active' : undefined}><HomeRounded /><span>{t('Home')}</span></Link>
+				<Link href="/property" className={isActive('/property') ? 'is-active' : undefined}><SchoolRounded /><span>{t('Scholarships')}</span></Link>
+				<button type="button" className="mobile-nova-action" onClick={() => setNovaOpen(true)} aria-label={t('Open Nova chat')} aria-expanded={novaOpen}><img className="mobile-nova-icon" src="/img/hero/Ai robot.svg" alt="" aria-hidden="true" /><span>Nova</span></button>
+				<Link href="/community" className={isActive('/community') ? 'is-active' : undefined}><ForumRounded /><span>{t('Community')}</span></Link>
+				<Link href={profileHref} className={isActive('/mypage') || isActive('/member') || isActive('/account') ? 'is-active' : undefined}><PersonRounded /><span>{t('Profile')}</span></Link>
 			</nav>
 		</>
 	);

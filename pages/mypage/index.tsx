@@ -18,6 +18,7 @@ import MemberFollowers from '../../libs/components/member/MemberFollowers';
 import { sweetErrorHandling, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import MemberFollowings from '../../libs/components/member/MemberFollowings';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useTranslation } from 'next-i18next';
 import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
 import { Messages } from '../../libs/config';
 import { useRequireAuth } from '../../libs/hooks/useRequireAuth';
@@ -31,13 +32,14 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const MyPage: NextPage = () => {
+	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const requestedCategory: any = router.query?.category ?? 'overview';
 	const category: any = requestedCategory === 'mentorProfile' ? 'myProfile' : requestedCategory;
 	const authReady = useRequireAuth();
 	const categoryHeaders: Record<string, { title: string; subtitle: string; eyebrow?: string }> = {
-		myFavorites: { title: 'Saved Scholarships', subtitle: 'Review the scholarship opportunities you saved.' },
+					myFavorites: { title: 'Saved Scholarships', subtitle: 'Review the scholarship opportunities you saved.' },
 		recentlyVisited: { title: 'Recently Visited', subtitle: 'Continue exploring scholarships you viewed recently.' },
 		followers: { eyebrow: 'NETWORK', title: 'Followers', subtitle: 'People who follow your Golden Ticket profile.' },
 		followings: { eyebrow: 'NETWORK', title: 'Following', subtitle: 'People and mentors you follow on Golden Ticket.' },
@@ -124,7 +126,7 @@ const MyPage: NextPage = () => {
 		}
 	};
 
-	if (!authReady || !user._id) return <div className="mypage-auth-loading"><CircularProgress size={28} /><Typography>Loading your workspace…</Typography></div>;
+	if (!authReady || !user._id) return <div className="mypage-auth-loading"><CircularProgress size={28} /><Typography>{t('Loading your workspace…')}</Typography></div>;
 
 	return (
 		<div id="my-page">
@@ -139,9 +141,9 @@ const MyPage: NextPage = () => {
 							{category === 'myProfile' && <section className="mypage-profile-workspace"><MyProfile mentorProfileQuery={mentorProfileQuery} /></section>}
 							{category !== 'overview' && category !== 'myProfile' && categoryHeader && <section className="mypage-category mypage-panel">
 								<header className="mypage-category-header mypage-panel-header">
-									{categoryHeader.eyebrow && <span className="panel-kicker">{categoryHeader.eyebrow}</span>}
-									<h1>{categoryHeader.title}</h1>
-									<p>{categoryHeader.subtitle}</p>
+									{categoryHeader.eyebrow && <span className="panel-kicker">{t(categoryHeader.eyebrow)}</span>}
+									<h1>{t(categoryHeader.title)}</h1>
+									<p>{t(categoryHeader.subtitle)}</p>
 								</header>
 								<div className="mypage-category-content mypage-panel-body">
 									{category === 'addProperty' && <AddProperty />}

@@ -1,4 +1,3 @@
-import { common } from '@mui/material/colors';
 import shadow from './shadow';
 import typography from './typography';
 
@@ -7,10 +6,10 @@ import typography from './typography';
  */
 export const light = {
 	palette: {
-		type: 'light',
+		mode: 'light',
 		background: {
 			default: '#f4f6f8',
-			paper: common.white,
+			paper: '#ffffff',
 		},
 		primary: {
 			contrastText: '#ffffff',
@@ -20,9 +19,9 @@ export const light = {
 			main: '#1646C1',
 		},
 		text: {
-			primary: '#212121',
-			secondary: '#616161',
-			dark: common.black,
+			primary: '#172033',
+			secondary: '#536174',
+			dark: '#172033',
 		},
 	},
 	components: {
@@ -51,7 +50,7 @@ export const light = {
 		MuiLink: {
 			styleOverrides: {
 				root: {
-					color: '#757575',
+					color: 'var(--gt-link)',
 					textDecoration: 'none',
 				},
 			},
@@ -59,7 +58,7 @@ export const light = {
 		MuiDivider: {
 			styleOverrides: {
 				root: {
-					borderColor: '#eee',
+					borderColor: 'var(--gt-border)',
 				},
 			},
 		},
@@ -95,7 +94,7 @@ export const light = {
 		MuiCssBaseline: {
 			styleOverrides: {
 				html: { height: '100%' },
-				body: { background: '#fff', height: '100%', minHeight: '100%' },
+				body: { background: 'var(--gt-page)', color: 'var(--gt-text)', height: '100%', minHeight: '100%' },
 				p: {
 					margin: '0',
 				},
@@ -111,12 +110,12 @@ export const light = {
 		MuiButton: {
 			styleOverrides: {
 				root: {
-					color: '#212121',
+					color: 'var(--gt-text)',
 					minWidth: 'auto',
 					lineHeight: '1.2',
 					boxShadow: 'none',
 					ButtonText: {
-						color: '#212121',
+						color: 'var(--gt-text)',
 					},
 				},
 			},
@@ -184,13 +183,13 @@ export const light = {
 				root: {
 					height: '48px',
 					width: '100%',
-					backgroundColor: '#fff',
+					backgroundColor: 'var(--gt-input)',
 					input: {},
 				},
 				notchedOutline: {
 					padding: '8px',
 					top: '-9px',
-					border: '1px solid #eee',
+					border: '1px solid var(--gt-border)',
 				},
 			},
 		},
@@ -224,7 +223,7 @@ export const light = {
 		MuiStepIcon: {
 			styleOverrides: {
 				root: {
-					color: '#fff',
+					color: 'var(--gt-surface)',
 					borderRadius: '50%',
 					border: '1px solid #eee',
 				},
@@ -236,7 +235,7 @@ export const light = {
 		MuiStepConnector: {
 			styleOverrides: {
 				line: {
-					borderColor: '#eee',
+					borderColor: 'var(--gt-border)',
 				},
 			},
 		},
@@ -251,7 +250,7 @@ export const light = {
 			styleOverrides: {
 				root: {
 					'&.Mui-checked': {
-						color: 'black',
+					color: 'var(--gt-brand-blue)',
 					},
 				},
 			},
@@ -261,11 +260,11 @@ export const light = {
 				root: {
 					width: '40px',
 					height: '40px',
-					background: '#fff',
-					color: '#212121',
+					background: 'var(--gt-surface)',
+					color: 'var(--gt-text)',
 				},
 				hover: {
-					background: '#fff',
+					background: 'var(--gt-surface)',
 				},
 			},
 		},
@@ -296,7 +295,7 @@ export const light = {
 			styleOverrides: {
 				root: {
 					border: '1px solid #ddd',
-					color: '#212121',
+					color: 'var(--gt-text)',
 				},
 			},
 		},

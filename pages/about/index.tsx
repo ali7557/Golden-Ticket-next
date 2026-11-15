@@ -3,42 +3,48 @@ import { NextPage } from 'next';
 import Link from 'next/link';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { Stack, Box } from '@mui/material';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import { useTranslation } from 'next-i18next';
+
+export const getStaticProps = async ({ locale }: any) => ({
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
+});
 
 const About: NextPage = () => {
+	const { t } = useTranslation('common');
 	return (
 			<Stack className={'about-page'}>
 				<Stack className={'intro'}>
 					<Stack className={'container'}>
 						<Stack className={'left'}>
-							<span className={'eyebrow'}>About Golden Ticket</span>
-							<strong>Helping students find clearer paths to global education.</strong>
+							<span className={'eyebrow'}>{t('About Golden Ticket')}</span>
+							<strong>{t('Helping students find clearer paths to global education.')}</strong>
 						</Stack>
 						<Stack className={'right'}>
 							<p>
-								Golden Ticket helps international students discover scholarships, understand opportunities, and
-								connect with guidance that makes studying abroad more accessible.
+								{t('Golden Ticket helps international students discover scholarships, understand opportunities, and connect with guidance that makes studying abroad more accessible.')}
 							</p>
 							<Stack className={'boxes'}>
 								<div className={'box'}>
 									<div>
 										<img src="/img/icons/garden.svg" alt="" />
 									</div>
-									<span>Discover scholarships</span>
-									<p>Explore opportunities and review the details that matter.</p>
+								<span>{t('Discover scholarships')}</span>
+								<p>{t('Explore opportunities and review the details that matter.')}</p>
 								</div>
 								<div className={'box'}>
 									<div>
 										<img src="/img/icons/keywording.svg" alt="" />
 									</div>
-									<span>Understand next steps</span>
-									<p>Compare requirements and prepare for the application journey.</p>
+								<span>{t('Understand next steps')}</span>
+								<p>{t('Compare requirements and prepare for the application journey.')}</p>
 								</div>
 								<div className={'box'}>
 									<div>
 										<img src="/img/icons/security.svg" alt="" />
 									</div>
-									<span>Learn from experience</span>
-									<p>Find practical guidance from mentors and student stories.</p>
+								<span>{t('Learn from experience')}</span>
+								<p>{t('Find practical guidance from mentors and student stories.')}</p>
 								</div>
 							</Stack>
 						</Stack>
@@ -48,30 +54,30 @@ const About: NextPage = () => {
 					<Stack className={'container'}>
 						<Stack className={'info'}>
 							<Box component={'div'}>
-								<strong>Clear</strong>
-								<p>Opportunity information</p>
+								<strong>{t('Clear')}</strong>
+								<p>{t('Opportunity information')}</p>
 							</Box>
 							<Box component={'div'}>
-								<strong>Practical</strong>
-								<p>Guidance for next steps</p>
+								<strong>{t('Practical')}</strong>
+								<p>{t('Guidance for next steps')}</p>
 							</Box>
 							<Box component={'div'}>
-								<strong>Student-first</strong>
-								<p>Discovery designed around learners</p>
+								<strong>{t('Student-first')}</strong>
+								<p>{t('Discovery designed around learners')}</p>
 							</Box>
 						</Stack>
 					</Stack>
 				</Stack>
 				<Stack className={'options'}>
 					<Stack className={'container'}>
-						<strong>What guides our work</strong>
+						<strong>{t('What guides our work')}</strong>
 						<Stack className={'box'}>
 							<div className={'icon-box'}>
 								<img src="/img/icons/security.svg" alt="" />
 							</div>
 							<div className={'text-box'}>
-								<span>Clear opportunity information</span>
-								<p>Present useful details in a format students can explore and compare.</p>
+								<span>{t('Clear opportunity information')}</span>
+								<p>{t('Present useful details in a format students can explore and compare.')}</p>
 							</div>
 						</Stack>
 						<Stack className={'box'}>
@@ -79,8 +85,8 @@ const About: NextPage = () => {
 								<img src="/img/icons/keywording.svg" alt="" />
 							</div>
 							<div className={'text-box'}>
-								<span>Practical guidance</span>
-								<p>Connect discovery with understandable steps and shared experience.</p>
+								<span>{t('Practical guidance')}</span>
+								<p>{t('Connect discovery with understandable steps and shared experience.')}</p>
 							</div>
 						</Stack>
 						<Stack className={'box'}>
@@ -88,12 +94,12 @@ const About: NextPage = () => {
 								<img src="/img/icons/investment.svg" alt="" />
 							</div>
 							<div className={'text-box'}>
-								<span>Student-first discovery</span>
-								<p>Keep the search focused on the questions students need to answer.</p>
+								<span>{t('Student-first discovery')}</span>
+								<p>{t('Keep the search focused on the questions students need to answer.')}</p>
 							</div>
 						</Stack>
 						<Link className={'btn'} href={'/property'}>
-							Explore Scholarships
+							{t('Explore Scholarships')}
 							<img src="/img/icons/rightup.svg" alt="" />
 						</Link>
 					</Stack>
@@ -101,15 +107,15 @@ const About: NextPage = () => {
 				<Stack className={'help'}>
 					<Stack className={'container'}>
 						<Box component={'div'} className={'left'}>
-							<strong>Ready to explore?</strong>
-							<p>Browse current opportunities or visit the Help Center for guidance.</p>
+							<strong>{t('Ready to explore?')}</strong>
+							<p>{t('Browse current opportunities or visit the Help Center for guidance.')}</p>
 						</Box>
 						<Box component={'div'} className={'right'}>
 							<Link className={'white'} href={'/cs'}>
-								Visit Help Center
+								{t('Visit Help Center')}
 								<img src="/img/icons/rightup.svg" alt="" />
 							</Link>
-							<Link className={'black'} href={'/property'}>Explore Scholarships</Link>
+							<Link className={'black'} href={'/property'}>{t('Explore Scholarships')}</Link>
 						</Box>
 					</Stack>
 				</Stack>

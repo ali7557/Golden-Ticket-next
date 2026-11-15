@@ -1,8 +1,8 @@
+import LocalizedDate from '../../libs/components/common/LocalizedDate';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
-import Moment from 'react-moment';
 import { Backdrop, Button, IconButton, Pagination, Stack, Typography } from '@mui/material';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
@@ -277,7 +277,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 						</header>
 						<div className="article-author-meta">
 							<button type="button" className="article-author" onClick={() => goMemberPage(boardArticle?.memberData?._id as string)}><img src={memberImage} alt="" /><strong>{memberName}</strong></button>
-							<span className="meta-separator">&bull;</span><Moment format="MMM D, YYYY">{boardArticle?.createdAt}</Moment>
+							<span className="meta-separator">&bull;</span><LocalizedDate value={boardArticle?.createdAt} format="short" />
 							<span className="meta-separator">&bull;</span><span><VisibilityIcon />{boardArticle?.articleViews || 0}</span>
 							<span className="meta-separator">&bull;</span><span><ChatBubbleOutlineRoundedIcon />{total}</span>
 						</div>
@@ -341,7 +341,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 									<header>
 										<button type="button" className="comment-author" onClick={() => goMemberPage(commentData.memberData?._id as string)}>
 											<img src={getMemberImageSrc(commentData.memberData?.memberImage)} alt="" />
-											<span><strong>{commentData.memberData?.memberNick}</strong><Moment format="MMM D, YYYY, HH:mm">{commentData.createdAt}</Moment></span>
+											<span><strong>{commentData.memberData?.memberNick}</strong><LocalizedDate value={commentData.createdAt} format="dateTime" /></span>
 										</button>
 										{commentData.memberId === user?._id && <div className="comment-actions">
 											<IconButton aria-label="Delete comment" onClick={() => { setUpdatedCommentId(commentData._id); updateButtonHandler(commentData._id, CommentStatus.DELETE); }}><DeleteForeverIcon /></IconButton>
@@ -364,7 +364,7 @@ const CommunityDetail: NextPage = ({ initialInput }: T) => {
 							<div><dt>Views</dt><dd>{boardArticle?.articleViews || 0}</dd></div>
 							<div><dt>Comments</dt><dd>{total}</dd></div>
 							<div><dt>Likes</dt><dd>{boardArticle?.articleLikes || 0}</dd></div>
-							<div><dt>Posted</dt><dd><Moment format="MMM D, YYYY">{boardArticle?.createdAt}</Moment></dd></div>
+							<div><dt>Posted</dt><dd><LocalizedDate value={boardArticle?.createdAt} format="short" /></dd></div>
 						</dl>
 					</section>
 					<section className="detail-sidebar-card author-card">

@@ -1,3 +1,4 @@
+import LocalizedDate from './LocalizedDate';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Avatar, IconButton, Stack, Typography } from '@mui/material';
@@ -6,7 +7,6 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import RemoveRedEyeOutlinedIcon from '@mui/icons-material/RemoveRedEyeOutlined';
 import { useReactiveVar } from '@apollo/client';
-import Moment from 'react-moment';
 import { userVar } from '../../../apollo/store';
 import { BACKEND_STATIC_BASE_URL } from '../../config';
 import { BoardArticle } from '../../types/board-article/board-article';
@@ -117,7 +117,7 @@ const CommunityCard = ({ boardArticle, likeArticleHandler }: CommunityCardProps)
 					) : (
 						<span />
 					)}
-					<Moment format="MMM D, YYYY">{boardArticle.createdAt}</Moment>
+					<LocalizedDate value={boardArticle.createdAt} format="short" />
 				</Stack>
 
 				<Stack className="story-meta" aria-label="Story engagement">

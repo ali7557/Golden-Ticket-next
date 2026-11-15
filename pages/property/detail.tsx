@@ -17,7 +17,6 @@ import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import moment from 'moment';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { Property } from '../../libs/types/property/property';
 import { BACKEND_STATIC_BASE_URL } from '../../libs/config';
@@ -28,6 +27,8 @@ import { GET_PROPERTIES, GET_PROPERTY } from '../../apollo/user/query';
 import { LIKE_TARGET_PROPERTY } from '../../apollo/user/mutation';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import { toScholarshipCardViewModel } from '../../libs/components/property/ScholarshipCard';
+import { formatLocalizedDate } from '../../libs/i18n';
+import { useTranslation } from 'next-i18next';
 
 SwiperCore.use([Navigation, Pagination]);
 
@@ -181,6 +182,7 @@ const destinationPhoto = (scholarship?: Property | null): DestinationPhoto => {
 
 const PropertyDetail: NextPage = () => {
 	const router = useRouter();
+	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const propertyId = router.isReady && typeof router.query.id === 'string' ? router.query.id : null;
 	const [destinationProperties, setDestinationProperties] = useState<Property[]>([]);
@@ -256,12 +258,12 @@ const PropertyDetail: NextPage = () => {
 	if (!propertyId || error || !property)
 		return (
 			<Stack className="scholarship-detail-loading">
-				<Typography>No data found!</Typography>
+				<Typography>{t('No data found!')}</Typography>
 			</Stack>
 		);
 
 	const facts = [
-		['Deadline', property.applicationDeadline && moment(property.applicationDeadline).format('MMM D, YYYY')],
+		[t('Application deadline'), property.applicationDeadline && formatLocalizedDate(property.applicationDeadline, router.locale)],
 		['Degree', property.degreeLevels?.join(', ')],
 		['Funding', property.fundingCoverage],
 		['Country', property.hostCountry],
@@ -283,7 +285,7 @@ const PropertyDetail: NextPage = () => {
 							alt={`${property.hostCountry ?? 'Scholarship'} destination`}
 						/>
 						<div className="compact-hero-shade" />
-						<Button className="hero-save" aria-label="Save scholarship" onClick={() => likeProperty(property._id)}>
+										<Button className="hero-save" aria-label={t('Save scholarship')} onClick={() => likeProperty(property._id)}>
 							{property.meLiked?.[0]?.myFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
 						</Button>
 						<div className="hero-copy">
@@ -299,22 +301,22 @@ const PropertyDetail: NextPage = () => {
 									<span key={level}>{level}</span>
 								))}
 								{property.applicationDeadline && (
-									<span>{moment(property.applicationDeadline).format('MMM D, YYYY')}</span>
+									<span>{formatLocalizedDate(property.applicationDeadline, router.locale)}</span>
 								)}
 								{property.scholarshipType && <span>{property.scholarshipType}</span>}
 							</div>
 						</div>
 						{photo.attributionUrl && (
 							<a className="hero-attribution" href={photo.attributionUrl} target="_blank" rel="noreferrer">
-								Photo via Unsplash
+											{t('Photo via Unsplash')}
 							</a>
 						)}
 					</section>
 
-					<nav className="detail-nav" aria-label="Scholarship sections">
-						{['Overview', 'Eligibility', 'Benefits', 'Application'].map((label, index) => (
+											<nav className="detail-nav" aria-label={t('Scholarship sections')}>
+												{['Overview', 'Eligibility', 'Benefits', 'Application'].map((label, index) => (
 							<a className={index === 0 ? 'active' : ''} href={`#${label.toLowerCase()}`} key={label}>
-								{label}
+														{t(label)}
 							</a>
 						))}
 					</nav>
@@ -322,9 +324,9 @@ const PropertyDetail: NextPage = () => {
 					<div className="detail-columns">
 						<div className="detail-content">
 							<section id="overview" className="detail-section">
-								<Typography component="h2">About the Scholarship</Typography>
+											<Typography component="h2">{t('About the Scholarship')}</Typography>
 								<div className="overview-paragraphs">
-									{(property.description ?? property.propertyDesc ?? 'Details will be published soon.')
+												{String(property.description ?? property.propertyDesc ?? t('Details will be published soon.'))
 										.split(/\n\s*\n/)
 										.map((paragraph) => paragraph.trim())
 										.filter(Boolean)
@@ -334,7 +336,7 @@ const PropertyDetail: NextPage = () => {
 								</div>
 							</section>
 							<section id="eligibility" className="detail-section">
-								<Typography component="h2">Eligibility &amp; Requirements</Typography>
+											<Typography component="h2">{t('Eligibility & Requirements')}</Typography>
 								<div className="requirement-list">
 									{[
 										['Eligible Nationalities', property.eligibleNationalities?.join(', ')],
@@ -347,7 +349,7 @@ const PropertyDetail: NextPage = () => {
 											<div className="requirement" key={label as string}>
 												<CheckCircleOutlineIcon />
 												<span>
-													<strong>{label}</strong>
+														<strong>{t(label as string)}</strong>
 													{value}
 												</span>
 											</div>
@@ -355,23 +357,23 @@ const PropertyDetail: NextPage = () => {
 								</div>
 							</section>
 							<section id="benefits" className="detail-section">
-								<Typography component="h2">Benefits / Coverage</Typography>
+											<Typography component="h2">{t('Benefits / Coverage')}</Typography>
 								<Typography>
 									{property.fundingCoverage
-										? `This opportunity is listed as ${property.fundingCoverage}. Review the official scholarship page for the complete award package and any conditions.`
-										: 'Funding details are available on the official scholarship page.'}
+														? t('This opportunity is listed as {{funding}}. Review the official scholarship page for the complete award package and any conditions.', { funding: property.fundingCoverage })
+														: t('Funding details are available on the official scholarship page.')}
 								</Typography>
 							</section>
 							<section id="application" className="detail-section">
-								<Typography component="h2">Application Details</Typography>
+										<Typography component="h2">{t('Application Details')}</Typography>
 								<div className="timeline-row">
 									<span />
 									<div>
-										<strong>Application deadline</strong>
+											<strong>{t('Application deadline')}</strong>
 										<Typography>
 											{property.applicationDeadline
-												? moment(property.applicationDeadline).format('MMMM D, YYYY')
-												: 'Check the official website'}
+												? formatLocalizedDate(property.applicationDeadline, router.locale, { month: 'long', day: 'numeric', year: 'numeric' })
+												: t('Check the official website')}
 										</Typography>
 									</div>
 								</div>
@@ -501,7 +503,7 @@ const PropertyDetail: NextPage = () => {
 														<span className="related-deadline-meta">
 															<CalendarMonthOutlinedIcon />
 															{item.applicationDeadline
-																? moment(item.applicationDeadline).format('MMM D, YYYY')
+																? formatLocalizedDate(item.applicationDeadline, router.locale)
 																: 'TBA'}
 														</span>
 														<span className="related-view-meta">

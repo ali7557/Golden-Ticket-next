@@ -12,6 +12,7 @@ import { userVar } from '../../../apollo/store';
 import { Property } from '../../types/property/property';
 import { T } from '../../types/common';
 import { toScholarshipCardViewModel } from '../property/ScholarshipCard';
+import { formatLocalizedDate } from '../../i18n';
 
 interface PopularPropertyCardProps {
 	property: Property;
@@ -61,15 +62,15 @@ const getHomepageProviderName = (provider: string) => {
 	return provider;
 };
 
-const deadlineLabel = (deadline?: Date) => {
+const deadlineLabel = (deadline?: Date, locale?: string) => {
 	if (!deadline) return 'Varies';
-	return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(deadline));
+	return formatLocalizedDate(deadline, locale);
 };
 
 const PopularPropertyCard = ({ property, likePropertyHandler }: PopularPropertyCardProps) => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
-	const scholarship = toScholarshipCardViewModel(property);
+	const scholarship = toScholarshipCardViewModel(property, router.locale);
 	const scholarshipType = formatValue(scholarship.original.scholarshipType);
 	const homepageTitle = getHomepageScholarshipTitle(scholarship.title);
 	const homepageProvider = scholarship.provider ? getHomepageProviderName(scholarship.provider) : undefined;
@@ -137,7 +138,7 @@ const PopularPropertyCard = ({ property, likePropertyHandler }: PopularPropertyC
 				{scholarship.description && <p className="scholarship-home-description">{scholarship.description}</p>}
 				<div className="scholarship-home-footer">
 					<div className="scholarship-home-stats">
-						<span><CalendarMonthOutlinedIcon aria-hidden="true" />{deadlineLabel(scholarship.original.applicationDeadline)}</span>
+						<span><CalendarMonthOutlinedIcon aria-hidden="true" />{deadlineLabel(scholarship.original.applicationDeadline, router.locale)}</span>
 						<span><RemoveRedEyeIcon aria-hidden="true" />{scholarship.views || 0}</span>
 					</div>
 					<button type="button" className="scholarship-cta" onClick={pushDetailHandler}>

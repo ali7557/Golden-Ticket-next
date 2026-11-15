@@ -1,3 +1,4 @@
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import React, { useEffect } from 'react';
 import type { NextPage } from 'next';
 import withAdminLayout from '../../libs/components/layout/LayoutAdmin';
@@ -14,3 +15,7 @@ const AdminHome: NextPage = (props: any) => {
 };
 
 export default withAdminLayout(AdminHome);
+
+export const getStaticProps = async ({ locale }: any) => ({
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
+});

@@ -16,13 +16,14 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { AddCircleOutline, AdminPanelSettings, Check, CloseRounded, FavoriteBorder, Language, ListAlt, Logout, MenuRounded, Person } from '@mui/icons-material';
 import MemberAvatar from './common/MemberAvatar';
+import ThemeToggle from './common/ThemeToggle';
 
 const languages = [
 	{ locale: 'en', label: 'English', flag: 'fi-us' },
-	{ locale: 'kr', label: 'Korean', flag: 'fi-kr' },
-	{ locale: 'uz', label: 'Uzbek', flag: 'fi-uz' },
-	{ locale: 'ru', label: 'Russian', flag: 'fi-ru' },
-	{ locale: 'tr', label: 'Turkish', flag: 'fi-tr' },
+	{ locale: 'kr', label: '한국어', flag: 'fi-kr' },
+	{ locale: 'uz', label: 'Oʻzbekcha', flag: 'fi-uz' },
+	{ locale: 'ru', label: 'Русский', flag: 'fi-ru' },
+	{ locale: 'tr', label: 'Türkçe', flag: 'fi-tr' },
 ] as const;
 
 type SupportedLocale = typeof languages[number]['locale'];
@@ -34,9 +35,17 @@ const GoldenTicketLogo = () => {
 	return (
 		<Link href={'/'} className={'golden-ticket-logo-link'} aria-label={'Golden Ticket home'}>
 			<img
-				className={'golden-ticket-logo'}
+				className="golden-ticket-logo golden-ticket-logo-light"
 				src="/img/logo/logo1.png"
 				alt="Golden Ticket"
+				width={300}
+				height={72}
+			/>
+			<img
+				className="golden-ticket-logo golden-ticket-logo-dark"
+				src="/img/logo/logo1-dark.png"
+				alt=""
+				aria-hidden="true"
 				width={300}
 				height={72}
 			/>
@@ -52,7 +61,7 @@ const Top = () => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const [anchorEl2, setAnchorEl2] = useState<null | HTMLElement>(null);
-	const [lang, setLang] = useState<SupportedLocale>('en');
+	const lang: SupportedLocale = router.locale && isSupportedLocale(router.locale) ? router.locale : 'en';
 	const drop = Boolean(anchorEl2);
 	const [colorChange, setColorChange] = useState(false);
 	const [anchorEl, setAnchorEl] = React.useState<any | HTMLElement>(null);
@@ -64,16 +73,6 @@ const Top = () => {
 	const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
 
 	/** LIFECYCLES **/
-	useEffect(() => {
-		const savedLocale = localStorage.getItem('locale');
-		if (!isSupportedLocale(savedLocale)) {
-			localStorage.setItem('locale', 'en');
-			setLang('en');
-		} else {
-			setLang(savedLocale);
-		}
-	}, [router]);
-
 	useEffect(() => {
 		switch (router.pathname) {
 			case '/property/detail':
@@ -116,11 +115,10 @@ const Top = () => {
 
 	const langChoice = useCallback(
 		async (locale: SupportedLocale) => {
-			setLang(locale);
 			localStorage.setItem('locale', locale);
 			setAnchorEl2(null);
 			setPhoneMenuOpen(false);
-			await router.push(router.asPath, router.asPath, { locale });
+			await router.push(router.asPath, undefined, { locale, scroll: false });
 		},
 		[router],
 	);
@@ -207,14 +205,14 @@ const Top = () => {
 				disableRipple
 				className="btn-lang"
 				onClick={langClick}
-				aria-label={`${t('Language')}: ${t(currentLanguage.label)}`}
+			aria-label={`${t('Language')}: ${currentLanguage.label}`}
 				aria-haspopup="menu"
 				aria-expanded={drop}
 				aria-controls={drop ? 'language-menu' : undefined}
 			>
 				<Language className="language-globe" aria-hidden="true" />
 				<span className={`language-flag fi ${currentLanguage.flag}`} aria-hidden="true" />
-				<span className="language-name">{t(currentLanguage.label)}</span>
+				<span className="language-name">{currentLanguage.label}</span>
 				<CaretDown className="language-chevron" size={14} color="currentColor" weight="fill" aria-hidden="true" />
 			</Button>
 
@@ -236,12 +234,13 @@ const Top = () => {
 							aria-current={selected ? 'true' : undefined}
 						>
 							<span className={`language-flag fi ${language.flag}`} aria-hidden="true" />
-							<span className="language-item-name">{t(language.label)}</span>
+							<span className="language-item-name">{language.label}</span>
 							{selected && <Check className="language-check" fontSize="small" aria-hidden="true" />}
 						</MenuItem>
 					);
 				})}
 			</StyledMenu>
+			<ThemeToggle />
 		</div>
 	);
 	const closeAccountMenu = () => setLogoutAnchor(null);
