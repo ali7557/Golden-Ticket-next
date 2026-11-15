@@ -1,3 +1,38 @@
+# Golden Ticket — Frontend
+
+**International education and scholarship discovery platform**
+
+**Live website:** https://goldenticket.uz
+
+Golden Ticket helps users explore study destinations, universities, scholarships, and education-related content. This repository contains the frontend application.
+
+## Features
+- Scholarship and university discovery interfaces
+- Search, filters, and paginated listings
+- Mentor and education-content sections
+- Account and authentication interfaces
+- Responsive layouts and interactive content
+
+Feature availability may vary by deployment.
+
+## Technology
+Next.js 14 · React 18 · TypeScript · Apollo Client / GraphQL · Material UI · SCSS · Swiper
+
+## Architecture
+Browser → Next.js / React → Apollo GraphQL → NestJS API → MongoDB
+
+## Development
+```bash
+npm install
+npm run dev
+```
+
+The associated backend is maintained in the private `ali7557/Golden-Ticket` repository.
+
+---
+
+## Original project documentation
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
